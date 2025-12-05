@@ -5,20 +5,104 @@ SootheU aims to deliver a smart, accessible mental-health platform that blends A
 
 
 ## Project Structure
+```
+├── .husky/
+├── node_modules/
+├── src/
+│   │
+│   ├── components/
+│   │   ├── Button.jsx
+│   │   └── Input.jsx
+│   │
+│   ├── features/
+│   │   ├── appointments/
+│   │   │   ├── controllers/
+│   │   │   │   └── Appointments.controller.js
+│   │   │   ├── models/
+│   │   │   │   └── Appointments.model.js
+│   │   │   └── views/
+│   │   │       └── BookAppointment.jsx
+│   │   │
+│   │   └── users/
+│   │       ├── controllers/
+│   │       │   └── UserProfile.controller.js
+│   │       ├── models/
+│   │       │   └── UserProfile.model.js
+│   │       └── views/
+│   │           └── ViewUserProfile.jsx
+│   │       .
+│   │       .
+│   │       .
+│   │
+│   ├── hooks/
+│   │   └── useAuth.js
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── utils/
+│   │   ├── API.js
+│   │   └── Auth.js
+│   │
+│   ├── styles/
+│   │   └── index.css
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+├── .gitignore
+├── .prettierrc
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── README.md
+└── vite.config.js
+```
 
 
 ## Tech Stack
+The SootheU frontend is built using modern, scalable, and maintainable technologies:
+
+- **Node.js** – JavaScript runtime for development and package management.
+- **React.js** – For building reusable UI components and managing state efficiently.
+- **Tailwind CSS** – For utility-first, responsive, and customizable styling.
+- **Vite** – Fast build tool for development and optimized production builds.
+- **JavaScript (ES6+)** – Core programming language for frontend logic.
+- **React Router** – For client-side routing and navigation.
+- **Axios** – For communicating with backend APIs.
+- **ESLint & Prettier** – For code quality, linting, and formatting consistency.
+- **Husky & lint-staged** – Pre-commit hooks ensuring clean and error-free code.
 
 
 ## Setup Instructions
 
-### Create Project:
-npm create vite@latest
+### Clone the repository 
+```bash
+git clone https://github.com/SootheU-FYP/SootheU-frontend.git
+cd SootheU-frontend
+```
 
-### Install Dependencies:
+### Install Node.js dependencies
+Make sure you have Node.js installed (v18+ recommended). Then run:
+```bash
 npm install
+```
 
+### Start the development server
+```bash
+npm run dev
+```
 
-## Expanding the ESLint configuration
+### Build for production
+```bash
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Preview production build
+```bash
+npm run preview
+```
+### Lint and format your code
+```bash
+npm run lint
+```
