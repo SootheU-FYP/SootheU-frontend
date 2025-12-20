@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { COPING_INTERVENTIONS } from '../copingData';
+import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 
 /* ---------- Helpers ---------- */
 const EMOTION_META = {
@@ -11,6 +12,7 @@ const EMOTION_META = {
   fear: { label: 'Fear', emoji: '😨' },
   guilt: { label: 'Guilt', emoji: '🕊️' },
 };
+
 const Bubble = ({ delay }) => {
   const [left] = useState(() => `${Math.random() * 100}%`);
 
@@ -37,16 +39,14 @@ function formatLength(sec) {
   return sec < 60 ? `${sec}s` : `${Math.round(sec / 60)}m`;
 }
 
-/* ---------- Animation components ---------- */
+/* ---------- Animation components (unchanged) ---------- */
 
 const FadeInText = ({ children }) => {
   const [visible, setVisible] = useState(false);
-
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 300);
     return () => clearTimeout(t);
   }, []);
-
   return (
     <p
       className={`transition-opacity duration-1000 text-[#310b5a] ${visible ? 'opacity-100' : 'opacity-0'}`}
@@ -58,12 +58,10 @@ const FadeInText = ({ children }) => {
 
 const SlidingCard = ({ text }) => {
   const [show, setShow] = useState(false);
-
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 200);
     return () => clearTimeout(t);
   }, []);
-
   return (
     <div
       className={`bg-white rounded-lg shadow-md p-4 mb-4 transform transition-all duration-700 ${
@@ -94,12 +92,10 @@ const BouncingIcon = () => (
 
 const FlippingCard = ({ text }) => {
   const [flipped, setFlipped] = useState(false);
-
   useEffect(() => {
     const t = setTimeout(() => setFlipped(true), 300);
     return () => clearTimeout(t);
   }, []);
-
   return (
     <div
       className={`bg-white rounded-lg shadow-md p-4 mb-4 transform transition-transform duration-700 ${
@@ -148,15 +144,11 @@ function SuggestionModal({ suggestion, emotionTitle, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-lg
-                   animate-[pop_260ms_cubic-bezier(.22,1,.36,1)]"
-        style={{
-          boxShadow: '0 20px 50px rgba(49,11,90,0.12)',
-        }}
+        className="relative z-10 w-full max-w-md rounded-2xl m-7 bg-white p-6 shadow-lg animate-[pop_260ms_cubic-bezier(.22,1,.36,1)]"
+        style={{ boxShadow: '0 20px 50px rgba(49,11,90,0.12)' }}
       >
         <header className="flex justify-between mb-4">
           <h3 className="text-lg font-semibold text-[#310b5a]">
@@ -177,7 +169,7 @@ function SuggestionModal({ suggestion, emotionTitle, onClose }) {
   );
 }
 
-/* ---------- Main Page (keeps your structure) ---------- */
+/* ---------- Main Page ---------- */
 
 export default function CopingMechanism() {
   const [activeEmotion, setActiveEmotion] = useState('anxiety');
@@ -186,13 +178,43 @@ export default function CopingMechanism() {
   const suggestions = getSuggestions(activeEmotion);
   const meta = EMOTION_META[activeEmotion];
 
+  /*--------- Scroll for mobile mode -------- */
+  const scrollRef = React.useRef(null);
+  const [showLeft, setShowLeft] = React.useState(false);
+  const [showRight, setShowRight] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const update = () => {
+      setShowLeft(el.scrollLeft > 5);
+      setShowRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 5);
+    };
+
+    update();
+    el.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  const scrollBy = (amount) => {
+    scrollRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
+  };
+
+  const handleScroll = () => {}; // kept for clarity (logic handled above)
+
   return (
     <div
       style={{
         minHeight: '100vh',
         background: 'linear-gradient(180deg, #FFF8FB 0%, #FFF3F3 100%)',
       }}
-      className="py-6 pr-6"
+      className="py-6 pr-6 pl-6 sm:pl-0"
     >
       {/* Header */}
       <header className="max-w-4xl mx-auto mb-6 text-center">
@@ -200,9 +222,64 @@ export default function CopingMechanism() {
         <p className="text-sm text-gray-600 mt-1">Make space for one small practice at a time.</p>
       </header>
 
-      <main className="mx-auto flex gap-6">
-        {/* LEFT — Emotion selector (matches sketch) */}
-        <aside className="w-44 flex flex-col gap-7">
+      {/* MOBILE: pill nav (visible on small, hidden on md+) */}
+      <nav className="md:hidden relative w-full py-3 px-4 -mb-2">
+        {/* Left arrow */}
+        {showLeft && (
+          <button
+            onClick={() => scrollBy(-120)}
+            className="absolute left-1 top-1/2 -translate-y-1/2 z-10
+                      w-8 h-8 rounded-full bg-white shadow flex items-center justify-center"
+            aria-label="Scroll left"
+          >
+            <IoIosArrowBack size={18} color="#310b5a" />
+          </button>
+        )}
+
+        {/* Scroll container */}
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="overflow-x-auto whitespace-nowrap scrollbar-hide"
+        >
+          <div className="inline-flex gap-3 items-center px-6">
+            {Object.entries(EMOTION_META).map(([key, e]) => {
+              const active = activeEmotion === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActiveEmotion(key)}
+                  style={{
+                    background: active ? '#793eab' : 'rgba(121,62,171,0.12)',
+                    color: active ? '#fff' : '#310b5a',
+                  }}
+                  className="inline-block whitespace-nowrap px-4 py-2 rounded-full shadow-sm"
+                  aria-pressed={active}
+                >
+                  {e.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right arrow */}
+        {showRight && (
+          <button
+            onClick={() => scrollBy(120)}
+            className="absolute right-1 top-1/2 -translate-y-1/2 z-10
+                      w-8 h-8 rounded-full bg-white shadow flex items-center justify-center"
+            aria-label="Scroll right"
+          >
+            <IoIosArrowForward size={18} color="#310b5a" />
+          </button>
+        )}
+      </nav>
+
+      {/* Main: stacks on mobile, row on md+ */}
+      <main className="mx-auto flex gap-6 flex-col md:flex-row">
+        {/* LEFT — Emotion selector (desktop only) */}
+        <aside className="hidden md:flex w-44 flex-col gap-7">
           {Object.entries(EMOTION_META).map(([key, e]) => (
             <button
               key={key}
@@ -222,11 +299,11 @@ export default function CopingMechanism() {
         </aside>
 
         {/* RIGHT — Coping mechanisms */}
-        <section className="flex-1 bg-white/90 rounded-2xl p-6 shadow-lg relative overflow-hidden">
+        <section className="flex-1 bg-white/90 rounded-2xl p-6 shadow-lg relative overflow-hidden mt-9 md:mt-0">
+          {/* animated bubbles */}
           {[...Array(10)].map((_, i) => (
             <Bubble key={i} delay={i * 0.4} />
           ))}
-
           <div className="flex items-center gap-4 mb-4">
             <div className="text-4xl">{meta.emoji}</div>
             <div>
@@ -234,14 +311,13 @@ export default function CopingMechanism() {
               <p className="text-sm text-gray-600">Choose one coping mechanism to try right now.</p>
             </div>
           </div>
-
           {/* Coping mechanisms list */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {suggestions.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setActiveSuggestion(s)}
-                className="text-left bg-white rounded-xl p-4 shadow hover:shadow-md transition"
+                className="text-left bg-white rounded-xl p-7 shadow hover:shadow-md transition"
               >
                 <div className="flex justify-between items-center">
                   <div>
@@ -255,10 +331,11 @@ export default function CopingMechanism() {
               </button>
             ))}
           </div>
+          <div className="block md:hidden h-30" /> {/* spacer for mobile bubbles */}
         </section>
       </main>
 
-      {/* Modal (pop animation) */}
+      {/* Modal */}
       {activeSuggestion && (
         <SuggestionModal
           suggestion={{
@@ -271,7 +348,7 @@ export default function CopingMechanism() {
         />
       )}
 
-      {/* styles (local to component file) */}
+      {/* styles (local) */}
       <style>{`
         @keyframes bubble {
           0% { transform: translateY(0); opacity: 0.7; }
@@ -289,18 +366,23 @@ export default function CopingMechanism() {
         .rotate-y-180 { transform: rotateY(180deg); }
         .rotate-y-0 { transform: rotateY(0deg); }
 
-        /* small helper for flipping card transform origin */
-        .flip-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
         @keyframes pop {
-          from {
-            opacity: 0;
-            transform: scale(0.88);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        } 
+          from { opacity: 0; transform: scale(0.88); }
+          to { opacity: 1; transform: scale(1); }
+        }
+
+        /* hide scrollbar but keep scrollable for mobile pills */
+        nav.md\\:hidden::-webkit-scrollbar { height: 6px; }
+        nav.md\\:hidden::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 6px; }
+
+        /* Hide scrollbar but keep scrollability */
+        .scrollbar-hide {
+          -ms-overflow-style: none;     /* IE */
+          scrollbar-width: none;        /* Firefox */
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;                /* Chrome/Safari */
+        }
       `}</style>
     </div>
   );
