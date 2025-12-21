@@ -1,0 +1,170 @@
+import { useState } from 'react';
+import { FaCircleArrowLeft } from 'react-icons/fa6';
+const emotionalStates = [
+  { label: 'Calm', emoji: '😌' },
+  { label: 'Okay', emoji: '🙂' },
+  { label: 'Stressed', emoji: '😟' },
+  { label: 'Overwhelmed', emoji: '😢' },
+  { label: 'In crisis', emoji: '🚨' },
+];
+
+const visitReasons = [
+  'Anxiety',
+  'Stress / burnout',
+  'Depression',
+  'Relationship issues',
+  'Academic pressure',
+  'Sleep problems',
+  'Trauma',
+  'Self-esteem',
+];
+
+export default function IntakeForm() {
+  const [form, setForm] = useState({
+    reasons: [],
+    otherReason: '',
+    description: '',
+    emotionalState: '',
+    sessionStyle: '',
+    consent: false,
+  });
+
+  const toggleArray = (key, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [key]: prev[key].includes(value)
+        ? prev[key].filter((v) => v !== value)
+        : [...prev[key], value],
+    }));
+  };
+  return (
+    <div className="min-h-screen bg-[#FFF3F3] flex items-center justify-center px-4">
+      <div className="w-full max-w-xl bg-white rounded-2xl shadow-lg p-6 m-4">
+        {/* HEADER */}
+        <div className="flex items-center gap-4 mb-3">
+          <button>
+            <FaCircleArrowLeft className="w-8 h-8 text-[#310b5a] cursor-pointer hover:scale-110 transition" />
+          </button>
+          <h2 className="text-2xl font-semibold text-[#310b5a] text-center mb-1">Session Intake</h2>
+        </div>
+
+        <p className="text-sm text-[#793eab] px-12 mb-6">Share only what feels comfortable.</p>
+
+        {/* REASON */}
+        <p className="font-medium text-[#310b5a] mb-3">What brings you here today?</p>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {visitReasons.map((reason) => (
+            <button
+              key={reason}
+              onClick={() => toggleArray('reasons', reason)}
+              className={`px-4 py-1.5 rounded-full text-sm transition
+                ${
+                  form.reasons.includes(reason)
+                    ? 'bg-[#793eab] text-white'
+                    : 'bg-[#FFF3F3] text-[#310b5a] hover:bg-[#793eab]/20'
+                }`}
+            >
+              {reason}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="text"
+          placeholder="Something else?"
+          className="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#793eab]/30"
+          value={form.otherReason}
+          onChange={(e) => setForm({ ...form, otherReason: e.target.value })}
+        />
+
+        {/* DESCRIPTION */}
+        <p className="font-medium text-[#310b5a] mt-6 mb-2">Anything you'd like to share?</p>
+        <textarea
+          rows={3}
+          className="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#793eab]/30"
+          placeholder="Only what feels important."
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+
+        {/* OPTIONAL EMOTIONAL STATE */}
+        <p className="font-medium text-[#310b5a] mt-6 mb-3">
+          How are you feeling today? (optional)
+        </p>
+        <div className="flex justify-between mb-6">
+          {emotionalStates.map((state) => {
+            const isActive = form.emotionalState === state.label;
+
+            return (
+              <button
+                key={state.label}
+                type="button"
+                onClick={() => setForm({ ...form, emotionalState: state.label })}
+                className="flex flex-col items-center gap-1 focus:outline-none"
+              >
+                <div
+                  className={`w-12 h-12 flex items-center justify-center rounded-full text-lg transition
+                    ${
+                      isActive
+                        ? 'bg-[#310b5a] text-white'
+                        : 'bg-[#FFF3F3] text-[#310b5a] hover:bg-[#793eab]/20'
+                    }`}
+                >
+                  {state.emoji}
+                </div>
+
+                <span
+                  className={`text-xs transition
+                    ${isActive ? 'text-[#310b5a] font-medium' : 'text-[#793eab]'}`}
+                >
+                  {state.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* SESSION STYLE */}
+        <p className="font-medium text-[#310b5a] mb-3">How would you like the session to feel?</p>
+        {['Mostly listening', 'Guided discussion', 'Practical exercises', 'Open conversation'].map(
+          (style) => (
+            <label key={style} className="flex items-center gap-3 mb-2 text-sm text-[#310b5a]">
+              <input
+                type="radio"
+                name="sessionStyle"
+                checked={form.sessionStyle === style}
+                onChange={() => setForm({ ...form, sessionStyle: style })}
+              />
+              {style}
+            </label>
+          )
+        )}
+
+        {/* CONSENT */}
+        <label className="flex items-center gap-3 text-sm text-[#310b5a] mt-6 mb-6">
+          <input
+            type="checkbox"
+            checked={form.consent}
+            onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+          />
+          <span>
+            I consent to share this with my therapist. I understand this is not emergency care.
+          </span>
+        </label>
+
+        {/* SUBMIT */}
+        <button
+          disabled={!form.consent}
+          className={`w-full py-3 rounded-full transition
+            ${
+              form.consent
+                ? 'bg-[#310b5a] text-white hover:bg-[#793eab]'
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            }`}
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
