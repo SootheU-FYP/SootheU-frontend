@@ -1,39 +1,72 @@
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
+import { useState } from 'react';
+import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
+import {
+  format,
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  getDay,
+  isSameDay,
+  addMonths,
+  subMonths,
+  isBefore,
+  startOfDay,
+} from 'date-fns';
 
 export default function Calendar({ selectedDate, onSelectDate, unavailableDates = [] }) {
+  const [viewMonth, setViewMonth] = useState(startOfMonth(selectedDate));
+
   const daysInMonth = eachDayOfInterval({
-    start: startOfMonth(selectedDate),
-    end: endOfMonth(selectedDate),
+    start: startOfMonth(viewMonth),
+    end: endOfMonth(viewMonth),
   });
 
-  const startDay = getDay(startOfMonth(selectedDate));
+  const startDay = getDay(startOfMonth(viewMonth));
+  const today = startOfDay(new Date());
 
   const isDateUnavailable = (day) => unavailableDates.some((d) => isSameDay(day, new Date(d)));
 
   return (
     <div className="bg-[#eef5ff] rounded-2xl p-5 shadow-inner">
-      <div className="text-center font-semibold text-[#310b5a] mb-4">
-        {format(selectedDate, 'MMMM yyyy')}
+      {/* Month Navigation */}
+      <div className="flex items-center justify-between mb-4">
+        <button
+          onClick={() => setViewMonth((prev) => subMonths(prev, 1))}
+          className="text-[#310b5a] hover:scale-110 transition"
+        >
+          <IoIosArrowBack size={18} color="#310b5a" />
+        </button>
+
+        <div className="font-semibold text-[#310b5a]">{format(viewMonth, 'MMMM yyyy')}</div>
+
+        <button
+          onClick={() => setViewMonth((prev) => addMonths(prev, 1))}
+          className="text-[#310b5a] hover:scale-110 transition"
+        >
+          <IoIosArrowForward size={18} color="#310b5a" />
+        </button>
       </div>
 
+      {/* Weekdays */}
       <div className="grid grid-cols-7 text-xs text-center text-gray-500 mb-2">
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
           <div key={d}>{d}</div>
         ))}
       </div>
 
+      {/* Dates */}
       <div className="grid grid-cols-7 gap-2 text-sm">
         {Array.from({ length: startDay === 0 ? 6 : startDay - 1 }).map((_, i) => (
           <div key={i}></div>
         ))}
 
         {daysInMonth.map((day) => {
-          const disabled = isDateUnavailable(day);
+          const disabled = isBefore(day, today) || isDateUnavailable(day);
           const selected = isSameDay(day, selectedDate);
 
           return (
             <button
-              key={day}
+              key={day.toISOString()}
               disabled={disabled}
               onClick={() => !disabled && onSelectDate(day)}
               className={`
