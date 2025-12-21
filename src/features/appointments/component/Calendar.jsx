@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../../../styles/global.css';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import {
   format,
@@ -15,6 +16,7 @@ import {
 
 export default function Calendar({ selectedDate, onSelectDate, unavailableDates = [] }) {
   const [viewMonth, setViewMonth] = useState(startOfMonth(selectedDate));
+  const [direction, setDirection] = useState('next');
 
   const daysInMonth = eachDayOfInterval({
     start: startOfMonth(viewMonth),
@@ -27,23 +29,29 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
   const isDateUnavailable = (day) => unavailableDates.some((d) => isSameDay(day, new Date(d)));
 
   return (
-    <div className="bg-[#eef5ff] rounded-2xl p-5 shadow-inner">
+    <div className="bg-[#eef5ff] rounded-2xl p-5 shadow-inner overflow-hidden">
       {/* Month Navigation */}
       <div className="flex items-center justify-between mb-4">
         <button
-          onClick={() => setViewMonth((prev) => subMonths(prev, 1))}
+          onClick={() => {
+            setDirection('prev');
+            setViewMonth((prev) => subMonths(prev, 1));
+          }}
           className="text-[#310b5a] hover:scale-110 transition"
         >
-          <IoIosArrowBack size={18} color="#310b5a" />
+          <IoIosArrowBack size={18} />
         </button>
 
         <div className="font-semibold text-[#310b5a]">{format(viewMonth, 'MMMM yyyy')}</div>
 
         <button
-          onClick={() => setViewMonth((prev) => addMonths(prev, 1))}
+          onClick={() => {
+            setDirection('next');
+            setViewMonth((prev) => addMonths(prev, 1));
+          }}
           className="text-[#310b5a] hover:scale-110 transition"
         >
-          <IoIosArrowForward size={18} color="#310b5a" />
+          <IoIosArrowForward size={18} />
         </button>
       </div>
 
@@ -54,8 +62,16 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
         ))}
       </div>
 
-      {/* Dates */}
-      <div className="grid grid-cols-7 gap-2 text-sm">
+      {/* Dates Grid (Animated) */}
+      <div
+        key={viewMonth.toISOString()}
+        className={`
+          grid grid-cols-7 gap-2 text-sm
+          transition-all duration-300 ease-out
+          ${direction === 'next' ? 'animate-slide-left' : 'animate-slide-right'}
+        `}
+      >
+        {/* Empty cells before month start */}
         {Array.from({ length: startDay === 0 ? 6 : startDay - 1 }).map((_, i) => (
           <div key={i}></div>
         ))}
