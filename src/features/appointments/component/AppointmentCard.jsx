@@ -37,17 +37,20 @@ export default function AppointmentCard({
   onLeaveReview,
 }) {
   return (
-    <div className="flex items-center gap-4 bg-white rounded-2xl p-4 shadow-sm border border-[#793eab]/10">
+    <div
+      onClick={onView}
+      className="flex items-center gap-4 bg-white rounded-2xl p-4 shadow-sm border border-[#793eab]/10"
+    >
       {/* Avatar */}
       <div className="w-20 h-20 rounded-xl bg-[#793eab]/10 flex items-center justify-center text-[#310b5a] font-semibold">
         {appt.avatar ? (
           <img
             src={appt.avatar}
-            alt={appt.doctorName}
+            alt={appt.doctor.name}
             className="w-full h-full object-cover rounded-xl"
           />
         ) : (
-          initials(appt.doctorName)
+          initials(appt.doctor.name)
         )}
       </div>
 
@@ -55,9 +58,9 @@ export default function AppointmentCard({
       <div className="flex-1">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm font-semibold text-[#310b5a]">{appt.doctorName}</p>
+            <p className="text-sm font-semibold text-[#310b5a]">{appt.doctor.name}</p>
             <p className="text-xs text-[#793eab] mt-1">
-              Video Call · {appt.date} · {appt.time}
+              Video Call · {appt.schedule.date} · {appt.schedule.time}
             </p>
           </div>
 
@@ -68,21 +71,63 @@ export default function AppointmentCard({
         <div className="mt-4 flex gap-3 flex-wrap">
           {mode === 'upcoming' && (
             <>
-              <ActionButton label="Cancel Appointment" variant="outline" onClick={onCancel} />
-              <ActionButton label="Reschedule" onClick={onReschedule} />
+              <ActionButton
+                label="Cancel Appointment"
+                variant="outline"
+                onClick={(e) => {
+                  e.stopPropagation(); // prevent opening detail
+                  onCancel();
+                }}
+              />
+              <ActionButton
+                label="Reschedule"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onReschedule();
+                }}
+              />
             </>
           )}
 
           {mode === 'completed' && (
             <>
-              <ActionButton label="Book Again" variant="outline" onClick={onBookAgain} />
-              <ActionButton label="Leave a Review" onClick={onLeaveReview} />
+              <ActionButton
+                label="Book Again"
+                variant="outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBookAgain();
+                }}
+              />
+              <ActionButton
+                label="Leave a Review"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLeaveReview();
+                }}
+              />
             </>
           )}
 
-          {mode === 'cancelled' && <ActionButton label="Book Again" onClick={onBookAgain} />}
+          {mode === 'cancelled' && (
+            <ActionButton
+              label="Book Again"
+              onClick={(e) => {
+                e.stopPropagation();
+                onBookAgain();
+              }}
+            />
+          )}
 
-          {mode === 'rescheduled' && <ActionButton label="View Details" onClick={onView} />}
+          {mode === 'rescheduled' && (
+            <ActionButton
+              label="View Details"
+              onClick={(e) => {
+                e.stopPropagation();
+                onView();
+              }}
+            />
+          )}
         </div>
       </div>
     </div>

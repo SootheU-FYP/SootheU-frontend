@@ -1,31 +1,45 @@
 import React, { useState, useMemo } from 'react';
 import MyAppointmentTabs from './MyAppointmentTabs';
 import AppointmentCard from './AppointmentCard';
+import AppointmentDetail from '../views/AppointmentDetail';
 import EmptyState from './EmptyState';
+
 export default function AppointmentList({
   appointments = [],
   initialMode = 'upcoming',
   onCancel,
   onReschedule,
-  onView,
   onBookAgain,
   onLeaveReview,
 }) {
   const [mode, setMode] = useState(initialMode);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
 
   const filtered = useMemo(
     () => appointments.filter((a) => a.status === mode),
     [appointments, mode]
   );
 
+  // If an appointment is selected, show AppointmentDetail
+  if (selectedAppointment) {
+    return (
+      <div className="min-h-screen bg-[#FFF3F3] p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
+          <AppointmentDetail
+            appointment={selectedAppointment}
+            onClose={() => setSelectedAppointment(null)} // go back to list
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Default: show list of appointments
   return (
     <div className="min-h-screen bg-[#FFF3F3] p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-full bg-[#793eab]/10 flex items-center justify-center text-[#310b5a] font-bold">
-            S
-          </div>
           <h1 className="text-xl md:text-2xl font-semibold text-[#310b5a]">My Appointment</h1>
         </div>
 
@@ -44,7 +58,7 @@ export default function AppointmentList({
                   mode={mode}
                   onCancel={() => onCancel?.(a)}
                   onReschedule={() => onReschedule?.(a)}
-                  onView={() => onView?.(a)}
+                  onView={() => setSelectedAppointment(a)} // OPEN DETAIL
                   onBookAgain={() => onBookAgain?.(a)}
                   onLeaveReview={() => onLeaveReview?.(a)}
                 />

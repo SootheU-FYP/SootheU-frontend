@@ -40,7 +40,7 @@ export default function IntakeForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF3F3] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#FFF3F3] flex items-center justify-center">
       <div className="w-full max-w-xl lg:max-w-5xl bg-white rounded-2xl shadow-lg p-6 lg:p-10 m-4">
         {/* HEADER */}
         <div className="flex items-center gap-4 mb-3">
@@ -160,7 +160,7 @@ export default function IntakeForm() {
         </div>
 
         {/* CONSENT */}
-        <label className="flex items-start gap-3 text-sm text-[#310b5a] mt-8 mb-6">
+        <label className="flex align-middle items-center gap-3 text-sm text-[#310b5a] mt-8 mb-6">
           <input
             type="checkbox"
             checked={form.consent}
