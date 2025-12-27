@@ -1,15 +1,18 @@
 import StatusBadge from './StatusBadge';
+
 /* ---------- Action Button ---------- */
-function ActionButton({ label, onClick, variant = 'solid' }) {
+function ActionButton({ label, onClick, variant = 'solid', fullWidth = false }) {
   const solid = 'bg-[#310b5a] text-white hover:bg-[#793eab]';
   const outline = 'border border-[#310b5a] text-[#310b5a] hover:bg-[#793eab]/10';
 
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2 rounded-full text-sm font-semibold transition ${
-        variant === 'solid' ? solid : outline
-      }`}
+      className={`
+        px-4 py-2 rounded-full text-sm font-semibold transition
+        ${variant === 'solid' ? solid : outline}
+        ${fullWidth ? 'w-full sm:w-auto' : ''}
+      `}
     >
       {label}
     </button>
@@ -26,7 +29,7 @@ function initials(name = '') {
     .toUpperCase();
 }
 
-/* ---------- Appointment Cards used for each appointment in my appointment list ---------- */
+/* ---------- Appointment Card ---------- */
 export default function AppointmentCard({
   appt,
   mode,
@@ -39,48 +42,64 @@ export default function AppointmentCard({
   return (
     <div
       onClick={onView}
-      className="flex items-center gap-4 bg-white rounded-2xl p-4 shadow-sm border border-[#793eab]/10"
+      className="
+        bg-white rounded-2xl p-4 shadow-sm border border-[#793eab]/10
+        flex flex-col gap-4 cursor-pointer
+      "
     >
-      {/* Avatar */}
-      <div className="w-20 h-20 rounded-xl bg-[#793eab]/10 flex items-center justify-center text-[#310b5a] font-semibold">
-        {appt.avatar ? (
-          <img
-            src={appt.avatar}
-            alt={appt.doctor.name}
-            className="w-full h-full object-cover rounded-xl"
-          />
-        ) : (
-          initials(appt.doctor.name)
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="flex-1">
-        <div className="flex items-start justify-between">
+      <div className="flex gap-4 md:gap-6">
+        {/* Avatar */}
+        <div
+          className="
+            w-18 h-18 sm:w-22 sm:h-22
+            rounded-xl bg-[#793eab]/10
+            flex items-center justify-center
+            text-[#310b5a] font-semibold shrink-0
+          "
+        >
+          {appt.avatar ? (
+            <img
+              src={appt.avatar}
+              alt={appt.doctor.name}
+              className="w-full h-full object-cover rounded-xl"
+            />
+          ) : (
+            initials(appt.doctor.name)
+          )}
+        </div>
+        <div className="flex-1">
+          {/* Header */}
           <div>
             <p className="text-sm font-semibold text-[#310b5a]">{appt.doctor.name}</p>
-            <p className="text-xs text-[#793eab] mt-1">
-              Video Call · {appt.schedule.date} · {appt.schedule.time}
+            <div className="flex flex-row justify-between gap-2">
+              <p className="text-xs text-[#793eab] mt-2">Video Call</p>
+              <StatusBadge status={appt.status} />
+            </div>
+
+            <p className="text-xs text-[#793eab] mt-2">
+              {appt.schedule.date} · {appt.schedule.time}
             </p>
           </div>
-
-          <StatusBadge status={appt.status} />
         </div>
-
+      </div>
+      {/* Content */}
+      <div className="md:block">
         {/* Actions */}
-        <div className="mt-4 flex gap-3 flex-wrap">
+        <div className="mt-1 grid grid-cols-1 sm:ml-25 sm:flex sm:flex-wrap gap-2 sm:gap-3">
           {mode === 'upcoming' && (
             <>
               <ActionButton
                 label="Cancel Appointment"
                 variant="outline"
+                fullWidth
                 onClick={(e) => {
-                  e.stopPropagation(); // prevent opening detail
+                  e.stopPropagation();
                   onCancel();
                 }}
               />
               <ActionButton
                 label="Reschedule"
+                fullWidth
                 onClick={(e) => {
                   e.stopPropagation();
                   onReschedule();
@@ -94,6 +113,7 @@ export default function AppointmentCard({
               <ActionButton
                 label="Book Again"
                 variant="outline"
+                fullWidth
                 onClick={(e) => {
                   e.stopPropagation();
                   onBookAgain();
@@ -101,6 +121,7 @@ export default function AppointmentCard({
               />
               <ActionButton
                 label="Leave a Review"
+                fullWidth
                 onClick={(e) => {
                   e.stopPropagation();
                   onLeaveReview();
@@ -112,6 +133,7 @@ export default function AppointmentCard({
           {mode === 'cancelled' && (
             <ActionButton
               label="Book Again"
+              fullWidth
               onClick={(e) => {
                 e.stopPropagation();
                 onBookAgain();
@@ -122,6 +144,7 @@ export default function AppointmentCard({
           {mode === 'rescheduled' && (
             <ActionButton
               label="View Details"
+              fullWidth
               onClick={(e) => {
                 e.stopPropagation();
                 onView();
