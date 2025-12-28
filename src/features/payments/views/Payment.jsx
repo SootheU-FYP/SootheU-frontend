@@ -137,11 +137,11 @@ export default function Payment() {
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
                   placeholder="Enter code"
-                  className="flex-1 p-3 rounded-xl border text-sm"
+                  className="flex-1 p-3 border-b border-b-gray-400 focus:outline-none text-sm w-[50%]"
                 />
                 <button
                   onClick={applyPromo}
-                  className="px-5 rounded-xl text-white text-sm font-medium"
+                  className="px-5 rounded-full text-white text-sm font-medium"
                   style={{
                     background: 'linear-gradient(90deg,#310b5a,#793eab)',
                   }}
