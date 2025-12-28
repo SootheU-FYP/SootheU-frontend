@@ -1,4 +1,10 @@
 import { useState } from 'react';
+
+const PaymentMethods = [
+  { id: 'paypal', label: 'PayPal' },
+  { id: 'google', label: 'Google Pay' },
+  { id: 'apple', label: 'Apple Pay' },
+];
 export default function Payment({ onNext, onAddCard }) {
   const [selected, setSelected] = useState('paypal');
   const Radio = ({ checked }) => (
@@ -11,15 +17,11 @@ export default function Payment({ onNext, onAddCard }) {
   return (
     <div className="min-h-screen bg-[#FFF3F3] p-4">
       <div className="max-w-md mx-auto bg-white rounded-2xl p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-[#310b5a] mb-1">Payment Method</h2>
+        <h2 className="text-lg font-semibold text-[#310b5a] mb-1">Payments</h2>
         <p className="text-xs text-gray-500 mb-4">All transactions are secure & encrypted</p>
 
         <div className="space-y-3">
-          {[
-            { id: 'paypal', label: 'PayPal' },
-            { id: 'google', label: 'Google Pay' },
-            { id: 'apple', label: 'Apple Pay' },
-          ].map(({ id, label }) => (
+          {PaymentMethods.map(({ id, label }) => (
             <button
               key={id}
               onClick={() => setSelected(id)}
