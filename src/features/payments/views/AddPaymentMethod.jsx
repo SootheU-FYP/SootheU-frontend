@@ -2,7 +2,7 @@ export default function AddPaymentMethod({ onAdd }) {
   return (
     <div className="min-h-screen bg-[#FFF3F3] p-4">
       <div className="max-w-md mx-auto bg-white rounded-2xl p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-[#310b5a] mb-4">Add Card</h2>
+        <h2 className="text-lg font-semibold text-[#310b5a] mb-4">Add Payment Method</h2>
 
         <div
           className="rounded-xl p-4 text-white mb-6 shadow"
@@ -16,11 +16,19 @@ export default function AddPaymentMethod({ onAdd }) {
         </div>
 
         <div className="space-y-3 text-sm">
+          <label className="font-medium text-[#310b5a]">Card Holder Name</label>
           <input className="w-full p-3 rounded-xl border" placeholder="Card Holder Name" />
+          <label className="font-medium text-[#310b5a]">Card Number</label>
           <input className="w-full p-3 rounded-xl border" placeholder="Card Number" />
           <div className="flex gap-3">
-            <input className="flex-1 p-3 rounded-xl border" placeholder="MM / YY" />
-            <input className="w-24 p-3 rounded-xl border" placeholder="CVV" />
+            <div>
+              <label className="font-medium text-[#310b5a]">Expiry Date</label>
+              <input className="flex-1 p-3 rounded-xl border" placeholder="MM / YY" />
+            </div>
+            <div>
+              <label className="font-medium text-[#310b5a]">Security Code</label>
+              <input className="w-24 p-3 rounded-xl border" placeholder="CVV" />
+            </div>
           </div>
         </div>
 
