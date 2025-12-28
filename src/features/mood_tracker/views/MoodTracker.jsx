@@ -1,127 +1,150 @@
-// MoodTracker.jsx
-import React, { useState } from 'react';
+import { FaLeaf } from 'react-icons/fa';
 import {
-  BarChart,
-  Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
-  PieChart,
-  Pie,
-  Cell,
   ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Legend,
+  Cell,
 } from 'recharts';
 
-const weeklyMoodData = [
-  { day: 'Mon', mood: 4 },
-  { day: 'Tue', mood: 3 },
-  { day: 'Wed', mood: 3 },
-  { day: 'Thu', mood: 2 },
-  { day: 'Fri', mood: 1 },
-  { day: 'Sat', mood: 4 },
-  { day: 'Sun', mood: 5 },
+/* ---------- sample data ---------- */
+const lineData = [
+  { day: '16', mood: 3 },
+  { day: '17', mood: 4 },
+  { day: '18', mood: 2 },
+  { day: '19', mood: 1 },
+  { day: '20', mood: 5 },
+  { day: '21', mood: 3 },
+  { day: '22', mood: 4 },
 ];
 
-const yearlyMoodData = [
-  { mood: '😡', count: 60, color: '#f56565' },
-  { mood: '😟', count: 28, color: '#f6ad55' },
-  { mood: '😐', count: 55, color: '#ecc94b' },
-  { mood: '😊', count: 113, color: '#48bb78' },
-  { mood: '😁', count: 86, color: '#38a169' },
+const radarData = [
+  { subject: 'Happy', count: 113 },
+  { subject: 'Neutral', count: 86 },
+  { subject: 'Sad', count: 60 },
+  { subject: 'Tired', count: 28 },
+  { subject: 'Angry', count: 55 },
 ];
 
-export default function MoodTracker() {
-  const [activeTab, setActiveTab] = useState('weekly');
+/* ---------- Helpers ---------- */
+const MoodDot = ({ cx, cy, payload }) => {
+  const m = payload.mood;
+  const emoji = m >= 5 ? '😄' : m >= 4 ? '🙂' : m >= 3 ? '😐' : m >= 2 ? '😕' : '😢';
+  return (
+    <text x={cx - 8} y={cy + 6} fontSize={18} style={{ pointerEvents: 'none' }}>
+      {emoji}
+    </text>
+  );
+};
+
+const CustomTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null;
+  const entry = payload[0].payload;
 
   return (
-    <div className="min-h-screen p-6" style={{ backgroundColor: '#FFF3F3', color: '#310b5a' }}>
-      <h1 className="text-3xl font-bold mb-6">Emotion Tracker</h1>
+    <div className="bg-[#FFF3F3] border border-[#793eab]/30 shadow-md p-3 text-xs rounded-xl">
+      <div className="font-semibold text-[#310b5a]">Dec {entry.day}</div>
+      <div className="text-[#793eab]">Mood level: {entry.mood}</div>
+    </div>
+  );
+};
 
-      {/* Streaks */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1 p-4 bg-white rounded-xl shadow-md text-center">
-          <p className="text-xl font-bold text-[#310b5a]">65</p>
-          <p className="text-gray-500">Longest Streak</p>
-        </div>
-        <div className="flex-1 p-4 bg-white rounded-xl shadow-md text-center">
-          <p className="text-xl font-bold text-[#310b5a]">58</p>
-          <p className="text-gray-500">Current Streak</p>
-        </div>
-        <div className="flex-1 p-4 bg-white rounded-xl shadow-md text-center">
-          <p className="text-xl font-bold text-[#310b5a]">482</p>
-          <p className="text-gray-500">Lifetime Days</p>
-        </div>
-      </div>
+export default function MoodTracker() {
+  return (
+    <div className="bg-[#FFF3F3]">
+      <div className="min-h-screen  p-6 max-w-5xl mx-auto">
+        {/* Header */}
+        <header className="flex items-center justify-between mb-6 pt-10">
+          <div className="flex items-center gap-3">
+            <div className="bg-white p-2 rounded-xl shadow-sm border border-[#793eab]/20">
+              <FaLeaf className="text-[#310b5a]" />
+            </div>
+            <div>
+              <h1 className="text-sm font-semibold text-[#310b5a]">Insights</h1>
+              <p className="text-xs text-[#793eab]">Overview of your mood</p>
+            </div>
+          </div>
+        </header>
 
-      {/* Mood Chart */}
-      <div className="p-6 bg-white rounded-xl shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Mood Chart</h2>
-        <div className="flex gap-2 mb-4">
-          {['weekly', 'monthly', 'yearly'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1 rounded-full ${
-                activeTab === tab ? 'bg-[#793eab] text-white' : 'bg-gray-200 text-gray-700'
-              }`}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          ))}
-        </div>
-        {activeTab === 'weekly' && (
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={weeklyMoodData}>
-              <XAxis dataKey="day" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="mood" fill="#793eab" radius={[5, 5, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        )}
-      </div>
+        <div className="flex flex-col md:flex-row gap-6 mt-8">
+          {/* Mood Chart */}
+          <section className="bg-white rounded-3xl p-5 shadow-md border border-[#793eab]/20 md:flex-1">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-sm font-semibold text-[#310b5a]">Mood Chart</h2>
+                <p className="text-xs text-[#793eab]">Dec 16 – Dec 22, 2024</p>
+              </div>
+              <div className="flex gap-2 text-xs">
+                <button className="px-3 py-1 bg-[#793eab]/10 text-[#310b5a] rounded-full font-medium">
+                  Weekly
+                </button>
+                <button className="px-3 py-1 rounded-full border border-[#793eab]/30 text-[#793eab] hover:bg-[#793eab]/10 transition">
+                  Monthly
+                </button>
+              </div>
+            </div>
 
-      {/* Mood Count */}
-      <div className="p-6 bg-white rounded-xl shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Mood Count</h2>
-        <ResponsiveContainer width="100%" height={200}>
-          <PieChart>
-            <Pie
-              data={yearlyMoodData}
-              dataKey="count"
-              nameKey="mood"
-              cx="50%"
-              cy="50%"
-              outerRadius={70}
-              label
-            >
-              {yearlyMoodData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+            <div className="w-full h-56 md:h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={lineData}>
+                  <XAxis dataKey="day" stroke="#793eab" />
+                  <YAxis domain={[0, 6]} hide />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Line
+                    type="monotone"
+                    dataKey="mood"
+                    stroke="#310b5a"
+                    strokeWidth={3}
+                    dot={<MoodDot />}
+                    activeDot={{ r: 6 }}
+                    isAnimationActive={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
 
-      {/* Average Daily Mood */}
-      <div className="p-6 bg-white rounded-xl shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Average Daily Mood</h2>
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={weeklyMoodData}>
-            <XAxis dataKey="day" />
-            <YAxis />
-            <Tooltip />
-            <Bar dataKey="mood" fill="#310b5a" radius={[5, 5, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+          {/* Mood Count */}
+          <section className="bg-white rounded-3xl p-5 shadow-md border border-[#793eab]/20 md:flex-1">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-sm font-semibold text-[#310b5a]">Mood Count</h2>
+                <p className="text-xs text-[#793eab]">Yearly · 2024</p>
+              </div>
+              <span className="px-3 py-1 bg-[#793eab]/10 text-[#310b5a] rounded-full text-xs font-medium">
+                Yearly
+              </span>
+            </div>
 
-      {/* Mood Stability */}
-      <div className="p-6 bg-white rounded-xl shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Mood Stability</h2>
-        <p className="text-[#310b5a] text-lg mb-2">64 / 100</p>
-        <div className="w-full h-24 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500">
-          Trend graph placeholder
+            <div className="w-full h-72 md:h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+                  <PolarGrid stroke="#793eab" strokeOpacity={0.2} />
+                  <PolarAngleAxis dataKey="subject" tick={{ fill: '#310b5a', fontSize: 12 }} />
+                  <PolarRadiusAxis domain={[0, 140]} tick={false} />
+                  <Radar
+                    name="Mood Frequency"
+                    dataKey="count"
+                    stroke="#310b5a"
+                    fill="#793eab"
+                    fillOpacity={0.2}
+                  />
+                  {radarData.map((_, idx) => (
+                    <Cell key={idx} />
+                  ))}
+                  <Legend />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
         </div>
       </div>
     </div>
