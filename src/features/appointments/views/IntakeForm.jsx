@@ -46,7 +46,10 @@ export default function IntakeForm() {
         {/* HEADER */}
         <div className="flex items-center gap-4 mb-3">
           <button>
-            <FaCircleArrowLeft className="w-8 h-8 text-[#310b5a] hover:scale-110 transition" />
+            <FaCircleArrowLeft
+              onClick={() => navigate(-1)}
+              className="w-8 h-8 text-[#310b5a] hover:scale-110 transition"
+            />
           </button>
           <h2 className="text-2xl font-semibold text-[#310b5a]">Session Intake</h2>
         </div>
