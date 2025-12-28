@@ -1,11 +1,12 @@
 import { useState } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 const PaymentMethods = [
   { id: 'paypal', label: 'PayPal' },
   { id: 'google', label: 'Google Pay' },
   { id: 'apple', label: 'Apple Pay' },
 ];
-export default function Payment({ onNext, onAddCard }) {
+export default function Payment() {
+  const navigate = useNavigate();
   const [selected, setSelected] = useState('paypal');
   const Radio = ({ checked }) => (
     <div
@@ -38,7 +39,7 @@ export default function Payment({ onNext, onAddCard }) {
           ))}
 
           <button
-            onClick={onAddCard}
+            onClick={() => navigate('/payments/add-Method')}
             className="w-full py-3 rounded-xl border-2 border-dashed text-[#310b5a] font-medium hover:bg-[#310b5a]/5"
           >
             + Add New Card
@@ -46,7 +47,7 @@ export default function Payment({ onNext, onAddCard }) {
         </div>
 
         <button
-          onClick={onNext}
+          onClick={() => navigate('/appointments/book/review')}
           className="w-full mt-6 py-3 rounded-full text-white font-semibold shadow"
           style={{ background: 'linear-gradient(90deg,#310b5a,#793eab)' }}
         >

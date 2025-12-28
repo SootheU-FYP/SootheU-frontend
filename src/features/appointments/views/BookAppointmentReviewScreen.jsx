@@ -1,7 +1,9 @@
 import { RiEdit2Fill } from 'react-icons/ri';
 import AppointmentStatus from '../component/AppointmentStatus';
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 export default function BookAppointmentReviewScreen() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState(null);
 
   const onConfirm = async () => {
@@ -165,7 +167,7 @@ export default function BookAppointmentReviewScreen() {
           description="Your appointment has been successfully booked."
           primaryAction={{
             label: 'View Appointment',
-            //onClick: () => router.push(`/appointments/${appointmentId}`),
+            onClick: () => navigate(`/appointments/`), // Navigate to appointment detail page with ID when backend is ready
           }}
         />
       )}

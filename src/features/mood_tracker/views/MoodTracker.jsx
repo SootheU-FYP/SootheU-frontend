@@ -173,7 +173,7 @@ const CustomScatterXAxisTick = ({ x, y, payload, data }) => {
 };
 
 /* ------------------ MAIN COMPONENT ------------------ */
-export default function MoodDashboard() {
+export default function MoodTracker() {
   // Mood Chart controls
   const [chartRange, setChartRange] = useState('weekly');
   const [chartType, setChartType] = useState('bars');

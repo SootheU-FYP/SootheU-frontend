@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { FaCircleArrowLeft, FaArrowRight } from 'react-icons/fa6';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Calendar from '../component/Calendar.jsx';
 import AppointmentStatus from '../component/AppointmentStatus.jsx';
+
 const timeSlots = [
   '09:00 AM',
   '09:30 AM',
@@ -19,12 +21,17 @@ const timeSlots = [
 
 const unavailableDates = ['2025-09-20', '2025-09-23', '2025-09-27'];
 
-export default function AppointmentTimeSchedule({ mode = 'book', appointmentId, router }) {
+export default function AppointmentTimeSchedule() {
+  const navigate = useNavigate();
+  const { appointmentId } = useParams();
+  const location = useLocation();
+
+  const isReschedule = location.pathname.includes('reschedule');
   const [showStatus, setShowStatus] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState(null);
   const handleContinue = async () => {
-    if (mode === 'reschedule') {
+    if (isReschedule) {
       await fetch(`/api/appointments/${appointmentId}/reschedule-confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -36,17 +43,20 @@ export default function AppointmentTimeSchedule({ mode = 'book', appointmentId, 
 
       setShowStatus(true); // ✅ success happens HERE
     } else {
-      router.push('/intake');
+      navigate('/appointments/book/intake');
     }
   };
-  const pageTitle = mode === 'reschedule' ? 'Reschedule Appointment' : 'Book Appointment';
+  const pageTitle = isReschedule ? 'Reschedule Appointment' : 'Book Appointment';
   return (
     <>
       <div className="min-h-screen bg-linear-to-br from-[#fff1f3] to-[#f4f0ff] flex justify-center items-center p-6">
         <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl p-6 md:p-10 transition-all">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <FaCircleArrowLeft className="w-8 h-8 text-[#310b5a] cursor-pointer hover:scale-110 transition" />
+            <FaCircleArrowLeft
+              onClick={() => navigate(-1)}
+              className="w-8 h-8 text-[#310b5a] cursor-pointer hover:scale-110 transition"
+            />
             <h1 className="text-xl md:text-2xl font-semibold text-[#310b5a]">{pageTitle}</h1>
           </div>
 
@@ -110,7 +120,7 @@ export default function AppointmentTimeSchedule({ mode = 'book', appointmentId, 
           description="Your appointment has been successfully rescheduled."
           primaryAction={{
             label: 'View Appointment',
-            onClick: () => router.push(`/appointments/${appointmentId}`),
+            onClick: () => navigate(`/appointments/${appointmentId}`),
           }}
         />
       )}

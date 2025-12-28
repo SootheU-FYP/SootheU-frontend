@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
-
+import { useNavigate } from 'react-router-dom';
 const emotionalStates = [
   { label: 'Calm', emoji: '😌' },
   { label: 'Okay', emoji: '🙂' },
@@ -21,6 +21,7 @@ const visitReasons = [
 ];
 
 export default function IntakeForm() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     reasons: [],
     otherReason: '',
@@ -174,6 +175,7 @@ export default function IntakeForm() {
         {/* SUBMIT */}
         <button
           disabled={!form.consent}
+          onClick={() => navigate('/appointments/book/payment')}
           className={`w-full py-3 rounded-full transition
             ${
               form.consent

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import ReasonForm from '../component/ReasonForm';
 import AppointmentStatus from '../component/AppointmentStatus';
+import { useNavigate, useParams } from 'react-router-dom';
 
-export default function CancelAppointment({ appointmentId, router }) {
+export default function CancelAppointment() {
+  const { appointmentId } = useParams();
+  const navigate = useNavigate();
   const [showStatus, setShowStatus] = useState(false);
   const [error, setError] = useState(null);
 
@@ -36,7 +39,7 @@ export default function CancelAppointment({ appointmentId, router }) {
       <ReasonForm
         mode="cancel"
         options={cancelOptions}
-        onBack={() => router.back()}
+        onBack={() => navigate(-1)}
         onSubmit={handleSubmit}
         submitLabel="Submit"
       />
@@ -48,7 +51,7 @@ export default function CancelAppointment({ appointmentId, router }) {
           description="Your appointment has been cancelled successfully."
           primaryAction={{
             label: 'OK',
-            onClick: () => router.push('/appointments'),
+            onClick: () => navigate('/appointments'),
           }}
         />
       )}
@@ -64,7 +67,7 @@ export default function CancelAppointment({ appointmentId, router }) {
           }}
           secondaryAction={{
             label: 'Go Back',
-            onClick: () => router.back(),
+            onClick: () => navigate(-1),
           }}
         />
       )}

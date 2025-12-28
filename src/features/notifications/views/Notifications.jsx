@@ -1,7 +1,7 @@
 import { FaCircleArrowLeft } from 'react-icons/fa6';
 import { MdDelete } from 'react-icons/md';
 import NotificationItem from '../components/NotificationItem';
-
+import { useNavigate } from 'react-router-dom';
 const notifications = [
   {
     id: 1,
@@ -42,6 +42,7 @@ const notifications = [
 ];
 
 export default function Notification() {
+  const navigate = useNavigate();
   return (
     <>
       {/* 🔹 Desktop floating overlay */}
@@ -67,7 +68,10 @@ export default function Notification() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <FaCircleArrowLeft className="w-7 h-7 text-[#310b5a] cursor-pointer" />
+            <FaCircleArrowLeft
+              onClick={() => navigate(-1)}
+              className="w-7 h-7 text-[#310b5a] cursor-pointer"
+            />
             <h1 className="text-xl font-semibold text-[#310b5a]">Notification</h1>
           </div>
           <MdDelete className="w-7 h-7 text-[#310b5a] cursor-pointer" />

@@ -1,6 +1,8 @@
 import ReasonForm from '../component/ReasonForm';
-
-export default function RescheduleAppointment({ appointmentId, router }) {
+import { useNavigate, useParams } from 'react-router-dom';
+export default function RescheduleAppointment() {
+  const { appointmentId } = useParams();
+  const navigate = useNavigate();
   const rescheduleOptions = [
     { id: 'schedule_clash', label: "I'm having a schedule clash" },
     { id: 'not_available', label: "I'm not available on schedule" },
@@ -16,14 +18,14 @@ export default function RescheduleAppointment({ appointmentId, router }) {
     });
 
     // ✅ move to time selection, NOT success
-    router.push(`/appointments/${appointmentId}/choose-new-slot?mode=reschedule`);
+    navigate(`/appointments/${appointmentId}/reschedule/time`);
   };
 
   return (
     <ReasonForm
       mode="reschedule"
       options={rescheduleOptions}
-      onBack={() => router.back()}
+      onBack={() => navigate(-1)}
       onSubmit={handleSubmit}
       submitLabel="Next"
     />
