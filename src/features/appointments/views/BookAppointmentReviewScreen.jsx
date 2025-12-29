@@ -1,7 +1,11 @@
 import { RiEdit2Fill } from 'react-icons/ri';
 import AppointmentStatus from '../component/AppointmentStatus';
+import { FaCircleArrowLeft } from 'react-icons/fa6';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import PageLayout from '../../../components/PageLayout';
+import { Button } from '../../../components/ui/button';
+import { motion } from 'framer-motion';
 export default function BookAppointmentReviewScreen() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null);
@@ -46,37 +50,51 @@ export default function BookAppointmentReviewScreen() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#FFF3F3] p-6">
-        <div className="max-w-5xl mx-auto bg-white rounded-2xl p-8 shadow-sm">
-          <h2 className="text-xl font-semibold text-[#310b5a] mb-8">Review & Confirm</h2>
-
+      <PageLayout>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+          {/* HEADER */}
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate(-1)} className="p-2">
+              <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
+            </button>
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+              Review & Confirm
+            </h2>
+          </div>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card rounded-3xl p-6"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 relative">
             {/* LEFT COLUMN */}
             <div className="space-y-5 md:pr-8">
               {/* Doctor Info */}
-              <div className="p-5 rounded-xl bg-[#FFF3F3] shadow-sm flex gap-4 items-center">
+              <div className="p-5 rounded-xl bg-primary/10 shadow-sm flex gap-4 items-center">
                 <div>
                   <img
                     src="/doctor.jpg"
                     alt="Doctor Avatar"
-                    className="w-30 h-30 rounded-full mb-3"
+                    className="w-24 h-24 rounded-full mb-3"
                   />
                 </div>
                 <div>
-                  <div className="font-medium text-[#310b5a]">{doctor.name}</div>
-                  <div className="text-sm text-[#793eab]">{doctor.specialty}</div>
-                  <div className="text-xs text-gray-400">{doctor.hospital}</div>
+                  <div className="font-semibold text-base text-foreground">{doctor.name}</div>
+                  <div className="text-sm text-primary">{doctor.specialty}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{doctor.hospital}</div>
                 </div>
               </div>
 
               {/* Appointment Details */}
               <div className="p-5 rounded-xl bg-white shadow-sm">
-                <h3 className="text-sm font-semibold text-[#310b5a] pb-5">Appoinment Details</h3>
+                <h3 className="font-bold text-base pb-5">Appoinment Details</h3>
                 <div className="text-sm space-y-2">
                   {appointmentDetails.map((item) => (
                     <div key={item.label} className="flex justify-between">
-                      <span className="text-gray-500">{item.label}</span>
-                      <span className="font-medium text-[#310b5a]">{item.value}</span>
+                      <span className="uppercase text-muted-foreground">{item.label}</span>
+                      <span className="font-medium">{item.value}</span>
                     </div>
                   ))}
                 </div>
@@ -91,22 +109,20 @@ export default function BookAppointmentReviewScreen() {
               {/* Client Intake */}
               <div className="p-5 rounded-xl bg-white shadow-sm space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-sm font-semibold text-[#310b5a]">Client Intake Summary</h3>
-                  <button className="text-xs text-[#793eab] underline">
+                  <h3 className="font-bold text-base">Client Intake Summary</h3>
+                  <button className="text-xs text-primary underline">
                     <RiEdit2Fill size={20} className="inline mb-0.5" />
                   </button>
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Reasons for visit</div>
+                  <div className="text-xs text-gray-500 mb-1 uppercase">Reasons for visit</div>
                   <div className="flex flex-wrap gap-2">
                     {clientIntake.reasonsForVisit.map((reason) => (
                       <span
                         key={reason}
-                        className="px-3 py-1 rounded-full text-xs"
+                        className="px-3 py-1 rounded-full text-xs bg-primary/30 "
                         style={{
-                          background: '#FFF3F3',
-                          color: '#310b5a',
                           boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
                         }}
                       >
@@ -117,19 +133,19 @@ export default function BookAppointmentReviewScreen() {
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Patient notes</div>
-                  <div className="font-medium text-sm text-[#310b5a]">
-                    {clientIntake.patientNotes || '—'}
+                  <div className="text-xs text-gray-500 mb-1 uppercase">Patient notes</div>
+                  <div className="rounded-2xl bg-primary/5 border border-primary/10 p-4 leading-relaxed text-primary/90">
+                    {clientIntake.patientNotes || 'No additional notes provided.'}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <div className="text-gray-500">Emotional state</div>
+                    <div className="text-gray-500 text-xs uppercase">Emotional state</div>
                     <div className="font-medium text-[#310b5a]">{clientIntake.emotionalState}</div>
                   </div>
                   <div>
-                    <div className="text-gray-500">Session style</div>
+                    <div className="text-gray-500 text-xs uppercase">Session style</div>
                     <div className="font-medium text-[#310b5a]">
                       {clientIntake.preferredSessionStyle}
                     </div>
@@ -140,7 +156,7 @@ export default function BookAppointmentReviewScreen() {
               {/* Payment */}
               <div className="p-5 rounded-xl bg-white shadow-sm">
                 <div className="flex justify-between text-sm mb-1">
-                  <span>Total</span>
+                  <span className="font-bold text-base">Total</span>
                   <span className="font-semibold text-[#310b5a]">{payment.total}</span>
                 </div>
                 <div className="text-xs text-gray-400">Secure payment processing</div>
@@ -149,28 +165,27 @@ export default function BookAppointmentReviewScreen() {
           </div>
 
           {/* CTA */}
-          <button
+          <Button
             onClick={onConfirm}
-            className="w-full mt-8 py-3 rounded-full text-white font-semibold shadow"
-            style={{
-              background: 'linear-gradient(90deg,#310b5a,#793eab)',
-            }}
+            variant="lavender"
+            size="lg"
+            className="w-full mt-8 rounded-full font-semibold"
           >
             Confirm & Pay
-          </button>
-        </div>
-      </div>
-      {status === 'success' && (
-        <AppointmentStatus
-          status="success"
-          title="Congratulations!"
-          description="Your appointment has been successfully booked."
-          primaryAction={{
-            label: 'View Appointment',
-            onClick: () => navigate(`/appointments/`), // Navigate to appointment detail page with ID when backend is ready
-          }}
-        />
-      )}
+          </Button>
+        </motion.div>
+        {status === 'success' && (
+          <AppointmentStatus
+            status="success"
+            title="Congratulations!"
+            description="Your appointment has been successfully booked."
+            primaryAction={{
+              label: 'View Appointment',
+              onClick: () => navigate(`/appointments/`), // Navigate to appointment detail page with ID when backend is ready
+            }}
+          />
+        )}
+      </PageLayout>
     </>
   );
 }

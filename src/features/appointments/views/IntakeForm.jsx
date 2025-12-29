@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
 import { useNavigate } from 'react-router-dom';
+import PageLayout from '../../../components/PageLayout';
+import { Button } from '../../../components/ui/button';
+import { motion } from 'framer-motion';
 const emotionalStates = [
   { label: 'Calm', emoji: '😌' },
   { label: 'Okay', emoji: '🙂' },
@@ -41,57 +44,60 @@ export default function IntakeForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF3F3] flex items-center justify-center">
-      <div className="w-full max-w-xl lg:max-w-5xl bg-white rounded-2xl shadow-lg p-6 lg:p-10 m-4">
+    <PageLayout>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         {/* HEADER */}
-        <div className="flex items-center gap-4 mb-3">
-          <button>
-            <FaCircleArrowLeft
-              onClick={() => navigate(-1)}
-              className="w-8 h-8 text-[#310b5a] hover:scale-110 transition"
-            />
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate(-1)} className="p-2">
+            <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
           </button>
-          <h2 className="text-2xl font-semibold text-[#310b5a]">Session Intake</h2>
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+              Appointment Intake
+            </h2>
+            <p className="text-muted-foreground text-lg mt-1">Share only what feels comfortable.</p>
+          </div>
         </div>
+      </motion.div>
 
-        <p className="text-sm text-[#793eab] mb-8">Share only what feels comfortable.</p>
-
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="glass-card rounded-3xl p-6"
+      >
         {/* CONTENT GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-8">
           {/* LEFT COLUMN */}
           <div>
-            <p className="font-medium text-[#310b5a] mb-3">What brings you here today?</p>
+            <p className="font-medium text-base mb-3">What brings you here today?</p>
 
             <div className="flex flex-wrap gap-2 mb-3">
               {visitReasons.map((reason) => (
-                <button
+                <Button
                   key={reason}
+                  variant={`${form.reasons.includes(reason) ? 'lavender' : 'soft'}`}
                   onClick={() => toggleArray('reasons', reason)}
-                  className={`px-4 py-1.5 rounded-full text-sm transition
-                    ${
-                      form.reasons.includes(reason)
-                        ? 'bg-[#793eab] text-white'
-                        : 'bg-[#FFF3F3] text-[#310b5a] hover:bg-[#793eab]/20'
-                    }`}
+                  className={`px-4 py-1.5 rounded-full text-sm transition`}
                 >
                   {reason}
-                </button>
+                </Button>
               ))}
             </div>
 
             <input
               type="text"
               placeholder="Something else?"
-              className="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#793eab]/30"
+              className="w-full p-3 rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary/30 shadow-md"
               value={form.otherReason}
               onChange={(e) => setForm({ ...form, otherReason: e.target.value })}
             />
 
-            <p className="font-medium text-[#310b5a] mt-6 mb-2">Anything you'd like to share?</p>
+            <p className="font-medium text-base mt-6 mb-2">Anything you'd like to share?</p>
 
             <textarea
               rows={4}
-              className="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#793eab]/30"
+              className="w-full p-3 rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary/30 shadow-md"
               placeholder="Only what feels important."
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -100,12 +106,12 @@ export default function IntakeForm() {
 
           {/* DIVIDER */}
           <div className="hidden lg:flex justify-center">
-            <div className="w-px bg-[#793eab]/30 rounded-full" />
+            <div className="w-px bg-primary/30 rounded-full" />
           </div>
 
           {/* RIGHT COLUMN */}
           <div>
-            <p className="font-medium text-[#310b5a] mb-3">How are you feeling today? (optional)</p>
+            <p className="font-medium text-base mb-3">How are you feeling today? (optional)</p>
 
             <div className="flex justify-between mb-6">
               {emotionalStates.map((state) => {
@@ -120,18 +126,12 @@ export default function IntakeForm() {
                   >
                     <div
                       className={`w-12 h-12 flex items-center justify-center rounded-full text-lg transition
-                        ${
-                          isActive
-                            ? 'bg-[#310b5a] text-white'
-                            : 'bg-[#FFF3F3] text-[#310b5a] hover:bg-[#793eab]/20'
-                        }`}
+                        ${isActive ? 'bg-primary' : 'bg-primary/10 hover:bg-primary/20'}`}
                     >
                       {state.emoji}
                     </div>
                     <span
-                      className={`text-xs ${
-                        isActive ? 'text-[#310b5a] font-medium' : 'text-[#793eab]'
-                      }`}
+                      className={`text-xs ${isActive ? 'text-primary font-bold' : 'text-primary'}`}
                     >
                       {state.label}
                     </span>
@@ -140,9 +140,7 @@ export default function IntakeForm() {
               })}
             </div>
 
-            <p className="font-medium text-[#310b5a] mb-3">
-              How would you like the session to feel?
-            </p>
+            <p className="font-medium text-base mb-3">How would you like the session to feel?</p>
 
             {[
               'Mostly listening',
@@ -150,12 +148,13 @@ export default function IntakeForm() {
               'Practical exercises',
               'Open conversation',
             ].map((style) => (
-              <label key={style} className="flex items-center gap-3 mb-2 text-sm text-[#310b5a]">
+              <label key={style} className="flex items-center gap-3 mb-2 text-[15px]">
                 <input
                   type="radio"
                   name="sessionStyle"
                   checked={form.sessionStyle === style}
                   onChange={() => setForm({ ...form, sessionStyle: style })}
+                  className="mt-1 accent-[hsl(var(--primary))]"
                 />
                 {style}
               </label>
@@ -164,10 +163,11 @@ export default function IntakeForm() {
         </div>
 
         {/* CONSENT */}
-        <label className="flex align-middle items-center gap-3 text-sm text-[#310b5a] mt-8 mb-6">
+        <label className="flex align-middle items-center gap-3 text-base mt-8 mb-6">
           <input
             type="checkbox"
             checked={form.consent}
+            className="accent-[hsl(var(--primary))]"
             onChange={(e) => setForm({ ...form, consent: e.target.checked })}
           />
           <span>
@@ -176,19 +176,16 @@ export default function IntakeForm() {
         </label>
 
         {/* SUBMIT */}
-        <button
+        <Button
           disabled={!form.consent}
+          variant="lavender"
+          size="lg"
           onClick={() => navigate('/appointments/book/payment')}
-          className={`w-full py-3 rounded-full transition
-            ${
-              form.consent
-                ? 'bg-[#310b5a] text-white hover:bg-[#793eab]'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            }`}
+          className={`w-full py-3 rounded-full`}
         >
           Continue
-        </button>
-      </div>
-    </div>
+        </Button>
+      </motion.div>
+    </PageLayout>
   );
 }
