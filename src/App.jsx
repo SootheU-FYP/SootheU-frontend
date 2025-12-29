@@ -3,6 +3,9 @@ import { Toaster as Sonner } from './components/ui/sonner';
 import { TooltipProvider } from './components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import Home from './features/users/views/Home';
 import Onboarding from './features/users/views/Onboarding';
 import Auth from './features/users/views/Auth';
@@ -11,57 +14,218 @@ import NotFound from './features/users/views/NotFound';
 import AppointmentsPages from './features/appointments/views/AppointmentsPages';
 import CancelAppointment from './features/appointments/views/CancelAppointment';
 import RescheduleAppointment from './features/appointments/views/RescheduleAppointment';
-
 import AppointmentTimeSchedule from './features/appointments/views/AppointmentTimeSchedule';
 import IntakeForm from './features/appointments/views/IntakeForm';
 import BookAppointmentReviewScreen from './features/appointments/views/BookAppointmentReviewScreen';
 import AppointmentDetail from './features/appointments/views/AppointmentDetail';
-
 import Payment from './features/payments/views/Payment';
 import PaymentMethod from './features/payments/views/AddPaymentMethod.jsx';
-
 import Chatbot from './features/chatbot/views/Chatbot.jsx';
 import CopingMechanism from './features/coping_mechanisms/views/CopingMechanism.jsx';
 import MoodTracker from './features/mood_tracker/views/MoodTracker.jsx';
 import Notification from './features/notifications/views/Notifications.jsx';
+import Feedback from './features/feedbacks/views/Feedback.jsx';
+import Jokes from './features/jokes/views/Jokes.jsx';
+import FAQFeedback from './features/faq_feedback/views/FAQFeedback.jsx';
+import Reviews from './features/reviews/views/Reviews.jsx';
+import AdminDashboard from './features/admin/views/AdminDashboard.jsx';
+import AdminTherapists from './features/admin/views/AdminTherapists.jsx';
+import AdminFeedback from './features/admin/views/AdminFeedback.jsx';
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="*" element={<NotFound />} />
-          <Route path="/appointments" element={<AppointmentsPages />} />
-          <Route path="/appointments/:appointmentId" element={<AppointmentDetail />} />
-          <Route path="/appointments/:appointmentId/cancel" element={<CancelAppointment />} />
-          <Route
-            path="/appointments/:appointmentId/reschedule"
-            element={<RescheduleAppointment />}
-          />
-          <Route
-            path="/appointments/:appointmentId/reschedule/time"
-            element={<AppointmentTimeSchedule />}
-          />
-          <Route path="/appointments/book/time" element={<AppointmentTimeSchedule />} />
-          <Route path="/appointments/book/intake" element={<IntakeForm />} />
-          <Route path="/appointments/book/payment" element={<Payment />} />
-          <Route path="/appointments/book/review" element={<BookAppointmentReviewScreen />} />
-          <Route path="/payments/add-Method" element={<PaymentMethod />} />
-          <Route path="/chatbot" element={<Chatbot />} />
-          <Route path="/coping-mechanisms" element={<CopingMechanism />} />
-          <Route path="/mood-tracker" element={<MoodTracker />} />
-          <Route path="/notifications" element={<Notification />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <ProtectedRoute>
+                  <AppointmentsPages />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/:appointmentId"
+              element={
+                <ProtectedRoute>
+                  <AppointmentDetail />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/:appointmentId/cancel"
+              element={
+                <ProtectedRoute>
+                  <CancelAppointment />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/:appointmentId/reschedule"
+              element={
+                <ProtectedRoute>
+                  <RescheduleAppointment />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/:appointmentId/reschedule/time"
+              element={
+                <ProtectedRoute>
+                  <AppointmentTimeSchedule />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/book/time"
+              element={
+                <ProtectedRoute>
+                  <AppointmentTimeSchedule />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/book/intake"
+              element={
+                <ProtectedRoute>
+                  <IntakeForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/book/payment"
+              element={
+                <ProtectedRoute>
+                  <Payment />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/appointments/book/review"
+              element={
+                <ProtectedRoute>
+                  <BookAppointmentReviewScreen />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/payments/add-Method"
+              element={
+                <ProtectedRoute>
+                  <PaymentMethod />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/chatbot"
+              element={
+                <ProtectedRoute>
+                  <Chatbot />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coping-mechanisms"
+              element={
+                <ProtectedRoute>
+                  <CopingMechanism />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mood-tracker"
+              element={
+                <ProtectedRoute>
+                  <MoodTracker />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <Notification />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/feedback"
+              element={
+                <ProtectedRoute>
+                  <Feedback />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/jokes"
+              element={
+                <ProtectedRoute>
+                  <Jokes />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/faq"
+              element={
+                <ProtectedRoute>
+                  <FAQFeedback />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/reviews"
+              element={
+                <ProtectedRoute>
+                  <Reviews />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/therapists"
+              element={
+                <AdminRoute>
+                  <AdminTherapists />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/feedback"
+              element={
+                <AdminRoute>
+                  <AdminFeedback />
+                </AdminRoute>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

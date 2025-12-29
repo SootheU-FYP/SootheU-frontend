@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import AuthForm from '../../../components/AuthForm';
+import Questionnaire from '../../../components/Questionnaire';
+import ConsentForm from '../../../components/ConsentForm';
+import BreathingOrb from '../../../components/BreathingOrb';
+import { Leaf } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+
+const Auth = () => {
+  const [isLogin, setIsLogin] = useState(true);
+  const [signupStep, setSignupStep] = useState('form');
+  const [formData, setFormData] = useState(null);
+  const [questionnaireData, setQuestionnaireData] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const from = location.state?.from?.pathname || '/dashboard';
+
+  const handleFormSubmit = (data) => {
+    if (isLogin) {
+      const isAdminEmail = data.email.toLowerCase().includes('admin');
+      login({
+        email: data.email,
+        name: isAdminEmail ? 'Admin' : 'User',
+        role: isAdminEmail ? 'admin' : 'user'
+      });
+      navigate(from, { replace: true });
+    } else {
+      setFormData(data);
+      setSignupStep('questionnaire');
+    }
+  };
+
+  const handleQuestionnaireComplete = (answers) => {
+    setQuestionnaireData(answers);
+    setSignupStep('consent');
+  };
+
+  const handleQuestionnaireBack = () => {
+    setSignupStep('form');
+  };
+
+  const handleConsentComplete = (consents) => {
+    login({
+      email: formData.email,
+      name: formData.name,
+      questionnaire: questionnaireData,
+      consents: consents,
+    });
+    navigate('/dashboard', { replace: true });
+  };
+
+  const handleConsentBack = () => {
+    setSignupStep('questionnaire');
+  };
+
+  const toggleMode = () => {
+    setIsLogin(!isLogin);
+    setSignupStep('form');
+    setFormData(null);
+    setQuestionnaireData(null);
+  };
+
+  const renderSignupContent = () => {
+    switch (signupStep) {
+      case 'questionnaire':
+        return (
+          <Questionnaire
+            onComplete={handleQuestionnaireComplete}
+            onBack={handleQuestionnaireBack}
+          />
+        );
+      case 'consent':
+        return <ConsentForm onComplete={handleConsentComplete} onBack={handleConsentBack} />;
+      default:
+        return <AuthForm isLogin={isLogin} onSubmit={handleFormSubmit} onToggleMode={toggleMode} />;
+    }
+  };
+
+  const AnimatedSidePanel = ({ position }) => (
+    <motion.div
+      key={`animation-${position}`}
+      initial={{ x: position === 'left' ? -100 : 100, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: position === 'left' ? -100 : 100, opacity: 0 }}
+      transition={{ duration: 0.5, ease: 'easeInOut' }}
+      className="hidden lg:flex lg:w-1/2 gradient-lavender relative items-center justify-center overflow-hidden"
+    >
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-primary-dark/20" />
+
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className={`absolute top-8 ${position === 'left' ? 'left-8' : 'right-8'} flex items-center gap-2`}
+      >
+        {position === 'right' && (
+          <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>
+        )}
+        <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center">
+          <Leaf className="w-6 h-6 text-primary-foreground" />
+        </div>
+        {position === 'left' && (
+          <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>
+        )}
+      </motion.div>
+
+      <BreathingOrb />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        className="absolute bottom-12 left-8 right-8 text-center"
+      >
+        <p className="text-primary-foreground/90 text-lg font-display">
+          {isLogin ? (
+            <>
+              "The greatest glory in living lies not in never falling,
+              <br />
+              but in rising every time we fall."
+            </>
+          ) : signupStep === 'questionnaire' ? (
+            <>
+              "Knowing yourself is the beginning
+              <br />
+              of all wisdom."
+            </>
+          ) : signupStep === 'consent' ? (
+            <>
+              "Your privacy and trust
+              <br />
+              are our highest priorities."
+            </>
+          ) : (
+            <>
+              "You don't have to control your thoughts.
+              <br />
+              You just have to stop letting them control you."
+            </>
+          )}
+        </p>
+        <p className="text-primary-foreground/60 mt-2 text-sm">
+          {isLogin
+            ? '— Nelson Mandela'
+            : signupStep === 'questionnaire'
+              ? '— Aristotle'
+              : signupStep === 'consent'
+                ? '— SootheU Team'
+                : '— Dan Millman'}
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+
+  const FormPanel = () => (
+    <motion.div
+      key={`form-${signupStep}`}
+      initial={{ opacity: 0, x: isLogin ? 50 : -50 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: isLogin ? -50 : 50 }}
+      transition={{ duration: 0.4, ease: 'easeInOut' }}
+      className="w-full lg:w-1/2 flex items-center justify-center p-8 gradient-soft overflow-y-auto"
+    >
+      <AnimatePresence mode="wait">
+        {isLogin ? (
+          <AuthForm
+            key="login-form"
+            isLogin={isLogin}
+            onSubmit={handleFormSubmit}
+            onToggleMode={toggleMode}
+          />
+        ) : (
+          <motion.div
+            key={signupStep}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {renderSignupContent()}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+
+  return (
+    <div className="min-h-screen flex overflow-hidden">
+      <AnimatePresence mode="wait">
+        {isLogin ? (
+          <>
+            <AnimatedSidePanel position="left" />
+            <FormPanel />
+          </>
+        ) : (
+          <>
+            <FormPanel />
+            <AnimatedSidePanel position="right" />
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default Auth;

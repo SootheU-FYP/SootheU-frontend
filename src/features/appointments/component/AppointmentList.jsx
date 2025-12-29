@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import MyAppointmentTabs from './MyAppointmentTabs';
 import AppointmentCard from './AppointmentCard';
 import EmptyState from './EmptyState';
@@ -18,39 +19,39 @@ export default function AppointmentList({
     () => appointments.filter((a) => a.status === mode),
     [appointments, mode]
   );
-  // show list of appointments
+
   return (
-    <div className="min-h-screen bg-[#FFF3F3] p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <h1 className="text-xl md:text-2xl font-semibold text-[#310b5a]">My Appointment</h1>
-        </div>
+    <div>
+      <MyAppointmentTabs value={mode} onChange={setMode} />
 
-        {/* Tabs + Content */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <MyAppointmentTabs value={mode} onChange={setMode} />
-
-          <div className="mt-6 space-y-4">
-            {filtered.length === 0 ? (
-              <EmptyState mode={mode} />
-            ) : (
-              filtered.map((a) => (
-                <AppointmentCard
-                  key={a.id}
-                  appt={a}
-                  mode={mode}
-                  onCancel={() => onCancel?.(a)}
-                  onReschedule={() => onReschedule?.(a)}
-                  onView={() => onView(a)} // OPEN DETAIL
-                  onBookAgain={() => onBookAgain?.(a)}
-                  onLeaveReview={() => onLeaveReview?.(a)}
-                />
-              ))
-            )}
-          </div>
-        </div>
-      </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="mt-6 space-y-4"
+      >
+        {filtered.length === 0 ? (
+          <EmptyState mode={mode} />
+        ) : (
+          filtered.map((a, index) => (
+            <motion.div
+              key={a.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+            >
+              <AppointmentCard
+                appt={a}
+                mode={mode}
+                onCancel={() => onCancel?.(a)}
+                onReschedule={() => onReschedule?.(a)}
+                onView={() => onView(a)}
+                onBookAgain={() => onBookAgain?.(a)}
+                onLeaveReview={() => onLeaveReview?.(a)}
+              />
+            </motion.div>
+          ))
+        )}
+      </motion.div>
     </div>
   );
 }
