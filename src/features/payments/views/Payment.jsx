@@ -59,7 +59,7 @@ export default function Payment() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FFF3F3] p-6">
+    <div className="min-h-screen gradient-soft p-6">
       <div className="max-w-5xl mx-auto bg-white rounded-2xl p-8 shadow-sm">
         {/* HEADER */}
         <div className="flex items-center gap-4 mb-6">

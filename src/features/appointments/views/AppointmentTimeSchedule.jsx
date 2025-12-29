@@ -3,7 +3,7 @@ import { FaCircleArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Calendar from '../component/Calendar.jsx';
 import AppointmentStatus from '../component/AppointmentStatus.jsx';
-
+import PageLayout from '../../../components/PageLayout';
 const timeSlots = [
   '09:00 AM',
   '09:30 AM',
@@ -49,7 +49,7 @@ export default function AppointmentTimeSchedule() {
   const pageTitle = isReschedule ? 'Reschedule Appointment' : 'Book Appointment';
   return (
     <>
-      <div className="min-h-screen bg-linear-to-br from-[#fff1f3] to-[#f4f0ff] flex justify-center items-center p-6">
+      <div className="min-h-screen gradient-soft flex justify-center items-center p-6">
         <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl p-6 md:p-10 transition-all">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">

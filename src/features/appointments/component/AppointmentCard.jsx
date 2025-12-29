@@ -1,23 +1,5 @@
 import StatusBadge from './StatusBadge';
-
-/* ---------- Action Button ---------- */
-function ActionButton({ label, onClick, variant = 'solid', fullWidth = false }) {
-  const solid = 'bg-[#310b5a] text-white hover:bg-[#793eab]';
-  const outline = 'border border-[#310b5a] text-[#310b5a] hover:bg-[#793eab]/10';
-
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        px-4 py-2 rounded-full text-sm font-semibold transition
-        ${variant === 'solid' ? solid : outline}
-        ${fullWidth ? 'w-full sm:w-auto' : ''}
-      `}
-    >
-      {label}
-    </button>
-  );
-}
+import { Button } from '../../../components/ui/button';
 
 /* ---------- Helper ---------- */
 function initials(name = '') {
@@ -43,7 +25,7 @@ export default function AppointmentCard({
     <div
       onClick={onView}
       className="
-        bg-white rounded-2xl p-4 shadow-sm border border-[#793eab]/10
+        bg-white rounded-2xl p-4 shadow-sm border border-accent
         flex flex-col gap-4 cursor-pointer
       "
     >
@@ -51,10 +33,10 @@ export default function AppointmentCard({
         {/* Avatar */}
         <div
           className="
-            w-18 h-18 sm:w-22 sm:h-22
-            rounded-xl bg-[#793eab]/10
+            w-[27%] h-18 sm:w-[8%] sm:h-22
+            rounded-full bg-primary/10
             flex items-center justify-center
-            text-[#310b5a] font-semibold shrink-0
+            text-primary font-semibold shrink-0
           "
         >
           {appt.avatar ? (
@@ -72,11 +54,11 @@ export default function AppointmentCard({
           <div>
             <p className="text-sm font-semibold text-[#310b5a]">{appt.doctor.name}</p>
             <div className="flex flex-row justify-between gap-2">
-              <p className="text-xs text-[#793eab] mt-2">Video Call</p>
+              <p className="text-xs text-primary mt-2">Video Call</p>
               <StatusBadge status={appt.status} />
             </div>
 
-            <p className="text-xs text-[#793eab] mt-2">
+            <p className="text-xs text-primary mt-2">
               {appt.schedule.date} · {appt.schedule.time}
             </p>
           </div>
@@ -88,68 +70,84 @@ export default function AppointmentCard({
         <div className="mt-1 grid grid-cols-1 sm:ml-25 sm:flex sm:flex-wrap gap-2 sm:gap-3">
           {mode === 'upcoming' && (
             <>
-              <ActionButton
-                label="Cancel Appointment"
+              <Button
                 variant="outline"
-                fullWidth
+                size="default"
                 onClick={(e) => {
                   e.stopPropagation();
                   onCancel();
                 }}
-              />
-              <ActionButton
-                label="Reschedule"
-                fullWidth
+                className="rounded-full"
+              >
+                Cancel Appointment
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
                 onClick={(e) => {
                   e.stopPropagation();
                   onReschedule();
                 }}
-              />
+                className="rounded-full"
+              >
+                Reschedule
+              </Button>
             </>
           )}
 
           {mode === 'completed' && (
             <>
-              <ActionButton
-                label="Book Again"
+              <Button
                 variant="outline"
-                fullWidth
+                size="default"
                 onClick={(e) => {
                   e.stopPropagation();
                   onBookAgain();
                 }}
-              />
-              <ActionButton
-                label="Leave a Review"
-                fullWidth
+                className="rounded-full"
+              >
+                Book Again
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
                 onClick={(e) => {
                   e.stopPropagation();
                   onLeaveReview();
                 }}
-              />
+                className="rounded-full"
+              >
+                Leave a Review
+              </Button>
             </>
           )}
 
           {mode === 'cancelled' && (
-            <ActionButton
-              label="Book Again"
-              fullWidth
+            <Button
+              variant="lavender"
+              size="default"
               onClick={(e) => {
                 e.stopPropagation();
                 onBookAgain();
               }}
-            />
+              className="rounded-full"
+            >
+              Book Again
+            </Button>
           )}
 
           {mode === 'rescheduled' && (
-            <ActionButton
-              label="View Details"
-              fullWidth
+            <Button
+              variant="lavender"
+              size="default"
               onClick={(e) => {
                 e.stopPropagation();
                 onView();
               }}
-            />
+              className="rounded-full"
+            >
+              View Details
+            </Button>
           )}
         </div>
       </div>

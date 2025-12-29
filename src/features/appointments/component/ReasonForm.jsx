@@ -1,7 +1,8 @@
 // ReasonForm.jsx
 import React, { useState, useEffect } from 'react';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
-
+import { Button } from '../../../components/ui/button';
+import { motion } from 'framer-motion';
 const CHAR_LIMIT = 500;
 
 /**
@@ -70,25 +71,28 @@ export default function ReasonForm({
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-stretch bg-[#FFF3F3] p-4 md:p-8">
-      <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-md p-6 md:p-8">
+    <>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         {/* header */}
-        <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={onBack}
-            aria-label="Back"
-            className="p-2 rounded-full hover:bg-[#f3e9fb] transition text-[#310b5a]"
-          >
-            <FaCircleArrowLeft className="w-8 h-8 text-[#310b5a] cursor-pointer hover:scale-110 transition" />
+        <div className="flex items-center gap-4">
+          <button onClick={onBack}>
+            <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
           </button>
           <div>
-            <h1 className="text-lg md:text-xl font-semibold text-[#310b5a]">
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
               {title ?? (mode === 'cancel' ? 'Cancel Appointment' : 'Reschedule Appointment')}
-            </h1>
-            <p className="text-xs text-[#5a3a6a] mt-1">Reason for schedule change</p>
+            </h2>
+            <p className="text-muted-foreground text-lg mt-1">Reason for schedule change</p>
           </div>
         </div>
+      </motion.div>
 
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="glass-card rounded-3xl p-6"
+      >
         {/* radio list */}
         <fieldset className="space-y-2" aria-label="Reason for schedule change">
           {options.map((opt) => {
@@ -96,7 +100,7 @@ export default function ReasonForm({
             return (
               <label
                 key={opt.id}
-                className="flex items-start gap-3 p-3 rounded-full cursor-pointer hover:bg-[#f8f6fb] transition"
+                className="flex items-start gap-3 p-3 rounded-full cursor-pointer hover:bg-primary/10 transition"
               >
                 <input
                   type="radio"
@@ -104,11 +108,11 @@ export default function ReasonForm({
                   value={opt.id}
                   checked={isSelected}
                   onChange={() => setSelected(opt.id)}
-                  className="mt-1"
+                  className="mt-1 accent-[hsl(var(--primary))]"
                   aria-checked={isSelected}
                 />
                 <div className="flex-1">
-                  <div className="text-sm font-medium text-[#310b5a]">{opt.label}</div>
+                  <div className="text-[15px] font-medium text-[#310b5a]">{opt.label}</div>
                   {opt.help && <div className="text-xs text-[#5a3a6a] mt-1">{opt.help}</div>}
                 </div>
               </label>
@@ -118,7 +122,7 @@ export default function ReasonForm({
 
         {/* details textarea */}
         <div className="mt-4">
-          <label className="text-sm font-medium text-[#310b5a]">
+          <label className="text-base font-medium text-primary">
             Additional details (optional)
           </label>
           <textarea
@@ -128,7 +132,7 @@ export default function ReasonForm({
             }}
             placeholder="Wanna share more?"
             rows={5}
-            className="w-full mt-2 p-3 rounded-lg border border-[#e9dfe0] resize-none focus:outline-none focus:ring-2 focus:ring-[#793eab]"
+            className="w-full mt-2 p-3 rounded-lg border border-[hsl(var(--border))] resize-none focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]"
           />
           <div className="flex justify-between items-center text-xs text-[#5a3a6a] mt-2">
             <div>
@@ -147,16 +151,16 @@ export default function ReasonForm({
 
         {/* actions */}
         <div className="mt-6">
-          <button
+          <Button
             onClick={handleSubmit}
             disabled={!canSubmit || submitting}
-            className={`w-full py-3 rounded-full text-white font-semibold text-sm transition 
-              ${canSubmit ? 'bg-[#310b5a] hover:scale-105' : 'bg-[#cbbad9] cursor-not-allowed'}`}
+            variant="lavender"
+            className={`w-full py-3 rounded-full font-semibold`}
           >
             {submitting ? 'Saving…' : (submitLabel ?? (mode === 'cancel' ? 'Submit' : 'Next'))}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </>
   );
 }

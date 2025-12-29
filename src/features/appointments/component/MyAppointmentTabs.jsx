@@ -1,22 +1,19 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
-
+import { Button } from '../../../components/ui/button';
 function TabsList({ value, onChange }) {
   const tabs = ['upcoming', 'completed', 'cancelled', 'rescheduled'];
   return (
-    <div className="flex gap-6 border-b border-[#793eab]/20 pb-3">
+    <div className="flex gap-6 pb-3 ">
       {tabs.map((tabValue) => (
-        <button
+        <Button
           key={tabValue}
+          variant={`${value === tabValue ? 'lavender' : 'soft'}`}
           onClick={() => onChange(tabValue)}
           className={`p-2 capitalize transition duration-200 rounded-full px-4`}
-          style={{
-            background: value === tabValue ? '#793eab' : 'rgba(121,62,171,0.12)',
-            color: value === tabValue ? '#fff' : '#310b5a',
-          }}
         >
           {tabValue}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -51,7 +48,7 @@ export default function MyAppointmentTabs({ value, onChange }) {
         {showLeft && (
           <button
             onClick={() => scrollBy(-120)}
-            className="absolute left-1 top-2/5 -translate-y-1/2 z-10
+            className="absolute left-1 top-[40%] -translate-y-1/2 z-10
                       w-8 h-8 rounded-full bg-white shadow flex items-center justify-center"
             aria-label="Scroll left"
           >
@@ -68,7 +65,7 @@ export default function MyAppointmentTabs({ value, onChange }) {
         {showRight && (
           <button
             onClick={() => scrollBy(120)}
-            className="absolute right-1 top-2/5 -translate-y-1/2 z-10
+            className="absolute right-1 top-[40%] -translate-y-1/2 z-10
                       w-8 h-8 rounded-full bg-white shadow flex items-center justify-center"
             aria-label="Scroll right"
           >
