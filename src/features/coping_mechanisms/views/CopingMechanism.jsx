@@ -24,6 +24,23 @@ function formatLength(sec) {
   return sec < 60 ? `${sec}s` : `${Math.round(sec / 60)}m`;
 }
 
+const Bubble = ({ delay }) => {
+  const [left] = useState(() => `${Math.random() * 90}%`);
+  return (
+    <div
+      className="absolute rounded-full opacity-70 animate-bubble"
+      style={{
+        width: 40,
+        height: 40,
+        bottom: 0,
+        left,
+        backgroundColor: 'hsl(280 58% 67%)',
+        animationDelay: `${delay}s`,
+      }}
+    />
+  );
+};
+
 const FadeInText = ({ children }) => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -31,16 +48,36 @@ const FadeInText = ({ children }) => {
     return () => clearTimeout(t);
   }, []);
   return (
-    <p className={`transition-opacity duration-1000 text-foreground ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <p
+      className={`transition-opacity duration-1000 text-foreground ${visible ? 'opacity-100' : 'opacity-0'}`}
+    >
       {children}
     </p>
   );
 };
 
+const SlidingCard = ({ text }) => {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShow(true), 200);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div
+      className={`bg-white rounded-lg shadow-md p-4 mb-4 transform transition-all duration-700 ${
+        show ? 'translate-x-0 opacity-100' : '-translate-x-10 opacity-0'
+      }`}
+      style={{ border: `2px solid hsl(280 58% 67%)` }}
+    >
+      <p className="text-gray-700">{text}</p>
+    </div>
+  );
+};
+
 const BreathingCircle = ({ size = 100 }) => (
   <div
-    className="mx-auto rounded-full gradient-lavender animate-pulse"
-    style={{ width: size, height: size }}
+    className="mx-auto rounded-full gradient-lavender"
+    style={{ width: size, height: size, animation: 'breath 4s ease-in-out infinite' }}
   />
 );
 
@@ -53,15 +90,7 @@ function AnimationRenderer({ type, text }) {
     case 'fadeText':
       return <FadeInText>{text}</FadeInText>;
     case 'slidingCard':
-      return (
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="bg-card rounded-xl p-4 border border-border"
-        >
-          <p className="text-muted-foreground">{text}</p>
-        </motion.div>
-      );
+      return <SlidingCard text={text} />;
     case 'breathing':
       return (
         <div className="flex flex-col items-center gap-4">
@@ -95,13 +124,13 @@ function AnimationRenderer({ type, text }) {
 function SuggestionModal({ suggestion, emotionTitle, onClose, isOpen }) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md w-[90%] rounded-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {emotionTitle} — {suggestion?.label}
           </DialogTitle>
         </DialogHeader>
-        <div className="flex justify-center py-6">
+        <div className="flex justify-center py-4">
           <AnimationRenderer type={suggestion?.animation} text={suggestion?.text} />
         </div>
         <Button variant="lavender" onClick={onClose} className="w-full">
@@ -147,12 +176,11 @@ export default function CopingMechanism() {
   };
 
   return (
-    <PageLayout
-      title="Coping Tools"
-      subtitle="Choose one coping mechanism to try right now"
-    >
+    <PageLayout title="Coping Tools" subtitle="Make space for one small practice at a time.">
       <div className="flex flex-col lg:flex-row gap-6">
+        {/* MOBILE: pill nav (visible on small, hidden on md+) */}
         <nav className="lg:hidden relative w-full">
+          {/* Left arrow */}
           {showLeft && (
             <button
               onClick={() => scrollBy(-120)}
@@ -161,21 +189,18 @@ export default function CopingMechanism() {
               <ChevronLeft className="w-4 h-4 text-foreground" />
             </button>
           )}
-
-          <div
-            ref={scrollRef}
-            className="overflow-x-auto whitespace-nowrap scrollbar-hide px-6"
-          >
+          {/* Scroll container */}
+          <div ref={scrollRef} className="overflow-x-auto whitespace-nowrap scrollbar-hide px-6">
             <div className="inline-flex gap-2 items-center">
               {Object.entries(EMOTION_META).map(([key, e]) => {
                 const active = activeEmotion === key;
                 return (
                   <Button
                     key={key}
-                    variant={active ? 'lavender' : 'outline'}
-                    size="sm"
+                    variant={active ? 'lavender' : 'soft'}
+                    size="default"
                     onClick={() => setActiveEmotion(key)}
-                    className="whitespace-nowrap"
+                    className="whitespace-nowrap py-5 rounded-full"
                   >
                     <span className="mr-2">{e.emoji}</span>
                     {e.label}
@@ -184,7 +209,7 @@ export default function CopingMechanism() {
               })}
             </div>
           </div>
-
+          {/* Right arrow */}
           {showRight && (
             <button
               onClick={() => scrollBy(120)}
@@ -194,8 +219,8 @@ export default function CopingMechanism() {
             </button>
           )}
         </nav>
-
-        <aside className="hidden lg:flex flex-col gap-2 w-48">
+        {/* LEFT — Emotion selector (desktop only) */}
+        <aside className="hidden lg:flex flex-col gap-4 w-48">
           {Object.entries(EMOTION_META).map(([key, e]) => {
             const Icon = e.icon;
             return (
@@ -222,15 +247,17 @@ export default function CopingMechanism() {
           animate={{ opacity: 1, y: 0 }}
           className="flex-1 glass-card rounded-3xl p-6"
         >
+          {/* animated bubbles */}
+          {[...Array(15)].map((_, i) => (
+            <Bubble key={i} delay={i * 0.4} />
+          ))}
           <div className="flex items-center gap-4 mb-6">
             <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-3xl">
               {meta.emoji}
             </div>
             <div>
               <h2 className="text-2xl font-bold text-foreground font-display">{meta.label}</h2>
-              <p className="text-muted-foreground">
-                Choose one coping mechanism to try right now
-              </p>
+              <p className="text-muted-foreground">Choose one coping mechanism to try right now</p>
             </div>
           </div>
 
@@ -250,7 +277,9 @@ export default function CopingMechanism() {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="font-semibold text-foreground">{s.label}</div>
-                      <div className="text-sm text-muted-foreground">{formatLength(s.durationSec)}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {formatLength(s.durationSec)}
+                      </div>
                     </div>
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                       <Heart className="w-5 h-5 text-primary" />
@@ -260,6 +289,7 @@ export default function CopingMechanism() {
               ))}
             </AnimatePresence>
           </div>
+          <div className="h-28 md:hidden"></div>
         </motion.section>
       </div>
 
@@ -271,6 +301,21 @@ export default function CopingMechanism() {
       />
 
       <style>{`
+        @keyframes bubble {
+          0% { transform: translateY(0); opacity: 0.7; }
+          100% { transform: translateY(-150px); opacity: 0; }
+        }
+        .animate-bubble {
+          animation: bubble 5s infinite ease-in-out;
+        }
+        @keyframes breath {
+          0%,100% { transform: scale(1); opacity: .85; }
+          50% { transform: scale(1.28); opacity: 1; }
+        }
+        /* hide scrollbar but keep scrollable for mobile pills */
+        nav.md\\:hidden::-webkit-scrollbar { height: 6px; }
+        nav.md\\:hidden::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 6px; }
+        /* Hide scrollbar but keep scrollability */
         .scrollbar-hide {
           -ms-overflow-style: none;
           scrollbar-width: none;

@@ -23,12 +23,8 @@ export default function AppointmentList({
   return (
     <div>
       <MyAppointmentTabs value={mode} onChange={setMode} />
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="mt-6 space-y-4"
-      >
+      <div className="border-b border-accent"></div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 space-y-4">
         {filtered.length === 0 ? (
           <EmptyState mode={mode} />
         ) : (

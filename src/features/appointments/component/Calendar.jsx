@@ -29,7 +29,7 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
   const isDateUnavailable = (day) => unavailableDates.some((d) => isSameDay(day, new Date(d)));
 
   return (
-    <div className="bg-[#eef5ff] rounded-2xl p-5 shadow-inner overflow-hidden">
+    <div className="bg-primary/10 rounded-2xl p-5 shadow-inner overflow-hidden">
       {/* Month Navigation */}
       <div className="flex items-center justify-between mb-4">
         <button
@@ -37,26 +37,26 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
             setDirection('prev');
             setViewMonth((prev) => subMonths(prev, 1));
           }}
-          className="text-[#310b5a] hover:scale-110 transition"
+          className="text-primary hover:scale-110 transition"
         >
           <IoIosArrowBack size={18} />
         </button>
 
-        <div className="font-semibold text-[#310b5a]">{format(viewMonth, 'MMMM yyyy')}</div>
+        <div className="text-primary font-bold text-base">{format(viewMonth, 'MMMM yyyy')}</div>
 
         <button
           onClick={() => {
             setDirection('next');
             setViewMonth((prev) => addMonths(prev, 1));
           }}
-          className="text-[#310b5a] hover:scale-110 transition"
+          className="text-primary hover:scale-110 transition"
         >
           <IoIosArrowForward size={18} />
         </button>
       </div>
 
       {/* Weekdays */}
-      <div className="grid grid-cols-7 text-xs text-center text-gray-500 mb-2">
+      <div className="grid grid-cols-7 text-xs text-center text-primary mb-2">
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
           <div key={d}>{d}</div>
         ))}
@@ -88,12 +88,8 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
               className={`
                 aspect-square rounded-full flex items-center justify-center
                 transition-all
-                ${selected ? 'bg-[#793eab] text-white scale-105 shadow-md' : ''}
-                ${
-                  disabled
-                    ? 'text-gray-400 cursor-not-allowed'
-                    : 'hover:bg-[#e0d4ec] hover:scale-105'
-                }
+                ${selected ? 'bg-primary text-white scale-105 shadow-md' : ''}
+                ${disabled ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-accent hover:scale-105'}
               `}
             >
               {format(day, 'd')}

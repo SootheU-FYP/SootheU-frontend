@@ -3,6 +3,9 @@ import { FaCircleArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Calendar from '../component/Calendar.jsx';
 import AppointmentStatus from '../component/AppointmentStatus.jsx';
+import PageLayout from '../../../components/PageLayout';
+import { Button } from '../../../components/ui/button';
+import { motion as Motion } from 'framer-motion';
 
 const timeSlots = [
   '09:00 AM',
@@ -30,100 +33,92 @@ export default function AppointmentTimeSchedule() {
   const [showStatus, setShowStatus] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState(null);
+
   const handleContinue = async () => {
     if (isReschedule) {
       await fetch(`/api/appointments/${appointmentId}/reschedule-confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: selectedDate,
-          time: selectedTime,
-        }),
+        body: JSON.stringify({ date: selectedDate, time: selectedTime }),
       });
-
-      setShowStatus(true); // ✅ success happens HERE
+      setShowStatus(true);
     } else {
       navigate('/appointments/book/intake');
     }
   };
+
   const pageTitle = isReschedule ? 'Reschedule Appointment' : 'Book Appointment';
+
   return (
-    <>
-      <div className="min-h-screen bg-linear-to-br from-[#fff1f3] to-[#f4f0ff] flex justify-center items-center p-6">
-        <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl p-6 md:p-10 transition-all">
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-8">
-            <FaCircleArrowLeft
-              onClick={() => navigate(-1)}
-              className="w-8 h-8 text-[#310b5a] cursor-pointer hover:scale-110 transition"
-            />
-            <h1 className="text-xl md:text-2xl font-semibold text-[#310b5a]">{pageTitle}</h1>
-          </div>
-
-          {/* Main Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {/* Calendar */}
-            <Calendar
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-              unavailableDates={unavailableDates}
-            />
-
-            {/* Time Slots */}
-            <div>
-              <h2 className="text-sm font-medium text-[#310b5a] mb-3">Select Time</h2>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
-                {timeSlots.map((slot) => (
-                  <button
-                    key={slot}
-                    onClick={() => setSelectedTime(slot)}
-                    className={`
-                    py-3 rounded-full text-sm font-medium transition-all
-                    ${
-                      selectedTime === slot
-                        ? 'bg-[#310b5a] text-white scale-105 shadow-lg'
-                        : 'border border-[#793eab] text-[#310b5a] hover:bg-[#f3e9fb] hover:scale-105'
-                    }
-                  `}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <button
-                disabled={!selectedTime}
-                onClick={handleContinue}
-                className={`
-                w-full py-4 rounded-full text-white font-semibold text-lg
-                transition-all duration-300
-                ${
-                  selectedTime
-                    ? 'bg-[#310b5a] hover:scale-105 hover:shadow-xl'
-                    : 'bg-[#cbbad9] cursor-not-allowed'
-                }
-              `}
-              >
-                Continue <FaArrowRight className="inline-block ml-2" size={20} />
-              </button>
-            </div>
+    <PageLayout>
+      <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate(-1)}>
+            <FaCircleArrowLeft className="w-8 h-8 text-foreground hover:scale-110 transition" />
+          </button>
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+              {pageTitle}
+            </h2>
+            <p className="text-foreground text-lg mt-1">Select time and day for your appointment</p>
           </div>
         </div>
-      </div>
+      </Motion.div>
 
-      {showStatus && (
-        <AppointmentStatus
-          status="success"
-          title="Rescheduling Success!"
-          description="Your appointment has been successfully rescheduled."
-          primaryAction={{
-            label: 'View Appointment',
-            onClick: () => navigate(`/appointments/${appointmentId}`),
-          }}
-        />
-      )}
-    </>
+      <Motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="glass-card rounded-3xl p-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <Calendar
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+            unavailableDates={unavailableDates}
+          />
+
+          <div>
+            <h3 className="text-base font-bold mb-4">Select Time</h3>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
+              {timeSlots.map((slot) => (
+                <Button
+                  key={slot}
+                  variant={`${selectedTime === slot ? 'lavender' : 'outline'}`}
+                  size="default"
+                  onClick={() => setSelectedTime(slot)}
+                  className={`py-3 rounded-full text-sm font-medium transition-all`}
+                >
+                  {slot}
+                </Button>
+              ))}
+            </div>
+
+            <Button
+              disabled={!selectedTime}
+              variant="lavender"
+              size="lg"
+              onClick={handleContinue}
+              className="w-full rounded-full font-semibold"
+            >
+              Continue
+            </Button>
+          </div>
+        </div>
+
+        {showStatus && (
+          <AppointmentStatus
+            status="success"
+            title="Rescheduling Success!"
+            description="Your appointment has been successfully rescheduled."
+            primaryAction={{
+              label: 'View Appointment',
+              onClick: () => navigate(`/appointments/${appointmentId}`),
+            }}
+          />
+        )}
+      </Motion.div>
+    </PageLayout>
   );
 }

@@ -1,5 +1,6 @@
 import ReasonForm from '../component/ReasonForm';
 import { useNavigate, useParams } from 'react-router-dom';
+import PageLayout from '../../../components/PageLayout';
 export default function RescheduleAppointment() {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
@@ -22,12 +23,16 @@ export default function RescheduleAppointment() {
   };
 
   return (
-    <ReasonForm
-      mode="reschedule"
-      options={rescheduleOptions}
-      onBack={() => navigate(-1)}
-      onSubmit={handleSubmit}
-      submitLabel="Next"
-    />
+    <>
+      <PageLayout>
+        <ReasonForm
+          mode="reschedule"
+          options={rescheduleOptions}
+          onBack={() => navigate(-1)}
+          onSubmit={handleSubmit}
+          submitLabel="Next"
+        />
+      </PageLayout>
+    </>
   );
 }

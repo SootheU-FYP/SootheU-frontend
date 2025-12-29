@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ReasonForm from '../component/ReasonForm';
 import AppointmentStatus from '../component/AppointmentStatus';
 import { useNavigate, useParams } from 'react-router-dom';
-
+import PageLayout from '../../../components/PageLayout';
 export default function CancelAppointment() {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
@@ -36,41 +36,43 @@ export default function CancelAppointment() {
 
   return (
     <>
-      <ReasonForm
-        mode="cancel"
-        options={cancelOptions}
-        onBack={() => navigate(-1)}
-        onSubmit={handleSubmit}
-        submitLabel="Submit"
-      />
-
-      {showStatus && (
-        <AppointmentStatus
-          status="success"
-          title="Cancel Appointment Success!"
-          description="Your appointment has been cancelled successfully."
-          primaryAction={{
-            label: 'OK',
-            onClick: () => navigate('/appointments'),
-          }}
+      <PageLayout>
+        <ReasonForm
+          mode="cancel"
+          options={cancelOptions}
+          onBack={() => navigate(-1)}
+          onSubmit={handleSubmit}
+          submitLabel="Submit"
         />
-      )}
 
-      {error && (
-        <AppointmentStatus
-          status="error"
-          title="Cancellation Failed"
-          description="Something went wrong. Please try again."
-          primaryAction={{
-            label: 'Try Again',
-            onClick: () => setError(null),
-          }}
-          secondaryAction={{
-            label: 'Go Back',
-            onClick: () => navigate(-1),
-          }}
-        />
-      )}
+        {showStatus && (
+          <AppointmentStatus
+            status="success"
+            title="Cancel Appointment Success!"
+            description="Your appointment has been cancelled successfully."
+            primaryAction={{
+              label: 'OK',
+              onClick: () => navigate('/appointments'),
+            }}
+          />
+        )}
+
+        {error && (
+          <AppointmentStatus
+            status="error"
+            title="Cancellation Failed"
+            description="Something went wrong. Please try again."
+            primaryAction={{
+              label: 'Try Again',
+              onClick: () => setError(null),
+            }}
+            secondaryAction={{
+              label: 'Go Back',
+              onClick: () => navigate(-1),
+            }}
+          />
+        )}
+      </PageLayout>
     </>
   );
 }

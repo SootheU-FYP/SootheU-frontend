@@ -1,8 +1,13 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
+import { BarChart3, PieChart as PieChartIcon } from 'lucide-react';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
+import { ImStatsBars } from 'react-icons/im';
+import { GiChart } from 'react-icons/gi';
+import { RiBubbleChartFill } from 'react-icons/ri';
+import { AiOutlineRadarChart } from 'react-icons/ai';
+import { PiChartDonutFill } from 'react-icons/pi';
 import {
   ResponsiveContainer,
   LineChart,
@@ -166,9 +171,9 @@ export default function MoodTracker() {
   const total = useMemo(() => moodSummary.reduce((s, i) => s + i.value, 0), [moodSummary]);
 
   const chartTypes = [
-    { key: 'bars', icon: BarChart3 },
-    { key: 'line', icon: TrendingUp },
-    { key: 'dots', icon: PieChartIcon },
+    { key: 'bars', icon: ImStatsBars },
+    { key: 'line', icon: GiChart },
+    { key: 'dots', icon: RiBubbleChartFill },
   ];
 
   return (
@@ -189,15 +194,16 @@ export default function MoodTracker() {
               <p className="text-sm text-muted-foreground">Dec 16 – Dec 22</p>
             </div>
             <div className="flex gap-1">
+              {/* eslint-disable-next-line no-unused-vars*/}
               {chartTypes.map(({ key, icon: Icon }) => (
                 <Button
                   key={key}
                   variant={chartType === key ? 'lavender' : 'ghost'}
                   size="sm"
                   onClick={() => setChartType(key)}
-                  className="px-3"
+                  className="px-4 py-6 rounded-full"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="!w-5 !h-5" />
                 </Button>
               ))}
             </div>
@@ -210,7 +216,7 @@ export default function MoodTracker() {
                 variant={chartRange === r ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setChartRange(r)}
-                className="capitalize"
+                className="capitalize rounded-full"
               >
                 {r}
               </Button>
@@ -255,7 +261,11 @@ export default function MoodTracker() {
                   />
                   <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={<EmojiYAxisTick />} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Scatter data={scatterData} dataKey="mood" shape={(props) => <EmojiDot {...props} />} />
+                  <Scatter
+                    data={scatterData}
+                    dataKey="mood"
+                    shape={(props) => <EmojiDot {...props} />}
+                  />
                 </ScatterChart>
               )}
             </ResponsiveContainer>
@@ -278,15 +288,17 @@ export default function MoodTracker() {
                 variant={countType === 'donut' ? 'lavender' : 'ghost'}
                 size="sm"
                 onClick={() => setCountType('donut')}
+                className="px-4 py-6 rounded-full"
               >
-                <PieChartIcon className="w-4 h-4" />
+                <PiChartDonutFill className="!w-5 !h-5" />
               </Button>
               <Button
                 variant={countType === 'radar' ? 'lavender' : 'ghost'}
                 size="sm"
                 onClick={() => setCountType('radar')}
+                className="px-4 py-6 rounded-full"
               >
-                <BarChart3 className="w-4 h-4" />
+                <AiOutlineRadarChart className="!w-5 !h-5" />
               </Button>
             </div>
           </div>
@@ -298,7 +310,7 @@ export default function MoodTracker() {
                 variant={countRange === r ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setCountRange(r)}
-                className="capitalize"
+                className="capitalize rounded-full"
               >
                 {r}
               </Button>
@@ -334,18 +346,19 @@ export default function MoodTracker() {
               ) : (
                 <RadarChart data={moodSummary.map((s) => ({ subject: s.key, value: s.value }))}>
                   <PolarGrid className="stroke-border" />
+                  {/* show emoji + label on each axis */}
                   <PolarAngleAxis
                     dataKey="subject"
                     tickFormatter={(subject) => `${moodKeyEmoji(subject)} ${subject}`}
-                    tick={{ fontSize: 12 }}
-                    className="fill-foreground"
+                    tick={{ fontSize: 13 }}
+                    className="hsl(260 60% 70%)"
                   />
                   <PolarRadiusAxis hide />
                   <Radar
                     dataKey="value"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.2}
+                    stroke="hsl(280 58% 67%)"
+                    fill="hsl(280 58% 67%)"
+                    fillOpacity={0.4}
                   />
                 </RadarChart>
               )}
@@ -355,10 +368,7 @@ export default function MoodTracker() {
           <div className="mt-4 grid grid-cols-2 gap-3">
             {moodSummary.map((s) => (
               <div key={s.key} className="flex items-center gap-3">
-                <div
-                  className="w-3 h-3 rounded"
-                  style={{ backgroundColor: s.color }}
-                />
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: s.color }} />
                 <span className="text-lg">{moodKeyEmoji(s.key)}</span>
                 <div>
                   <p className="font-bold text-foreground">{s.value}</p>

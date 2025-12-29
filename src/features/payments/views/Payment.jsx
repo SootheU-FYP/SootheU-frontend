@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
-
+import PageLayout from '../../../components/PageLayout';
+import { Button } from '../../../components/ui/button';
+import { motion } from 'framer-motion';
 /* -------------------- DATA OBJECTS -------------------- */
 
 const appointmentDetails = {
@@ -51,38 +53,48 @@ export default function Payment() {
   const Radio = ({ checked }) => (
     <div
       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-        checked ? 'border-[#310b5a]' : 'border-gray-300'
+        checked ? 'border-primary' : 'border-gray-300'
       }`}
     >
-      {checked && <div className="w-2.5 h-2.5 rounded-full bg-[#310b5a]" />}
+      {checked && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#FFF3F3] p-6">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl p-8 shadow-sm">
+    <PageLayout>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         {/* HEADER */}
-        <div className="flex items-center gap-4 mb-6">
-          <button onClick={() => navigate(-1)}>
-            <FaCircleArrowLeft className="w-8 h-8 text-[#310b5a] hover:scale-110 transition" />
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate(-1)} className="p-2">
+            <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
           </button>
           <div>
-            <h2 className="text-2xl font-semibold text-[#310b5a]">Payments</h2>
-            <p className="text-xs text-gray-500">All transactions are secure & encrypted</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+              Payments
+            </h2>
+            <p className="text-muted-foreground text-lg mt-1">
+              All transactions are secure & encrypted
+            </p>
           </div>
         </div>
-
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="glass-card rounded-3xl p-6"
+      >
         {/* MAIN CONTENT */}
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-8">
           {/* LEFT — PAYMENT DETAILS */}
           <div className="space-y-6">
             <div className="p-6 rounded-xl shadow-sm">
-              <h3 className="text-sm font-semibold text-[#310b5a] mb-4">Payment Summary</h3>
+              <h3 className="font-bold text-base mb-4">Payment Summary</h3>
 
               <div className="space-y-3 text-sm">
                 {Object.entries(appointmentDetails).map(([key, value]) => (
                   <div key={key} className="flex justify-between">
-                    <span className="text-gray-500 capitalize">
+                    <span className="text-gray-500 text-xs uppercase text-muted-foreground">
                       {key.replace(/([A-Z])/g, ' $1')}
                     </span>
                     <span className="font-medium text-[#310b5a]">{value}</span>
@@ -92,24 +104,28 @@ export default function Payment() {
                 {/* COST BREAKDOWN */}
                 <div className="pt-4 mt-4 border-t space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Session Fee</span>
+                    <span className="text-gray-500 uppercase text-muted-foreground">
+                      Session Fee
+                    </span>
                     <span>${pricing.sessionFee.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Platform Fee</span>
+                    <span className="text-gray-500 uppercase text-muted-foreground">
+                      Platform Fee
+                    </span>
                     <span>${pricing.platformFee.toFixed(2)}</span>
                   </div>
 
                   {discount > 0 && (
                     <div className="flex justify-between text-green-600">
-                      <span>Promo Discount</span>
+                      <span className="uppercase text-muted-foreground">Promo Discount</span>
                       <span>- ${discount.toFixed(2)}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between font-semibold text-sm pt-2">
-                    <span>Total</span>
+                    <span className="uppercase text-muted-foreground">Total</span>
                     <span>${total.toFixed(2)}</span>
                   </div>
                 </div>
@@ -130,7 +146,7 @@ export default function Payment() {
           <div className="space-y-4">
             {/* Promo Code */}
             <div className="p-5 rounded-xl bg-white shadow-sm">
-              <h4 className="text-sm font-semibold text-[#310b5a] mb-2">Apply Promo Code</h4>
+              <h4 className="font-bold text-base mb-2">Apply Promo Code</h4>
 
               <div className="flex gap-2">
                 <input
@@ -139,15 +155,14 @@ export default function Payment() {
                   placeholder="Enter code"
                   className="flex-1 p-3 border-b border-b-gray-400 focus:outline-none text-sm w-[50%]"
                 />
-                <button
+                <Button
+                  variant="lavender"
+                  size="lg"
                   onClick={applyPromo}
                   className="px-5 rounded-full text-white text-sm font-medium"
-                  style={{
-                    background: 'linear-gradient(90deg,#310b5a,#793eab)',
-                  }}
                 >
                   Apply
-                </button>
+                </Button>
               </div>
 
               {promoError && <p className="text-xs text-red-500 mt-2">{promoError}</p>}
@@ -155,45 +170,46 @@ export default function Payment() {
 
             {/* Payment Methods */}
             <div className="p-6 rounded-xl bg-white shadow-sm">
-              <h3 className="text-sm font-semibold text-[#310b5a] mb-4">Select Payment Method</h3>
+              <h3 className="font-bold text-base mb-4">Select Payment Method</h3>
 
               {paymentMethods.map(({ id, label }) => (
                 <button
                   key={id}
                   onClick={() => setSelectedMethod(id)}
-                  className={`w-full p-4 rounded-xl border flex items-center justify-between transition
+                  className={`w-full p-4 rounded-xl border flex items-center justify-between transition my-2
                   ${
                     selectedMethod === id
-                      ? 'border-[#310b5a] bg-[#310b5a]/5'
+                      ? 'border-primary bg-primary/10'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <span className="font-medium text-[#310b5a]">{label}</span>
+                  <span className="font-medium">{label}</span>
                   <Radio checked={selectedMethod === id} />
                 </button>
               ))}
 
-              <button
+              <Button
+                variant="lavender"
+                size="lg"
                 onClick={() => navigate('/payments/add-Method')}
-                className="w-full mt-3 py-3 rounded-full border text-white bg-[#310b5a] font-medium hover:bg-[#522484]"
+                className="w-full mt-3 rounded-full border"
               >
                 + Add New Card
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* CTA */}
-        <button
+        <Button
           onClick={() => navigate('/appointments/book/review')}
-          className="w-full mt-8 py-3 rounded-full text-white font-semibold shadow"
-          style={{
-            background: 'linear-gradient(90deg,#310b5a,#793eab)',
-          }}
+          variant="lavender"
+          size="lg"
+          className="w-full mt-8 rounded-fullfont-semibold shadow"
         >
           Continue
-        </button>
-      </div>
-    </div>
+        </Button>
+      </motion.div>
+    </PageLayout>
   );
 }

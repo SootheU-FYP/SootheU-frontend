@@ -76,9 +76,7 @@ function NotificationCard({ notification, index }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
       className={`p-4 rounded-2xl border transition-all ${
-        notification.is_new
-          ? 'bg-primary/5 border-primary/20'
-          : 'bg-card border-border/50'
+        notification.is_new ? 'bg-primary/5 border-primary/20' : 'bg-card border-border/50'
       }`}
     >
       <div className="flex gap-4">
@@ -90,9 +88,7 @@ function NotificationCard({ notification, index }) {
             <div>
               <h3 className="font-semibold text-foreground flex items-center gap-2">
                 {notification.title}
-                {notification.is_new && (
-                  <span className="w-2 h-2 rounded-full bg-primary" />
-                )}
+                {notification.is_new && <span className="w-2 h-2 rounded-full bg-primary" />}
               </h3>
               <p className="text-sm text-muted-foreground mt-1">{notification.message}</p>
             </div>
@@ -111,26 +107,24 @@ export default function Notification() {
 
   return (
     <PageLayout>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
               Notifications
               {newCount > 0 && (
                 <span className="ml-3 text-sm font-normal bg-primary/10 text-primary px-3 py-1 rounded-full">
-                  {newCount} new
+                  {newCount} +
                 </span>
               )}
             </h1>
-            <p className="text-muted-foreground text-lg">Stay updated on your appointments and activity</p>
+            <p className="text-muted-foreground text-lg">
+              Stay updated on your appointments and activity
+            </p>
           </div>
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
-            <Trash2 className="w-4 h-4 mr-2" />
-            Clear all
+          <Button variant="ghost" size="sm" className="text-muted-foreground py-6 rounded-full">
+            <Trash2 className="!w-5 !h-5 mr-1" />
+            <span className="hidden md:block">Clear all</span>
           </Button>
         </div>
       </motion.div>
@@ -144,11 +138,7 @@ export default function Notification() {
         <ScrollArea className="h-[600px] pr-4">
           <div className="space-y-4">
             {notifications.map((notification, index) => (
-              <NotificationCard
-                key={notification.id}
-                notification={notification}
-                index={index}
-              />
+              <NotificationCard key={notification.id} notification={notification} index={index} />
             ))}
           </div>
         </ScrollArea>
