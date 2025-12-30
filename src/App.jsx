@@ -34,6 +34,7 @@ import AdminFeedback from './features/admin/views/AdminFeedback.jsx';
 import TherapistDirectory from './features/therapists/views/TherapistDirectory.jsx';
 import TherapistProfileView from './features/therapists/views/TherapistProfileView.jsx';
 import SettingsPage from './features/users/views/SettingsPage.jsx';
+import ReportsPage from './features/therapists/views/ReportsPage.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -228,6 +229,7 @@ const App = () => (
             {/* Therapists */}
             <Route path="/therapists" element={<TherapistDirectory/>}/>
             <Route path="/therapists/:id" element={<TherapistProfileView/>}/>
+            <Route path='/therapist/report' element={<ReportsPage />}/>
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
