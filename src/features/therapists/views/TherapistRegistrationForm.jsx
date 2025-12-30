@@ -5,6 +5,7 @@ import { registrationSchema } from '../../../utils/validation'
 import ProgressBar from '../components/ProgressBar'
 import Step1PersonalInfo from '../components/steps/Step1PersonalInfo'
 import Step2CNICVerification from '../components/steps/Step2CNICVerification'
+import Step3Education from '../components/steps/Step3Education'
 const TOTAL_STEPS = 5
 export default function TherapistRegistrationForm() {
   const [currentStep, setCurrentStep] = useState(1)
