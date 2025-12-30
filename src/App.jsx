@@ -31,7 +31,7 @@ import Reviews from './features/reviews/views/Reviews.jsx';
 import AdminDashboard from './features/admin/views/AdminDashboard.jsx';
 import AdminTherapists from './features/admin/views/AdminTherapists.jsx';
 import AdminFeedback from './features/admin/views/AdminFeedback.jsx';
-
+import TherapistDirectory from './features/therapists/views/TherapistDirectory.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -222,6 +222,8 @@ const App = () => (
               }
             />
             <Route path="*" element={<NotFound />} />
+            {/* Therapists */}
+            <Route path="/therapists" element={<TherapistDirectory/>}/>
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
