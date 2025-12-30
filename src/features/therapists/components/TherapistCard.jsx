@@ -1,7 +1,8 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-
+import { useNavigate } from 'react-router-dom'
 function TherapistCard({ therapist, onClick }) {
+    const navigate = useNavigate()
   const timeSlots = therapist.availability?.timeSlots || []
   const visibleSlots = timeSlots.slice(0, 3)
 
@@ -200,6 +201,7 @@ function TherapistCard({ therapist, onClick }) {
             transition hover:bg-primary-dark
             sm:w-auto
           "
+          onClick={() => navigate(`/therapists/${therapist.id}`)}
         >
           View Profile
         </motion.button>

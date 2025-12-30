@@ -32,6 +32,7 @@ import AdminDashboard from './features/admin/views/AdminDashboard.jsx';
 import AdminTherapists from './features/admin/views/AdminTherapists.jsx';
 import AdminFeedback from './features/admin/views/AdminFeedback.jsx';
 import TherapistDirectory from './features/therapists/views/TherapistDirectory.jsx';
+import TherapistProfileView from './features/therapists/views/TherapistProfileView.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -94,7 +95,7 @@ const App = () => (
               }
             />
             <Route
-              path="/appointments/book/time"
+              path="/therapists/:id/appointments/book/time"
               element={
                 <ProtectedRoute>
                   <AppointmentTimeSchedule />
@@ -224,6 +225,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
             {/* Therapists */}
             <Route path="/therapists" element={<TherapistDirectory/>}/>
+            <Route path="/therapists/:id" element={<TherapistProfileView/>}/>
           </Routes>
         </BrowserRouter>
       </TooltipProvider>

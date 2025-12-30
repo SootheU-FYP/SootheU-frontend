@@ -136,7 +136,7 @@ function TherapistDirectory() {
                 >
                   <TherapistCard
                     therapist={therapist}
-                    onClick={() => navigate(`/therapist/${therapist.id}`)}
+                    onClick={() => navigate(`/therapists/${therapist.id}`)}
                   />
                 </motion.div>
               ))
