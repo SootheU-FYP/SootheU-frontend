@@ -37,21 +37,21 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
             setDirection('prev');
             setViewMonth((prev) => subMonths(prev, 1));
           }}
-          className="text-primary hover:scale-110 transition"
+          className="text-primary hover:scale-110 transition w-10 h-10 border-2 border-accent rounded-xl flex items-center justify-center"
         >
-          <IoIosArrowBack size={18} />
+          <IoIosArrowBack size={24} />
         </button>
 
-        <div className="text-primary font-bold text-base">{format(viewMonth, 'MMMM yyyy')}</div>
+        <div className="text-primary font-semibold text-xl">{format(viewMonth, 'MMMM yyyy')}</div>
 
         <button
           onClick={() => {
             setDirection('next');
             setViewMonth((prev) => addMonths(prev, 1));
           }}
-          className="text-primary hover:scale-110 transition"
+          className="text-primary hover:scale-110 transition w-10 h-10 border-2 border-accent rounded-xl flex items-center justify-center"
         >
-          <IoIosArrowForward size={18} />
+          <IoIosArrowForward size={24} />
         </button>
       </div>
 

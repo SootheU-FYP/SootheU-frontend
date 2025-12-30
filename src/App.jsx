@@ -31,7 +31,14 @@ import Reviews from './features/reviews/views/Reviews.jsx';
 import AdminDashboard from './features/admin/views/AdminDashboard.jsx';
 import AdminTherapists from './features/admin/views/AdminTherapists.jsx';
 import AdminFeedback from './features/admin/views/AdminFeedback.jsx';
-
+import TherapistDirectory from './features/therapists/views/TherapistDirectory.jsx';
+import TherapistProfileView from './features/therapists/views/TherapistProfileView.jsx';
+import SettingsPage from './features/users/views/SettingsPage.jsx';
+import ReportsPage from './features/therapists/views/ReportsPage.jsx';
+import TherapistDashboard from './features/therapists/views/TherapistDashboard.jsx';
+import { DashboardProvider } from './features/therapists/context/DashboardContext.jsx';
+import ChatPage from './features/Messages/views/Chatpage.jsx';
+import TherapistRegistrationForm from './features/therapists/views/TherapistRegistrationForm.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -41,6 +48,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+        <DashboardProvider>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/onboarding" element={<Onboarding />} />
@@ -94,7 +102,7 @@ const App = () => (
               }
             />
             <Route
-              path="/appointments/book/time"
+              path="/therapists/:id/appointments/book/time"
               element={
                 <ProtectedRoute>
                   <AppointmentTimeSchedule />
@@ -222,7 +230,16 @@ const App = () => (
               }
             />
             <Route path="*" element={<NotFound />} />
+            <Route path="/profile" element={<SettingsPage/>}/>
+            {/* Therapists */}
+            <Route path="/therapists" element={<TherapistDirectory/>}/>
+            <Route path="/therapists/:id" element={<TherapistProfileView/>}/>
+            <Route path='/therapist/report' element={<ReportsPage />}/>
+            <Route path="/therapist/dashboard" element={<TherapistDashboard/>}/>
+            <Route path="/message" element={<ChatPage/>}/>
+            <Route path="/register" element={<TherapistRegistrationForm/>}/>
           </Routes>
+          </DashboardProvider>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

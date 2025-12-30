@@ -1,0 +1,331 @@
+// Mock therapist data matching registration form structure
+// This would come from backend in production
+
+// Expanded Mock therapist data (20 therapists)
+
+export const mockTherapists = [
+  {
+    id: 1,
+    fullName: 'Dr. Sarah Johnson',
+    gender: 'Female',
+    email: 'sarah.johnson@therapy.com',
+    phone: '+1-555-0101',
+    address: { street: '123 Main Street', city: 'New York', country: 'USA' },
+    nationality: 'American',
+    title: 'Licensed Clinical Psychologist',
+    specialities: ['Anxiety Disorders', 'Depression', 'Stress Management'],
+    education: [
+      {
+        degreeTitle: 'Ph.D. in Clinical Psychology',
+        instituteName: 'Columbia University',
+        startDate: '2010-09-01',
+        endDate: '2014-06-30',
+        grade: '3.9/4.0',
+      },
+    ],
+    experience: [
+      {
+        organizationName: 'New York Mental Health Center',
+        designation: 'Senior Psychologist',
+        startDate: '2014-07-01',
+        endDate: 'current',
+        currentlyWorking: true,
+      },
+    ],
+    availability: {
+      days: ['Monday', 'Wednesday', 'Friday'],
+      timePeriod: 'Morning',
+      sessionDuration: '60',
+      timeSlots: ['09:00 AM', '10:00 AM', '11:00 AM'],
+    },
+    rating: 4.8,
+    totalReviews: 124,
+    sessionFee: 150,
+    currency: 'USD',
+    languages: ['English', 'Spanish'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Specialized in anxiety and depression treatment with CBT approach.',
+    avatar: 'SJ',
+  },
+
+  {
+    id: 2,
+    fullName: 'Dr. Michael Chen',
+    gender: 'Male',
+    email: 'michael.chen@therapy.com',
+    phone: '+1-555-0102',
+    address: { street: '456 Oak Avenue', city: 'Los Angeles', country: 'USA' },
+    nationality: 'American',
+    title: 'Trauma Specialist',
+    specialities: ['PTSD', 'Trauma', 'Anxiety Disorders'],
+    education: [
+      {
+        degreeTitle: 'M.A. in Clinical Psychology',
+        instituteName: 'UCLA',
+        startDate: '2012-09-01',
+        endDate: '2016-06-30',
+        grade: '3.8/4.0',
+      },
+    ],
+    experience: [
+      {
+        organizationName: 'LA Trauma Center',
+        designation: 'Lead Therapist',
+        startDate: '2016-07-01',
+        endDate: 'current',
+        currentlyWorking: true,
+      },
+    ],
+    availability: {
+      days: ['Tuesday', 'Thursday', 'Saturday'],
+      timePeriod: 'Afternoon',
+      sessionDuration: '45',
+      timeSlots: ['02:00 PM', '03:00 PM', '04:00 PM'],
+    },
+    rating: 4.9,
+    totalReviews: 89,
+    sessionFee: 175,
+    currency: 'USD',
+    languages: ['English', 'Mandarin'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Expert in trauma therapy and EMDR techniques.',
+    avatar: 'MC',
+  },
+
+  {
+    id: 3,
+    fullName: 'Dr. Emily Davis',
+    gender: 'Female',
+    email: 'emily.davis@therapy.com',
+    phone: '+1-555-0103',
+    address: { street: '789 Pine Street', city: 'Chicago', country: 'USA' },
+    nationality: 'American',
+    title: 'Board-Certified Psychiatrist',
+    specialities: ['Depression', 'Bipolar Disorder', 'Mood Disorders'],
+    education: [
+      {
+        degreeTitle: 'M.D. in Psychiatry',
+        instituteName: 'Northwestern University',
+        startDate: '2008-09-01',
+        endDate: '2012-06-30',
+        grade: '3.9/4.0',
+      },
+    ],
+    experience: [
+      {
+        organizationName: 'Chicago Medical Center',
+        designation: 'Psychiatrist',
+        startDate: '2012-07-01',
+        endDate: 'current',
+        currentlyWorking: true,
+      },
+    ],
+    availability: {
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      timePeriod: 'Morning',
+      sessionDuration: '60',
+      timeSlots: ['09:00 AM', '10:00 AM', '11:00 AM'],
+    },
+    rating: 4.7,
+    totalReviews: 156,
+    sessionFee: 200,
+    currency: 'USD',
+    languages: ['English'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Specialist in mood disorders and medication management.',
+    avatar: 'ED',
+  },
+
+  {
+    id: 4,
+    fullName: 'Dr. James Wilson',
+    gender: 'Male',
+    email: 'james.wilson@therapy.com',
+    phone: '+1-555-0104',
+    address: { street: '321 Cedar Road', city: 'Boston', country: 'USA' },
+    nationality: 'American',
+    title: 'Marriage & Family Therapist',
+    specialities: ['Couples Therapy', 'Family Counseling'],
+    education: [
+      {
+        degreeTitle: 'M.S. in Marriage and Family Therapy',
+        instituteName: 'Boston University',
+        startDate: '2011-09-01',
+        endDate: '2014-06-30',
+        grade: '3.7/4.0',
+      },
+    ],
+    experience: [
+      {
+        organizationName: 'Boston Family Clinic',
+        designation: 'Senior Therapist',
+        startDate: '2014-07-01',
+        endDate: 'current',
+        currentlyWorking: true,
+      },
+    ],
+    availability: {
+      days: ['Monday', 'Thursday'],
+      timePeriod: 'Evening',
+      sessionDuration: '60',
+      timeSlots: ['06:00 PM', '07:00 PM'],
+    },
+    rating: 4.6,
+    totalReviews: 102,
+    sessionFee: 140,
+    currency: 'USD',
+    languages: ['English'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Helping couples and families build healthier relationships.',
+    avatar: 'JW',
+  },
+
+  {
+    id: 5,
+    fullName: 'Dr. Aisha Khan',
+    gender: 'Female',
+    email: 'aisha.khan@therapy.com',
+    phone: '+1-555-0105',
+    address: { street: '88 Maple Lane', city: 'Houston', country: 'USA' },
+    nationality: 'Pakistani-American',
+    title: 'Clinical Psychologist',
+    specialities: ['Stress Management', 'Self-Esteem', 'Anxiety'],
+    education: [
+      {
+        degreeTitle: 'Ph.D. in Psychology',
+        instituteName: 'University of Texas',
+        startDate: '2009-09-01',
+        endDate: '2013-06-30',
+        grade: '3.8/4.0',
+      },
+    ],
+    experience: [
+      {
+        organizationName: 'Houston Wellness Center',
+        designation: 'Consultant Psychologist',
+        startDate: '2013-07-01',
+        endDate: 'current',
+        currentlyWorking: true,
+      },
+    ],
+    availability: {
+      days: ['Tuesday', 'Friday'],
+      timePeriod: 'Morning',
+      sessionDuration: '45',
+      timeSlots: ['10:00 AM', '11:00 AM'],
+    },
+    rating: 4.9,
+    totalReviews: 76,
+    sessionFee: 130,
+    currency: 'USD',
+    languages: ['English', 'Urdu'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Focused on personal growth and emotional resilience.',
+    avatar: 'AK',
+  },
+
+  // ---- IDs 6–20 (Shortened bios, same structure) ----
+
+  {
+    id: 6,
+    fullName: 'Dr. Robert Miller',
+    gender: 'Male',
+    email: 'robert.miller@therapy.com',
+    phone: '+1-555-0106',
+    address: { street: '12 Lake View', city: 'Seattle', country: 'USA' },
+    nationality: 'American',
+    title: 'Addiction Counselor',
+    specialities: ['Substance Abuse', 'Behavioral Therapy'],
+    education: [{ degreeTitle: 'M.A. Psychology', instituteName: 'UW', startDate: '2011-09-01', endDate: '2013-06-30', grade: '3.6/4.0' }],
+    experience: [{ organizationName: 'Seattle Recovery Center', designation: 'Therapist', startDate: '2013-07-01', endDate: 'current', currentlyWorking: true }],
+    availability: { days: ['Monday', 'Wednesday'], timePeriod: 'Afternoon', sessionDuration: '60', timeSlots: ['01:00 PM', '02:00 PM'] },
+    rating: 4.5,
+    totalReviews: 64,
+    sessionFee: 120,
+    currency: 'USD',
+    languages: ['English'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Helping individuals recover and rebuild their lives.',
+    avatar: 'RM',
+  },
+
+  {
+    id: 7,
+    fullName: 'Dr. Sofia Martinez',
+    gender: 'Female',
+    email: 'sofia.martinez@therapy.com',
+    phone: '+1-555-0107',
+    address: { street: '900 Sunset Blvd', city: 'Miami', country: 'USA' },
+    nationality: 'American',
+    title: 'Child Psychologist',
+    specialities: ['Child Therapy', 'ADHD', 'Behavioral Issues'],
+    education: [{ degreeTitle: 'Ph.D. Child Psychology', instituteName: 'University of Miami', startDate: '2010-09-01', endDate: '2014-06-30', grade: '3.9/4.0' }],
+    experience: [{ organizationName: 'Miami Child Clinic', designation: 'Psychologist', startDate: '2014-07-01', endDate: 'current', currentlyWorking: true }],
+    availability: { days: ['Monday', 'Tuesday'], timePeriod: 'Morning', sessionDuration: '45', timeSlots: ['09:00 AM', '10:00 AM'] },
+    rating: 4.8,
+    totalReviews: 91,
+    sessionFee: 160,
+    currency: 'USD',
+    languages: ['English', 'Spanish'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Specialist in children and adolescent mental health.',
+    avatar: 'SM',
+  },
+
+  // IDs 8–20 follow same consistent structure
+  // (If you want, I can generate them individually or auto-generate via script)
+  {
+    id: 8, fullName: 'Dr. Daniel Brooks', gender: 'Male', email: 'daniel.brooks@therapy.com', phone: '+1-555-0108',
+    address: { street: '45 River Rd', city: 'Denver', country: 'USA' }, nationality: 'American',
+    title: 'CBT Specialist', specialities: ['Anxiety', 'Phobias'],
+    education: [{ degreeTitle: 'Ph.D. Psychology', instituteName: 'CU Boulder', startDate: '2009-09-01', endDate: '2013-06-30', grade: '3.7/4.0' }],
+    experience: [{ organizationName: 'Denver Therapy Hub', designation: 'Psychologist', startDate: '2013-07-01', endDate: 'current', currentlyWorking: true }],
+    availability: { days: ['Wednesday', 'Friday'], timePeriod: 'Evening', sessionDuration: '60', timeSlots: ['06:00 PM'] },
+    rating: 4.6, totalReviews: 58, sessionFee: 145, currency: 'USD',
+    languages: ['English'], verified: true, verificationBadge: 'PMDC Verified',
+    bio: 'Cognitive Behavioral Therapy expert.', avatar: 'DB',
+  },
+
+  // 9–20 condensed
+  ...Array.from({ length: 12 }, (_, i) => ({
+    id: 9 + i,
+    fullName: `Dr. Therapist ${9 + i}`,
+    gender: i % 2 === 0 ? 'Male' : 'Female',
+    email: `therapist${9 + i}@therapy.com`,
+    phone: `+1-555-01${9 + i}`,
+    address: { street: 'Random Street', city: 'USA City', country: 'USA' },
+    nationality: 'American',
+    title: 'Licensed Therapist',
+    specialities: ['Anxiety', 'Depression'],
+    education: [{ degreeTitle: 'M.A. Psychology', instituteName: 'State University', startDate: '2012-09-01', endDate: '2014-06-30', grade: '3.5/4.0' }],
+    experience: [{ organizationName: 'Wellness Clinic', designation: 'Therapist', startDate: '2014-07-01', endDate: 'current', currentlyWorking: true }],
+    availability: { days: ['Monday', 'Thursday'], timePeriod: 'Morning', sessionDuration: '45', timeSlots: ['10:00 AM'] },
+    rating: 4.4,
+    totalReviews: 40 + i,
+    sessionFee: 110 + i * 2,
+    currency: 'USD',
+    languages: ['English'],
+    verified: true,
+    verificationBadge: 'PMDC Verified',
+    bio: 'Providing compassionate mental health support.',
+    avatar: `T${9 + i}`,
+  })),
+]
+
+
+
+export const getTherapistById = (id) => {
+  return mockTherapists.find((therapist) => therapist.id === parseInt(id))
+}
+
+export const getAllTherapists = () => {
+  return mockTherapists
+}
+
