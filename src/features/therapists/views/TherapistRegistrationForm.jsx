@@ -6,6 +6,7 @@ import ProgressBar from '../components/ProgressBar'
 import Step1PersonalInfo from '../components/steps/Step1PersonalInfo'
 import Step2CNICVerification from '../components/steps/Step2CNICVerification'
 import Step3Education from '../components/steps/Step3Education'
+import Step4Experience from '../components/steps/Step4Experience'
 const TOTAL_STEPS = 5
 export default function TherapistRegistrationForm() {
   const [currentStep, setCurrentStep] = useState(1)
@@ -207,7 +208,7 @@ React.useEffect(() => {
   return (
     <div className="w-full max-w-[900px] mx-auto px-4 my-7">
       <div className="bg-card rounded-2xl p-10 shadow-soft animate-fade-up md:p-6">
-        <h1 className="text-3xl md:text-2xl font-bold text-center text-foreground mb-8">
+        <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
           Therapist Registration
         </h1>
 
