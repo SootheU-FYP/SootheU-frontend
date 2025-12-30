@@ -7,6 +7,7 @@ import Step1PersonalInfo from '../components/steps/Step1PersonalInfo'
 import Step2CNICVerification from '../components/steps/Step2CNICVerification'
 import Step3Education from '../components/steps/Step3Education'
 import Step4Experience from '../components/steps/Step4Experience'
+import Step5Specialities from '../components/steps/Step5Specialities'
 const TOTAL_STEPS = 5
 export default function TherapistRegistrationForm() {
   const [currentStep, setCurrentStep] = useState(1)
@@ -176,7 +177,6 @@ React.useEffect(() => {
     console.log('Form submitted (cleaned data):', cleanedData)
     // Here you would typically send cleanedData to backend
     // Only completed steps will have data
-    alert('Registration data saved! Redirecting to dashboard...')
     // window.location.href = '/dashboard'
   }
 
