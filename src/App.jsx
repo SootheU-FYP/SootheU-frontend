@@ -35,6 +35,8 @@ import TherapistDirectory from './features/therapists/views/TherapistDirectory.j
 import TherapistProfileView from './features/therapists/views/TherapistProfileView.jsx';
 import SettingsPage from './features/users/views/SettingsPage.jsx';
 import ReportsPage from './features/therapists/views/ReportsPage.jsx';
+import TherapistDashboard from './features/therapists/views/TherapistDashboard.jsx';
+import { DashboardProvider } from './features/therapists/context/DashboardContext.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -44,6 +46,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+        <DashboardProvider>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/onboarding" element={<Onboarding />} />
@@ -230,7 +233,9 @@ const App = () => (
             <Route path="/therapists" element={<TherapistDirectory/>}/>
             <Route path="/therapists/:id" element={<TherapistProfileView/>}/>
             <Route path='/therapist/report' element={<ReportsPage />}/>
+            <Route path="/therapist/dashboard" element={<TherapistDashboard/>}/>
           </Routes>
+          </DashboardProvider>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
