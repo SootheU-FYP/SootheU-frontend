@@ -37,6 +37,7 @@ import SettingsPage from './features/users/views/SettingsPage.jsx';
 import ReportsPage from './features/therapists/views/ReportsPage.jsx';
 import TherapistDashboard from './features/therapists/views/TherapistDashboard.jsx';
 import { DashboardProvider } from './features/therapists/context/DashboardContext.jsx';
+import ChatPage from './features/Messages/views/Chatpage.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -234,6 +235,7 @@ const App = () => (
             <Route path="/therapists/:id" element={<TherapistProfileView/>}/>
             <Route path='/therapist/report' element={<ReportsPage />}/>
             <Route path="/therapist/dashboard" element={<TherapistDashboard/>}/>
+            <Route path="/message" element={<ChatPage/>}/>
           </Routes>
           </DashboardProvider>
         </BrowserRouter>
