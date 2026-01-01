@@ -48,7 +48,7 @@ export const appointments = [
   { date: '2025-12-15', time: '10:00 AM', status: 'completed', patientId: 'p1' },
   { date: '2025-12-15', time: '11:30 AM', status: 'completed', patientId: 'p2' },
   { date: '2025-12-15', time: '02:00 PM', status: 'scheduled', patientId: 'p3' },
-  { date: '2025-12-16', time: '09:00 AM', status: 'scheduled', patientId: 'p4' },
+  { date: '2026-01-10', time: '09:00 AM', status: 'scheduled', patientId: 'p4' },
   { date: '2025-12-31', time: '10:30 AM', status: 'cancelled', patientId: 'p5' },
   { date: '2025-12-31', time: '11:00 AM', status: 'scheduled', patientId: 'p1' },
   { date: '2025-12-31', time: '03:00 PM', status: 'scheduled', patientId: 'p6' },

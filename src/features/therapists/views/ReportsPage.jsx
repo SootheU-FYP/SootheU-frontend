@@ -7,14 +7,10 @@ function ReportsPage() {
   const [period, setPeriod] = useState('weekly')
 
   return (
-    <PageLayout>
+    <PageLayout title="Reports & Analytics">
 
       {/* ===== Header ===== */}
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
-          Reports & Analytics
-        </h2>
-
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-end">
         <div className="flex items-center gap-3">
           <select
             value={period}
