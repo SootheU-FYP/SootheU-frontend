@@ -52,7 +52,7 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="min-h-screen gradient-soft">
+    <div className="min-h-screen gradient-soft relative">
       <AppNavbar />
       <div className="flex h-[calc(100vh-80px)] mt-[72px]">
         <aside className="hidden lg:flex w-72 flex-col border-r border-border/50 bg-background/50 backdrop-blur-sm">
@@ -88,7 +88,7 @@ export default function Chatbot() {
             </nav>
           </ScrollArea>
         </aside>
-        <div className="flex flex-1 flex-col relative">
+        <div className="flex flex-1 flex-col ">
           <ScrollArea className="flex-1 px-4 py-8">
             <div className="mx-auto max-w-2xl space-y-6">
               {messages.map((msg, i) => (
@@ -125,11 +125,7 @@ export default function Chatbot() {
               <div ref={bottomRef} />
             </div>
           </ScrollArea>
-          <img
-            src="Avatar-new.png"
-            alt="avatar"
-            className="absolute left-0 bottom-10 w-[30%] h-[80%]"
-          />
+
           <footer className="border-t border-border/50 bg-background/50 backdrop-blur-sm px-6 py-4">
             <div className="mx-auto flex max-w-2xl items-center gap-3">
               <Input
@@ -146,6 +142,11 @@ export default function Chatbot() {
           </footer>
         </div>
       </div>
+      <img
+        src="avatar4.png"
+        alt="avatar"
+        className="absolute w-[45%] h-[50%] left-5 bottom-32 md:left-44 md:bottom-32 md:w-[30%] md:h-[80%]"
+      />
     </div>
   );
 }

@@ -77,7 +77,7 @@ export default function AddPaymentMethod() {
 
           {/* Right Column */}
           <div className="space-y-4">
-            <img src="/paymentMethodPic.png" className="sm:h-[400px]" />
+            <img src="/paymentMethod3.png" className="sm:h-[400px]" />
           </div>
         </div>
 
