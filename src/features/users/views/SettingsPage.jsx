@@ -21,10 +21,12 @@ function SettingsPage() {
   return (
     <PageLayout title="Settings">
     <motion.div
-      className="w-full max-w-[800px]"
+      className="w-full max-w-[800px] glass-card rounded-3xl p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ delay: 0.1 }}
       exit={{ opacity: 0 }}
+      
     >
 
       <div className="flex flex-col gap-6">
@@ -34,7 +36,7 @@ function SettingsPage() {
           initial={{ y: -10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <h3 className="mb-4 text-xl font-semibold text-primary">
+          <h3 className="mb-4 text-xl font-semibold text-foreground">
             Account Settings
           </h3>
 
@@ -59,7 +61,7 @@ function SettingsPage() {
 
               {/* Profile Info */}
               <div className="flex-1">
-                <div className="mb-3 text-2xl font-semibold text-primary">
+                <div className="mb-3 text-2xl font-semibold text-foreground">
                   {doctorInfo.name}
                 </div>
 
@@ -83,7 +85,7 @@ function SettingsPage() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
         >
-          <h3 className="mb-4 text-xl font-semibold text-primary">
+          <h3 className="mb-4 text-xl font-semibold text-foreground">
             Notification Settings
           </h3>
 
@@ -112,7 +114,7 @@ function SettingsPage() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-          <h3 className="mb-4 text-xl font-semibold text-primary">
+          <h3 className="mb-4 text-xl font-semibold text-foreground">
             Privacy Settings
           </h3>
 

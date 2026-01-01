@@ -28,6 +28,27 @@ function TherapistCard({ therapist, onClick }) {
         sm:p-6
       "
     >
+
+      {/* Verification Badge - Top Right */}
+      {therapist.verified && (
+        <div
+          className="
+            absolute right-4 top-4 z-10
+            flex items-center gap-1 rounded-xl
+            bg-[hsl(120_40%_90%)]
+            px-3 py-1 text-xs font-semibold
+            text-[hsl(120_45%_30%)]
+            shadow-sm
+          "
+        >
+        <span className="text-sm">✓</span>
+        {therapist.verificationBadge || 'Verified'}
+      </div>
+      )}
+
+
+
+
       {/* Top hover gradient bar */}
       <div
         className="
@@ -40,47 +61,42 @@ function TherapistCard({ therapist, onClick }) {
       />
 
       {/* Header */}
-      <div className="mb-4 flex items-start justify-between">
-        <div
-          className="
-            flex h-20 w-20 shrink-0 items-center justify-center
-            rounded-xl text-2xl font-semibold text-white
-            bg-gradient-to-br from-primary to-primary-dark
-            shadow-md sm:h-20 sm:w-20
-          "
-        >
-          {therapist.avatar || 'T'}
-        </div>
-
-        {therapist.verified && (
+      <div className="mb-4 flex items-start justify-between mt-5">
+        <div className="flex items-center gap-2">
+          {/* Avatar */}
           <div
             className="
-              flex items-center gap-1 rounded-xl
-              bg-[hsl(120_40%_90%)]
-              px-3 py-1 text-xs font-semibold
-              text-[hsl(120_45%_30%)]
+              flex h-20 w-20 shrink-0 items-center justify-center
+              rounded-xl text-2xl font-semibold text-white
+              bg-gradient-to-br from-mood-calm to-primary
+
+              shadow-md
             "
           >
-            <span className="text-sm">✓</span>
-            {therapist.verificationBadge || 'Verified'}
+            {therapist.avatar || 'T'}
           </div>
-        )}
+
+          {/* Name + Title */}
+          <div className="flex flex-col">
+            <h3 className="text-lg font-bold text-foreground leading-tight">
+              {therapist.fullName || therapist.name}
+            </h3>
+
+            <p className="text-sm font-medium text-muted-foreground">
+              {therapist.title || 'Therapist'}
+            </p>
+          </div>
+        </div>
       </div>
+
 
       {/* Body */}
       <div className="flex-1">
-        <h3 className="mb-1 text-xl font-bold text-primary">
-          {therapist.fullName || therapist.name}
-        </h3>
-
-        <p className="mb-3 text-sm font-medium text-muted-foreground">
-          {therapist.title || 'Therapist'}
-        </p>
 
         {/* Rating */}
         <div className="mb-4 flex items-center gap-2">
           <span className="text-lg">⭐</span>
-          <span className="font-semibold text-primary">
+          <span className="font-semibold text-muted-foreground">
             {therapist.rating || 'N/A'}
           </span>
           {therapist.totalReviews && (
@@ -122,7 +138,7 @@ function TherapistCard({ therapist, onClick }) {
         </p>
 
         {/* Details */}
-        <div className="space-y-2 border-t border-border pt-4 text-sm">
+        <div className="space-y-2 border-t border-border pt-4 text-sm ">
           <DetailRow
             label="Availability"
             value={availabilityStatus}
@@ -146,7 +162,7 @@ function TherapistCard({ therapist, onClick }) {
 
           {/* Time Slots */}
           {timeSlots.length > 0 && (
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 pb-5 align-middle">
               <span className="font-medium text-muted-foreground">
                 Time Slots:
               </span>
@@ -182,13 +198,13 @@ function TherapistCard({ therapist, onClick }) {
       {/* Footer */}
       <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4 sm:flex-row flex-col">
         <div>
-          <div className="text-2xl font-bold text-primary">
-            {therapist.sessionFee ||
+          <div className="text-2xl font-bold text-foreground">
+            ${therapist.sessionFee ||
               therapist.price?.replace('/session', '') ||
               'N/A'}
           </div>
           <div className="text-xs text-muted-foreground">
-            {therapist.currency || 'USD'}/session
+            {therapist.currency || 'USD'} / session
           </div>
         </div>
 
