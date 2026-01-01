@@ -22,7 +22,7 @@ export default function AdminLayout({ children, title, subtitle }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-primary/10">
       <nav className="fixed top-0 left-0 right-0 z-50 bg-slate-900 text-white shadow-lg">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
@@ -39,10 +39,13 @@ export default function AdminLayout({ children, title, subtitle }) {
             </Link>
 
             <div className="flex items-center gap-6">
-              <span className="text-sm text-slate-300">
-                Welcome, {user?.name || 'Admin'}
-              </span>
-              <Button variant="ghost" size="sm" onClick={handleLogout} className="text-slate-300 hover:text-white">
+              <span className="text-sm text-slate-300">Welcome, {user?.name || 'Admin'}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="text-slate-300 hover:text-white"
+              >
                 <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
@@ -77,7 +80,10 @@ export default function AdminLayout({ children, title, subtitle }) {
 
           <div className="absolute bottom-4 left-4 right-4">
             <Link to="/dashboard">
-              <Button variant="outline" className="w-full text-slate-300 border-slate-600 hover:bg-slate-700">
+              <Button
+                variant="outline"
+                className="w-full text-slate-300 border-slate-600 hover:bg-slate-700"
+              >
                 Back to App
               </Button>
             </Link>

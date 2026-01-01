@@ -19,11 +19,7 @@ export default function AppointmentsPage() {
 
   return (
     <PageLayout>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
@@ -33,10 +29,6 @@ export default function AppointmentsPage() {
               Manage your upcoming and past therapy sessions
             </p>
           </div>
-          <Button variant="lavender" onClick={() => navigate('/appointments/book/time')}>
-            <Plus className="w-4 h-4 mr-2" />
-            Book New
-          </Button>
         </div>
       </motion.div>
 
