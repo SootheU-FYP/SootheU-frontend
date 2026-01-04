@@ -22,12 +22,17 @@ const Auth = () => {
   const handleFormSubmit = (data) => {
     if (isLogin) {
       const isAdminEmail = data.email.toLowerCase().includes('admin');
+      const userRole = isAdminEmail ? 'admin' : data.role || 'user';
       login({
         email: data.email,
-        name: isAdminEmail ? 'Admin' : 'User',
-        role: isAdminEmail ? 'admin' : 'user'
+        name: isAdminEmail ? 'Admin' : data.role === 'therapist' ? 'Therapist' : 'User',
+        role: userRole,
       });
-      navigate(from, { replace: true });
+      if (userRole === 'therapist') {
+        navigate('/therapist/dashboard', { replace: true });
+      } else {
+        navigate(from, { replace: true });
+      }
     } else {
       setFormData(data);
       setSignupStep('questionnaire');
@@ -44,13 +49,19 @@ const Auth = () => {
   };
 
   const handleConsentComplete = (consents) => {
+    const userRole = formData.role || 'user';
     login({
       email: formData.email,
       name: formData.name,
+      role: userRole,
       questionnaire: questionnaireData,
       consents: consents,
     });
-    navigate('/dashboard', { replace: true });
+    if (userRole === 'therapist') {
+      navigate('/therapist/dashboard', { replace: true });
+    } else {
+      navigate('/dashboard', { replace: true });
+    }
   };
 
   const handleConsentBack = () => {

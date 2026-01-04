@@ -30,11 +30,11 @@ import {
 
 const AppNavbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, isTherapist } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const navLinks = [
+  const userNavLinks = [
     { label: 'Dashboard', href: '/dashboard', icon: Home },
     { label: 'Appointments', href: '/appointments', icon: Calendar },
     { label: 'AI Chat', href: '/chatbot', icon: MessageCircle },
@@ -42,11 +42,25 @@ const AppNavbar = () => {
     { label: 'Mood Tracker', href: '/mood-tracker', icon: BarChart3 },
   ];
 
-  const moreLinks = [
+  const therapistNavLinks = [
+    { label: 'Dashboard', href: '/therapist/dashboard', icon: Home },
+    { label: 'Reports', href: '/therapist/report', icon: BarChart3 },
+    { label: 'Calendar', href: '/therapist/calendar', icon: Calendar },
+    { label: 'Patients', href: '/therapist/patients', icon: User },
+    { label: 'Messages', href: '/message', icon: MessageCircle },
+  ];
+
+  const navLinks = isTherapist ? therapistNavLinks : userNavLinks;
+
+  const userMoreLinks = [
     { label: 'Daily Jokes', href: '/jokes', icon: Laugh },
     { label: 'FAQ & Help', href: '/faq', icon: HelpCircle },
     { label: 'Reviews', href: '/reviews', icon: Star },
   ];
+
+  const therapistMoreLinks = [{ label: 'Settings', href: '/therapist/settings', icon: User }];
+
+  const moreLinks = isTherapist ? therapistMoreLinks : userMoreLinks;
 
   const handleLogout = () => {
     logout();
@@ -64,7 +78,10 @@ const AppNavbar = () => {
     >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-3 group">
+          <Link
+            to={isTherapist ? '/therapist/dashboard' : '/dashboard'}
+            className="flex items-center gap-3 group"
+          >
             <div className="w-10 h-10 rounded-xl gradient-lavender flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-shadow">
               <Leaf className="w-5 h-5 text-primary-foreground" />
             </div>
@@ -190,7 +207,7 @@ const AppNavbar = () => {
                   </Link>
                 );
               })}
-              
+
               <div className="pt-2 mt-2 border-t border-border/50">
                 <p className="text-xs text-muted-foreground px-4 mb-2">More</p>
                 {moreLinks.map((link) => {

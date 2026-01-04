@@ -38,9 +38,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const isAdmin = user?.role === 'admin';
+  const isTherapist = user?.role === 'therapist';
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, loginAsAdmin, logout, updateUser, isAdmin }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, loginAsAdmin, logout, updateUser, isAdmin, isTherapist }}
+    >
       {children}
     </AuthContext.Provider>
   );

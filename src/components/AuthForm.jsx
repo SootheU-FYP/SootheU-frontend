@@ -2,17 +2,18 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff, UserCog, Users } from 'lucide-react';
 
 const AuthForm = ({ isLogin, onSubmit, onToggleMode }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [role, setRole] = useState('user');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ email, password, name: isLogin ? undefined : name });
+    onSubmit({ email, password, name: isLogin ? undefined : name, role });
   };
 
   return (
@@ -104,6 +105,40 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode }) => {
               className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45 }}
+        >
+          <label className="block text-sm font-medium text-muted-foreground mb-2">I am a</label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setRole('user')}
+              className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                role === 'user'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Users className="w-5 h-5" />
+              <span className="font-medium">User</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole('therapist')}
+              className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                role === 'therapist'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <UserCog className="w-5 h-5" />
+              <span className="font-medium">Therapist</span>
             </button>
           </div>
         </motion.div>
