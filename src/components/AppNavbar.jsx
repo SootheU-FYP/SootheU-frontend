@@ -61,7 +61,7 @@ const AppNavbar = () => {
     { label: 'Reviews', href: '/reviews', icon: Star },
   ];
 
-  const therapistMoreLinks = [{ label: 'Settings', href: '/therapist/settings', icon: User }];
+  const therapistMoreLinks = [{ label: 'Settings', href: '/profile-setting', icon: User }];
 
   const moreLinks = isTherapist ? therapistMoreLinks : userMoreLinks;
 
