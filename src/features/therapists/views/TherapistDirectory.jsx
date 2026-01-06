@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { fetchTherapists } from '../controller/therapistController'
 import TherapistCard from '../components/TherapistCard'
+import PageLayout from '../../../components/PageLayout'
 
 function TherapistDirectory() {
   const navigate = useNavigate()
@@ -48,23 +49,16 @@ function TherapistDirectory() {
   }, [searchQuery, selectedSpecialty])
 
   return (
+    <PageLayout title="Find a Therapist">
     <div className="min-h-screen bg-background px-4 py-10 overflow-x-hidden">
       <div className="mx-auto w-full max-w-6xl">
 
-        {/* Title */}
-        <motion.h1
-          className="mb-8 text-center text-3xl font-bold text-primary"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          Find a Therapist
-        </motion.h1>
-
         {/* Search + Filter */}
         <motion.div
-          className="mb-8 flex flex-wrap items-center justify-center gap-4"
+          className="mb-8 flex flex-wrap items-center justify-around gap-x-96"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
         >
           <input
             type="text"
@@ -72,11 +66,12 @@ function TherapistDirectory() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="
-              w-full max-w-[260px]
+              w-full sm:max-w-[260px] md:max-w-sm lg:max-w-md
               rounded-full border-2 border-border
               bg-card px-5 py-3 text-sm text-foreground
               placeholder:text-muted-foreground
-              focus:outline-none focus:ring-2 focus:ring-ring/30
+              focus:outline-none focus:ring-2 focus:ring-ring/30 
+              mb-3
             "
           />
 
@@ -84,7 +79,7 @@ function TherapistDirectory() {
             value={selectedSpecialty}
             onChange={(e) => setSelectedSpecialty(e.target.value)}
             className="
-              w-full max-w-[180px]
+              w-full sm:max-w-[180px] lg:max-w-[220px]
               appearance-none rounded-full border-2 border-border
               bg-card px-5 py-3 pr-10 text-sm text-foreground
               focus:outline-none focus:ring-2 focus:ring-ring/30
@@ -121,8 +116,6 @@ function TherapistDirectory() {
             className="
               grid gap-6
               grid-cols-1
-              sm:grid-cols-2
-              lg:grid-cols-3
             "
           >
             {paginatedTherapists.length > 0 ? (
@@ -187,6 +180,7 @@ function TherapistDirectory() {
         )}
       </div>
     </div>
+    </PageLayout>
   )
 }
 

@@ -182,7 +182,7 @@ const Dashboard = () => {
             icon={Search}
             gradient="from-mood-calm to-primary"
             delay={0.3}
-            onClick={() => navigate('/appointments/book/time')}
+            onClick={() => navigate('/therapists')}
           />
           <DashboardCard
             title="AI Support"

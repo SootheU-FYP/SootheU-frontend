@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
+import { FaCircleArrowLeft } from 'react-icons/fa6';
+
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { fetchTherapistById } from '../controller/therapistController'
-
+import PageLayout from '../../../components/PageLayout'
 function TherapistProfileView() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -50,20 +52,23 @@ function TherapistProfileView() {
 
   /* -------------------- Page -------------------- */
   return (
+    <PageLayout >
     <div className="min-h-screen bg-background px-3 py-6 pb-32 sm:px-4">
       {/* Back Button */}
       <motion.button
-        onClick={() => navigate('/therapists')}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="
-          mb-4 w-full rounded-xl border border-border bg-card px-6 py-3
-          font-semibold text-primary shadow-soft hover:bg-muted
-          sm:fixed sm:left-8 sm:top-8 sm:z-50 sm:w-auto
-        "
-      >
-        ← Back to Search
-      </motion.button>
+  onClick={() => navigate('/appointments')}
+  whileHover={{ scale: 1.05 }}
+  whileTap={{ scale: 0.95 }}
+  className="
+    mb-4 w-full rounded-xl border border-border bg-card px-6 py-3
+    flex items-center gap-3 font-semibold text-primary shadow-soft hover:bg-muted
+    sm:fixed sm:left-8 sm:top-8 sm:z-50 sm:w-auto
+  "
+>
+  <FaCircleArrowLeft className="w-6 h-6" />
+  Back to Appointments
+</motion.button>
+
 
       <div className="mx-auto mt-0 w-full max-w-6xl sm:mt-16">
         {/* ---------------- Header ---------------- */}
@@ -75,14 +80,16 @@ function TherapistProfileView() {
         >
           <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
             {/* Avatar */}
-            <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-5xl font-bold text-white shadow-lg">
+            <div className="flex h-28 w-28 items-center justify-center rounded-2xl 
+            bg-gradient-to-br from-mood-calm to-primary
+             text-5xl font-bold text-white shadow-lg">
               {therapist.avatar || 'T'}
             </div>
 
             {/* Info */}
             <div className="flex-1">
-              <div className="mb-2 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                <h1 className="text-3xl font-bold text-primary">
+              <div className="mb-2 flex flex-wrap items-center justify-center gap-3 sm:justify-start mt-10">
+                <h1 className="text-3xl font-bold text-foreground">
                   {therapist.fullName || therapist.name}
                 </h1>
 
@@ -223,8 +230,8 @@ function TherapistProfileView() {
           <div className="space-y-6 lg:sticky lg:top-8 h-fit">
             <BookingCard title="Session Fees">
               <div>
-                <div className="text-3xl font-bold text-primary">
-                  {therapist.currency || 'USD'} {therapist.sessionFee || 'N/A'}
+                <div className="text-2xl font-bold text-primary">
+                  {therapist.currency || 'USD'} ${therapist.sessionFee || 'N/A'}
                 </div>
                 <div className="text-sm text-muted-foreground">per session</div>
               </div>
@@ -314,6 +321,7 @@ function TherapistProfileView() {
         )}
       </div>
     </div>
+    </PageLayout>
   )
 }
 
@@ -326,7 +334,7 @@ function Section({ title, children }) {
       animate={{ opacity: 1, x: 0 }}
       className="rounded-2xl bg-card p-6 shadow-soft"
     >
-      <h2 className="mb-4 text-2xl font-bold text-primary">{title}</h2>
+      <h2 className="mb-4 text-2xl font-bold text-foreground">{title}</h2>
       {children}
     </motion.section>
   )
@@ -339,7 +347,7 @@ function BookingCard({ title, children }) {
       animate={{ opacity: 1, x: 0 }}
       className="rounded-2xl bg-card p-6 shadow-soft"
     >
-      <h3 className="mb-4 text-xl font-bold text-primary">{title}</h3>
+      <h3 className="mb-4 text-xl font-bold text-foreground">{title}</h3>
       {children}
     </motion.div>
   )

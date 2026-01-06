@@ -8,11 +8,13 @@ import Step2CNICVerification from '../components/steps/Step2CNICVerification'
 import Step3Education from '../components/steps/Step3Education'
 import Step4Experience from '../components/steps/Step4Experience'
 import Step5Specialities from '../components/steps/Step5Specialities'
+import { useNavigate } from 'react-router-dom'
+
 const TOTAL_STEPS = 5
 export default function TherapistRegistrationForm() {
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState({})
-
+  const navigate = useNavigate()
   const {
     register,
     handleSubmit,
@@ -172,6 +174,8 @@ React.useEffect(() => {
         }
         return true
       })
+      
+      
     )
 
     console.log('Form submitted (cleaned data):', cleanedData)
