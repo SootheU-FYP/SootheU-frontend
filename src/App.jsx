@@ -235,7 +235,7 @@ const App = () => (
                 }
               />
               <Route path="*" element={<NotFound />} />
-              <Route path="/profile" element={<SettingsPage />} />
+              <Route path="/profile-setting" element={<SettingsPage />} />
               {/* Therapists */}
               <Route path="/therapists" element={<TherapistDirectory />} />
               <Route path="/therapists/:id" element={<TherapistProfileView />} />

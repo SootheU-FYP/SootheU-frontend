@@ -17,6 +17,7 @@ import {
   HelpCircle,
   Star,
   Shield,
+  HeartHandshake,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -36,6 +37,7 @@ const AppNavbar = () => {
 
   const userNavLinks = [
     { label: 'Dashboard', href: '/dashboard', icon: Home },
+    {label: 'Find Therapists', href: '/therapists', icon: HeartHandshake },
     { label: 'Appointments', href: '/appointments', icon: Calendar },
     { label: 'AI Chat', href: '/chatbot', icon: MessageCircle },
     { label: 'Coping Tools', href: '/coping-mechanisms', icon: Heart },
@@ -156,7 +158,9 @@ const AppNavbar = () => {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem>
                   <User className="w-4 h-4 mr-2" />
-                  Profile
+                  <Button variant ='primary' onClick={()=> navigate('/profile-setting')}>
+                    Profile
+                  </Button>
                 </DropdownMenuItem>
                 {isAdmin && (
                   <DropdownMenuItem onClick={() => navigate('/admin')}>
