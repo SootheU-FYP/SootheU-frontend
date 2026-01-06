@@ -60,7 +60,7 @@ const AppNavbar = () => {
     { label: 'Reviews', href: '/reviews', icon: Star },
   ];
 
-  const therapistMoreLinks = [{ label: 'Settings', href: '/therapist/settings', icon: User }];
+  const therapistMoreLinks = [{ label: 'Settings', href: '/profile-setting', icon: User }];
 
   const moreLinks = isTherapist ? therapistMoreLinks : userMoreLinks;
 
@@ -158,7 +158,8 @@ const AppNavbar = () => {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem>
                   <User className="w-4 h-4 mr-2" />
-                  <Button variant ='primary' onClick={()=> navigate('/profile-setting')}>
+                  <Button variant ='primary' onClick={() =>
+                    navigate(isTherapist ? '/therapist/settings' : '/profile-setting') }>
                     Profile
                   </Button>
                 </DropdownMenuItem>

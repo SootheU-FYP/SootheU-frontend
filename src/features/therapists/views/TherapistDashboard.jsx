@@ -1,4 +1,4 @@
-import React from 'react'
+import {React, useState} from 'react'
 import { doctorInfo } from '../model/data/mockData'
 import VisitsCard from '../components/VisitsCard'
 import RevenueChart from '../components/RevenueChart'
@@ -9,6 +9,7 @@ import PageLayout from '../../../components/PageLayout';
 import { motion } from 'framer-motion';
 function TherapistDashboard() {
   const { setSelectedPatient } = useDashboard()
+  const [revenueView, setRevenueView] = useState('weekly') // Default view
 
   const getGreeting = () => {
     const hour = new Date().getHours()
@@ -29,7 +30,7 @@ function TherapistDashboard() {
       {/* Greeting Section */}
       <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
-          {getGreeting()}{' '},
+          {getGreeting()},{' '}
           <span className="text-primary">{doctorInfo.name}</span>
         </h1>
       </div>
@@ -46,8 +47,8 @@ function TherapistDashboard() {
         <div className="flex flex-col gap-6">
           <VisitsCard />
           <RevenueChart
-            view="weekly"
-            onViewChange={(view) => console.log('View changed:', view)}
+            view={revenueView}
+            onViewChange={(view) => setRevenueView(view)}
           />
         </div>
 

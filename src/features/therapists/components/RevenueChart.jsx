@@ -1,8 +1,10 @@
 import React, { useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { revenueData } from '../model/data/mockData'
 
 function RevenueChart({ view = 'weekly', onViewChange }) {
   const [hoveredIndex, setHoveredIndex] = useState(null)
+  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 })
   const svgRef = useRef(null)
 
   const currentView = view || 'weekly'
@@ -38,11 +40,19 @@ function RevenueChart({ view = 'weekly', onViewChange }) {
     const rect = svgRef.current.getBoundingClientRect()
     const x = e.clientX - rect.left
     const index = Math.round(((x - padding.left) / chartWidth) * (data.length - 1))
-    if (index >= 0 && index < data.length) setHoveredIndex(index)
+    if (index >= 0 && index < data.length) {
+      setHoveredIndex(index)
+      // Tooltip position in page coordinates
+      setTooltipPos({
+        x: rect.left + getX(index),
+        y: rect.top + getY(data[index].revenue)
+      })
+    }
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 shadow-soft md:p-6 ">
+    
+    <div className="rounded-2xl bg-card p-4 shadow-soft md:p-6 relative">
       
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -131,49 +141,17 @@ function RevenueChart({ view = 'weekly', onViewChange }) {
             />
           ))}
 
-          {/* Hover */}
+          {/* Hover line */}
           {hoveredIndex !== null && (
-            <g>
-              <line
-                x1={getX(hoveredIndex)}
-                y1={padding.top}
-                x2={getX(hoveredIndex)}
-                y2={padding.top + chartHeight}
-                stroke="hsl(var(--primary-dark))"
-                strokeDasharray="4,4"
-                opacity="0.5"
-              />
-
-              <circle
-                cx={getX(hoveredIndex)}
-                cy={getY(data[hoveredIndex].revenue)}
-                r="8"
-                fill="hsl(var(--primary))"
-                className="animate-pulse-scale"
-              />
-
-              {/* Tooltip */}
-              <g transform={`translate(${getX(hoveredIndex)}, ${padding.top - 10})`}>
-                <rect
-                  x="-60"
-                  y="-50"
-                  width="120"
-                  height="65"
-                  rx="8"
-                  fill="hsl(var(--primary-dark))"
-                  opacity="0.95"
-                />
-                <text x="0" y="-30" textAnchor="middle" fill="white" fontSize="12" fontWeight="600">
-                  {data[hoveredIndex].label}
-                </text>
-                <text x="0" y="-15" textAnchor="middle" fill="white" fontSize="10">
-                  Revenue: ${data[hoveredIndex].revenue.toLocaleString()}
-                </text>
-                <text x="0" y="0" textAnchor="middle" fill="white" fontSize="10">
-                  Appointments: {data[hoveredIndex].appointments}
-                </text>
-              </g>
-            </g>
+            <line
+              x1={getX(hoveredIndex)}
+              y1={padding.top}
+              x2={getX(hoveredIndex)}
+              y2={padding.top + chartHeight}
+              stroke="hsl(var(--primary-dark))"
+              strokeDasharray="4,4"
+              opacity="0.5"
+            />
           )}
 
           {/* X Axis */}
@@ -191,6 +169,27 @@ function RevenueChart({ view = 'weekly', onViewChange }) {
           ))}
         </svg>
       </div>
+
+      {/* Tooltip rendered outside SVG */}
+      {hoveredIndex !== null &&
+        createPortal(
+          <div
+            style={{
+              position: 'absolute',
+              top: tooltipPos.y - 70, // above point
+              left: tooltipPos.x,
+              transform: 'translateX(-50%)',
+              pointerEvents: 'none',
+              zIndex: 9999,
+            }}
+            className="min-w-[140px] bg-purple-700 text-white rounded-lg p-2 shadow-lg text-xs"
+          >
+            <div className="font-semibold">{data[hoveredIndex].label}</div>
+            <div>Revenue: ${data[hoveredIndex].revenue.toLocaleString()}</div>
+            <div>Appointments: {data[hoveredIndex].appointments}</div>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }
