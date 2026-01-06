@@ -175,23 +175,13 @@ React.useEffect(() => {
         return true
       })
       
+      
     )
 
     console.log('Form submitted (cleaned data):', cleanedData)
     // Here you would typically send cleanedData to backend
     // Only completed steps will have data
     // window.location.href = '/dashboard'
-    try {
-    console.log('Form submitted (cleaned data):', cleanedData)
-
-    // 🔹 API call goes here
-    // await registerTherapist(cleanedData)
-
-    // 🔹 Navigate after successful submit
-    navigate('/therapist/dashboard')
-  } catch (error) {
-    console.error('Registration failed:', error)
-  }
   }
 
   const renderStep = () => {
