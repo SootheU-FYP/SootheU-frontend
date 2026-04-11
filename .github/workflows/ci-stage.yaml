@@ -1,0 +1,39 @@
+name: ci-stage-wf
+on: 
+  pull_request:
+    branches:
+      - release
+    types:
+      - opened
+      - synchronize
+jobs:
+  app-build-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repo by fetching SHA of branch that triggered the workflow
+        uses: actions/checkout@v6
+      - name: Install Development Dependencies
+        run: npm install
+      - name: Build App
+        run: npm run build
+  image-build-push-job:
+    runs-on: ubuntu-latest
+    needs: "app-build-job"
+    steps:
+      - name: Clone Repo by fetching SHA of branch that triggered the workflow
+        uses: actions/checkout@v6
+      - name: Login to Dockerhub
+        uses: docker/login-action@v3
+        with: 
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and Push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-frontend-staging:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-frontend-staging:${{ github.sha }}
+      - name: List the Images
+        run: docker image ls
