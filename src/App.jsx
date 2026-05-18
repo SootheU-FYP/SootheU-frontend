@@ -295,7 +295,7 @@ const App = () => (
                   </TherapistRoute>
                 }
               />
-              <Route path="/register" element={<TherapistRegistrationForm />} />
+              <Route path="/therapist/register" element={<TherapistRegistrationForm />} />
             </Routes>
           </DashboardProvider>
         </BrowserRouter>
