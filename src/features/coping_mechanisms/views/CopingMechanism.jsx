@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X, Wind, BookOpen, Anchor, Heart } from 'luc
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/dialog';
+import API from '../../../utils/API';
 
 const EMOTION_META = {
   anxiety: { label: 'Anxiety', emoji: '🌬️', icon: Wind },
@@ -15,10 +16,6 @@ const EMOTION_META = {
   fear: { label: 'Fear', emoji: '😨', icon: Wind },
   guilt: { label: 'Guilt', emoji: '🕊️', icon: BookOpen },
 };
-
-function getSuggestions(category) {
-  return COPING_INTERVENTIONS.filter((i) => i.category === category);
-}
 
 function formatLength(sec) {
   return sec < 60 ? `${sec}s` : `${Math.round(sec / 60)}m`;
@@ -142,10 +139,12 @@ function SuggestionModal({ suggestion, emotionTitle, onClose, isOpen }) {
 }
 
 export default function CopingMechanism() {
+  const [suggestions, setSuggestions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const [activeEmotion, setActiveEmotion] = useState('anxiety');
   const [activeSuggestion, setActiveSuggestion] = useState(null);
 
-  const suggestions = getSuggestions(activeEmotion);
   const meta = EMOTION_META[activeEmotion];
 
   const scrollRef = useRef(null);
@@ -170,6 +169,25 @@ export default function CopingMechanism() {
       window.removeEventListener('resize', update);
     };
   }, []);
+  useEffect(() => {
+    const fetchCopingMechanisms = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await API.get(`/coping-mechanisms/?category=${activeEmotion}`);
+
+        setSuggestions(response.data);
+      } catch (err) {
+        console.error(err);
+        setError('Failed to load coping tools');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCopingMechanisms();
+  }, [activeEmotion]);
 
   const scrollBy = (amount) => {
     scrollRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
@@ -245,7 +263,7 @@ export default function CopingMechanism() {
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex-1 glass-card rounded-3xl p-6"
+          className="relative flex-1 glass-card rounded-3xl p-6"
         >
           {/* animated bubbles */}
           {[...Array(15)].map((_, i) => (
@@ -263,30 +281,36 @@ export default function CopingMechanism() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AnimatePresence>
-              {suggestions.map((s, index) => (
-                <motion.button
-                  key={s.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setActiveSuggestion(s)}
-                  className="text-left bg-card rounded-2xl p-5 shadow-soft hover:shadow-glow transition-all border border-border/50"
-                >
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="font-semibold text-foreground">{s.label}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {formatLength(s.durationSec)}
+              {loading ? (
+                <p>Loading...</p>
+              ) : error ? (
+                <p className="text-red-500 bg-red-100 p-4 rounded-lg m-7 text-center">{error}</p>
+              ) : (
+                suggestions.map((s, index) => (
+                  <motion.button
+                    key={s.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setActiveSuggestion(s)}
+                    className="text-left bg-card rounded-2xl p-5 shadow-soft hover:shadow-glow transition-all border border-border/50"
+                  >
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="font-semibold text-foreground">{s.label}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {formatLength(s.duration_sec)}
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Heart className="w-5 h-5 text-primary" />
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Heart className="w-5 h-5 text-primary" />
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
+                  </motion.button>
+                ))
+              )}
             </AnimatePresence>
           </div>
           <div className="h-28 md:hidden"></div>
