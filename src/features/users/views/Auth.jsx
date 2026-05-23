@@ -7,6 +7,7 @@ import ConsentForm from '../../../components/ConsentForm';
 import BreathingOrb from '../../../components/BreathingOrb';
 import { Leaf } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import API from '../../../utils/API';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -19,23 +20,42 @@ const Auth = () => {
 
   const from = location.state?.from?.pathname || '/dashboard';
 
-  const handleFormSubmit = (data) => {
-    if (isLogin) {
-      const isAdminEmail = data.email.toLowerCase().includes('admin');
-      const userRole = isAdminEmail ? 'admin' : data.role || 'user';
-      login({
-        email: data.email,
-        name: isAdminEmail ? 'Admin' : data.role === 'therapist' ? 'Therapist' : 'User',
-        role: userRole,
-      });
-      if (userRole === 'therapist') {
-        navigate('/therapist/dashboard', { replace: true });
-      } else {
-        navigate(from, { replace: true });
+  const handleFormSubmit = async (data) => {
+    try {
+      // LOGIN
+      if (isLogin) {
+        const response = await API.post('/user/login/', {
+          email: data.email,
+          password: data.password,
+        });
+
+        // Send backend response to context
+        login(response.data);
+
+        const role = response.data.user.role;
+
+        if (role === 'THERAPIST') {
+          navigate('/therapist/dashboard', {
+            replace: true,
+          });
+        } else {
+          navigate(from, {
+            replace: true,
+          });
+        }
       }
-    } else {
-      setFormData(data);
-      setSignupStep('questionnaire');
+
+      // SIGNUP
+      else {
+        setFormData(data);
+
+        setSignupStep('questionnaire');
+      }
+    } catch (error) {
+      console.error('Login failed:', error);
+
+      // Better UI handling later
+      alert(error.response?.data?.detail || 'Login failed');
     }
   };
 
@@ -49,7 +69,7 @@ const Auth = () => {
   };
 
   const handleConsentComplete = (consents) => {
-    const userRole = formData.role || 'user';
+    const userRole = formData.role || 'USER';
     login({
       email: formData.email,
       name: formData.name,
@@ -57,7 +77,7 @@ const Auth = () => {
       questionnaire: questionnaireData,
       consents: consents,
     });
-    if (userRole === 'therapist') {
+    if (userRole === 'THERAPIST') {
       navigate('/therapist/dashboard', { replace: true });
     } else {
       navigate('/dashboard', { replace: true });
