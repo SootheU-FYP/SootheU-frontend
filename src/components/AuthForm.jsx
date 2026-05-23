@@ -8,7 +8,7 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [role, setRole] = useState('user');
+  const [role, setRole] = useState('USER');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e) => {
@@ -118,9 +118,9 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode }) => {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setRole('user')}
+              onClick={() => setRole('USER')}
               className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'user'
+                role === 'USER'
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
               }`}
@@ -130,9 +130,9 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode }) => {
             </button>
             <button
               type="button"
-              onClick={() => setRole('therapist')}
+              onClick={() => setRole('THERAPIST')}
               className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'therapist'
+                role === 'THERAPIST'
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
               }`}

@@ -1,58 +1,131 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = createContext(null);
+import API from '../utils/API';
+import { Auth } from '../utils/Auth';
 
+const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+
   const [isLoading, setIsLoading] = useState(true);
 
+  // Initialize Authentication
   useEffect(() => {
-    const storedUser = localStorage.getItem('sootheU_user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
+    const initializeAuth = async () => {
+      try {
+        const token = Auth.getToken();
+
+        // No token means user is not logged in
+        if (!token) {
+          return;
+        }
+
+        // Verify token and fetch current user
+        const response = await API.get('/user/auth/me/');
+
+        setUser(response.data);
+
+        // Store latest user data
+        localStorage.setItem('sootheu_user', JSON.stringify(response.data));
+      } catch (error) {
+        console.error('Authentication initialization failed:', error);
+
+        // Invalid/expired token cleanup
+        Auth.removeToken();
+
+        localStorage.removeItem('sootheu_user');
+
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initializeAuth();
   }, []);
 
-  const login = (userData) => {
-    const userWithRole = { ...userData, role: userData.role || 'user' };
-    setUser(userWithRole);
-    localStorage.setItem('sootheU_user', JSON.stringify(userWithRole));
+  // Login User
+  const login = (data) => {
+    /*
+      Expected Backend Response:
+      {
+        tokens: {
+          access: "...",
+          refresh: "...",
+      },
+        user: {...}
+      }
+    */
+
+    const { tokens, user } = data;
+
+    // Store JWT token
+    Auth.setToken(tokens.access);
+
+    // Store user state
+    setUser(user);
+
+    // Persist user
+    localStorage.setItem('sootheu_user', JSON.stringify(user));
   };
 
-  const loginAsAdmin = (userData) => {
-    const adminUser = { ...userData, role: 'admin' };
-    setUser(adminUser);
-    localStorage.setItem('sootheU_user', JSON.stringify(adminUser));
-  };
-
+  // Logout User
   const logout = () => {
+    // Remove token
+    Auth.removeToken();
+
+    // Remove persisted user
+    localStorage.removeItem('sootheu_user');
+
+    // Clear state
     setUser(null);
-    localStorage.removeItem('sootheU_user');
   };
 
+  // Update User Data
   const updateUser = (updates) => {
-    const updatedUser = { ...user, ...updates };
+    const updatedUser = {
+      ...user,
+      ...updates,
+    };
+
     setUser(updatedUser);
-    localStorage.setItem('sootheU_user', JSON.stringify(updatedUser));
+
+    localStorage.setItem('sootheu_user', JSON.stringify(updatedUser));
   };
 
-  const isAdmin = user?.role === 'admin';
-  const isTherapist = user?.role === 'therapist';
+  // Role Checks
+  const isAdmin = user?.role === 'ADMIN';
+
+  const isTherapist = user?.role === 'THERAPIST';
+
+  // Authentication Check
+  const isAuthenticated = !!user;
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, login, loginAsAdmin, logout, updateUser, isAdmin, isTherapist }}
+      value={{
+        user,
+        isLoading,
+        login,
+        logout,
+        updateUser,
+        isAdmin,
+        isTherapist,
+        isAuthenticated,
+      }}
     >
       {children}
     </AuthContext.Provider>
   );
 };
 
+// Custom Hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
+
   return context;
 };
