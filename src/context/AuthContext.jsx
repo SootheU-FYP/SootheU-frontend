@@ -62,10 +62,8 @@ export const AuthProvider = ({ children }) => {
     // Store JWT token
     Auth.setToken(tokens.access);
 
-    // Store user state
     setUser(user);
 
-    // Persist user
     localStorage.setItem('sootheu_user', JSON.stringify(user));
   };
 

@@ -1,131 +1,146 @@
-// import React, { createContext, useContext, useState } from 'react'
+// import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+// import { DashboardController } from '../controller/dashboardController';
+// import { getApiErrorMessage } from '../../../utils/errorHandler';
 
-// const DashboardContext = createContext()
+// const DashboardContext = createContext(null);
 
 // export const useDashboard = () => {
-//   const context = useContext(DashboardContext)
+//   const context = useContext(DashboardContext);
 //   if (!context) {
-//     throw new Error('useDashboard must be used within DashboardProvider')
+//     throw new Error('useDashboard must be used within DashboardProvider');
 //   }
-//   return context
-// }
+//   return context;
+// };
 
 // export const DashboardProvider = ({ children }) => {
-//   const [activePage, setActivePage] = useState('home')
-//   const [selectedPatient, setSelectedPatient] = useState(null)
-//   const [chartView, setChartView] = useState('weekly') // weekly, monthly, yearly
-//   const [reportPeriod, setReportPeriod] = useState('weekly')
+//   const [activePage, setActivePage] = useState('home');
+//   const [selectedPatient, setSelectedPatient] = useState(null);
+//   const [chartView, setChartView] = useState('weekly');
+//   const [reportPeriod, setReportPeriod] = useState('weekly');
 
-//   return (
-//     <DashboardContext.Provider
-//       value={{
-//         activePage,
-//         setActivePage,
-//         selectedPatient,
-//         setSelectedPatient,
-//         chartView,
-//         setChartView,
-//         reportPeriod,
-//         setReportPeriod,
-//       }}
-//     >
-//       {children}
-//     </DashboardContext.Provider>
-//   )
-// }
+//   const [dashboardData, setDashboardData] = useState(null);
+//   const [loading, setLoading] = useState(true);
+//   const [error, setError] = useState(null);
+//   const [refreshing, setRefreshing] = useState(false);
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+//   const fetchDashboardData = useCallback(async (showRefresh = false) => {
+//     if (showRefresh) setRefreshing(true);
+//     else setLoading(true);
+
+//     setError(null);
+
+//     try {
+//       const data = await DashboardController.getDashboardOverview();
+//       setDashboardData(data);
+//     } catch (err) {
+//       console.error('Dashboard fetch error:', err);
+//       setError(getApiErrorMessage(err, 'Failed to load dashboard data'));
+//     } finally {
+//       setLoading(false);
+//       setRefreshing(false);
+//     }
+//   }, []);
+
+//   useEffect(() => {
+//     fetchDashboardData();
+//     const interval = setInterval(() => fetchDashboardData(true), 5 * 60 * 1000);
+//     return () => clearInterval(interval);
+//   }, [fetchDashboardData]);
+
+//   const refreshDashboard = () => fetchDashboardData(true);
+
+//   const value = {
+//     activePage,
+//     setActivePage,
+//     selectedPatient,
+//     setSelectedPatient,
+//     chartView,
+//     setChartView,
+//     reportPeriod,
+//     setReportPeriod,
+//     dashboardData,
+//     loading,
+//     error,
+//     refreshing,
+//     refreshDashboard,
+//     getStats: () => dashboardData?.stats || null,
+//     getUpcomingAppointments: () => dashboardData?.upcomingToday || [],
+//   };
+
+//   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>;
+// };
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { DashboardController } from '../controller/dashboardController';
+import { getApiErrorMessage } from '../../../utils/errorHandler';
+import { useAuth } from '../../../context/AuthContext';
 
-const DashboardContext = createContext();
+const DashboardContext = createContext(null);
 
 export const useDashboard = () => {
   const context = useContext(DashboardContext);
-  if (!context) {
-    throw new Error('useDashboard must be used within DashboardProvider');
-  }
+  if (!context) throw new Error('useDashboard must be used within DashboardProvider');
   return context;
 };
 
 export const DashboardProvider = ({ children }) => {
-  // ============ UI State (existing) ============
+  const { user, isTherapist } = useAuth();
+
   const [activePage, setActivePage] = useState('home');
   const [selectedPatient, setSelectedPatient] = useState(null);
-  const [chartView, setChartView] = useState('weekly'); // weekly, monthly, yearly
+  const [chartView, setChartView] = useState('weekly');
   const [reportPeriod, setReportPeriod] = useState('weekly');
 
-  // ============ Data State (new) ============
   const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);   // ← false by default, not true
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  // ============ Data Fetching Functions ============
-  const fetchDashboardData = async (showRefresh = false) => {
-    if (showRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    
+  const fetchDashboardData = useCallback(async (showRefresh = false) => {
+    // Guard: never fetch if the logged-in user isn't a therapist
+    if (!isTherapist) return;
+
+    if (showRefresh) setRefreshing(true);
+    else setLoading(true);
+
     setError(null);
-    
+
     try {
       const data = await DashboardController.getDashboardOverview();
       setDashboardData(data);
     } catch (err) {
       console.error('Dashboard fetch error:', err);
-      setError(err.response?.data?.message || 'Failed to load dashboard data');
+      setError(getApiErrorMessage(err, 'Failed to load dashboard data'));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [isTherapist]);
 
-  // Auto-fetch on mount
+  // Only start fetching once we know the user is a therapist
   useEffect(() => {
+    if (!isTherapist) {
+      setDashboardData(null);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     fetchDashboardData();
-    // Refresh every 5 minutes
     const interval = setInterval(() => fetchDashboardData(true), 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isTherapist, fetchDashboardData]);
 
-  // ============ Helper Functions ============
-  const refreshDashboard = () => {
-    fetchDashboardData(true);
-  };
+  const refreshDashboard = () => fetchDashboardData(true);
 
-  // Get stats for display
-  const getStats = () => dashboardData?.stats || null;
-  const getUpcomingAppointments = () => dashboardData?.upcomingToday || [];
-
-  // Value object combining UI and Data states
   const value = {
-    // UI State (existing)
-    activePage,
-    setActivePage,
-    selectedPatient,
-    setSelectedPatient,
-    chartView,
-    setChartView,
-    reportPeriod,
-    setReportPeriod,
-    
-    // Data State (new)
-    dashboardData,
-    loading,
-    error,
-    refreshing,
-    
-    // Actions
+    activePage, setActivePage,
+    selectedPatient, setSelectedPatient,
+    chartView, setChartView,
+    reportPeriod, setReportPeriod,
+    dashboardData, loading, error, refreshing,
     refreshDashboard,
-    getStats,
-    getUpcomingAppointments,
+    getStats: () => dashboardData?.stats || null,
+    getUpcomingAppointments: () => dashboardData?.upcomingToday || [],
   };
 
-  return (
-    <DashboardContext.Provider value={value}>
-      {children}
-    </DashboardContext.Provider>
-  );
+  return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>;
 };

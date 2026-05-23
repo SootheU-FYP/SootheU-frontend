@@ -49,7 +49,7 @@ export const PatientsProvider = ({ children }) => {
       setOffset(currentOffset + limit);
     } catch (err) {
       console.error('Failed to fetch patients:', err);
-      setError(err.response?.data?.message || 'Failed to load patients');
+      setError(err.response?.data?.error?.message || err.message || 'Failed to load patients');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -75,7 +75,7 @@ export const PatientsProvider = ({ children }) => {
       return detail;
     } catch (err) {
       console.error('Failed to fetch patient detail:', err);
-      setError(err.response?.data?.message || 'Failed to load patient details');
+      setError(err.response?.data?.error?.message || err.message || 'Failed to load patient details');
       return null;
     } finally {
       setLoading(false);

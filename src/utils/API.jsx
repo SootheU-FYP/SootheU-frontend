@@ -8,6 +8,11 @@ const API = axios.create({
   },
 });
 
+const isPublicAuthRequest = (config) => {
+  const url = config?.url || '';
+  return url.includes('/user/login/') || url.includes('/user/register/');
+};
+
 API.interceptors.request.use(
   (config) => {
     const token = Auth.getToken();
@@ -25,10 +30,13 @@ API.interceptors.response.use(
   (response) => response,
 
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !isPublicAuthRequest(error.config)) {
       Auth.removeToken();
+      localStorage.removeItem('sootheu_user');
 
-      window.location.href = '/login';
+      if (!window.location.pathname.startsWith('/auth')) {
+        window.location.href = '/auth';
+      }
     }
 
     return Promise.reject(error);

@@ -1,64 +1,26 @@
 import { dashboardApi } from '../api/dashboardApi';
+import { reportsApi } from '../api/reportApi';
 import { DashboardOverview } from '../model/dashboardModel';
+
+const PERIOD_TO_GROUP_BY = { weekly: 'week', monthly: 'month', yearly: 'year' };
 
 export class DashboardController {
   static async getDashboardOverview() {
-    try {
-      const data = await dashboardApi.getDashboardOverview();
-      return new DashboardOverview(data);
-    } catch (error) {
-      console.error('Failed to fetch dashboard overview:', error);
-      throw error;
-    }
+    const data = await dashboardApi.getDashboardOverview();
+    return new DashboardOverview(data);
   }
 
   static async getRevenueData(period = 'weekly') {
-    try {
-      const response = await dashboardApi.getRevenueData(period);
-      return response.data;
-    } catch (error) {
-      console.error('Failed to fetch revenue data:', error);
-      throw error;
-    }
-  }
+    const groupBy = PERIOD_TO_GROUP_BY[period] || 'week';
+    const report = await reportsApi.getReports({ groupBy });
+    const revenueSeries = report.graphs?.revenue_over_time || [];
 
-  static async getVisitsToday() {
-    try {
-      const response = await dashboardApi.getVisitsToday();
-      return response.visits_today;
-    } catch (error) {
-      console.error('Failed to fetch visits today:', error);
-      throw error;
-    }
+    return {
+      data: revenueSeries.map((item) => ({
+        period: item.period,
+        total_revenue: item.value,
+        appointments: 0,
+      })),
+    };
   }
-
-  static async getPatientStats() {
-    try {
-      const response = await dashboardApi.getPatientStats();
-      return response;
-    } catch (error) {
-      console.error('Failed to fetch patient stats:', error);
-      throw error;
-    }
-  }
-
-  static async getAppointmentsSummary() {
-    try {
-      const response = await dashboardApi.getAppointmentsSummary();
-      return response;
-    } catch (error) {
-      console.error('Failed to fetch appointments summary:', error);
-      throw error;
-    }
-  }
-  // Add this method for calendar appointments
-    static async getAppointmentsByMonth(yearMonth) {
-    try {
-        const response = await dashboardApi.getAppointmentsByMonth(yearMonth);
-        return response.data;
-    } catch (error) {
-        console.error('Failed to fetch appointments:', error);
-        throw error;
-    }
-    }
 }

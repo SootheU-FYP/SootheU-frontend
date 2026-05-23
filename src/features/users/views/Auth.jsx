@@ -8,6 +8,7 @@ import BreathingOrb from '../../../components/BreathingOrb';
 import { Leaf } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import API from '../../../utils/API';
+import { getApiErrorMessage } from '../../../utils/errorHandler';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -52,10 +53,8 @@ const Auth = () => {
         setSignupStep('questionnaire');
       }
     } catch (error) {
-      console.error('Login failed:', error);
-
-      // Better UI handling later
-      alert(error.response?.data?.detail || 'Login failed');
+      console.error('Authentication failed:', error);
+      alert(getApiErrorMessage(error, 'Authentication failed'));
     }
   };
 
@@ -68,19 +67,27 @@ const Auth = () => {
     setSignupStep('form');
   };
 
-  const handleConsentComplete = (consents) => {
-    const userRole = formData.role || 'USER';
-    login({
-      email: formData.email,
-      name: formData.name,
-      role: userRole,
-      questionnaire: questionnaireData,
-      consents: consents,
-    });
-    if (userRole === 'THERAPIST') {
-      navigate('/therapist/dashboard', { replace: true });
-    } else {
-      navigate('/dashboard', { replace: true });
+  const handleConsentComplete = async (consents) => {
+    try {
+      const userRole = formData.role === 'USER' ? 'CLIENT' : formData.role || 'CLIENT';
+
+      const response = await API.post('/user/register/', {
+        email: formData.email,
+        password: formData.password,
+        name: formData.name,
+        role: userRole,
+      });
+
+      login(response.data);
+
+      if (userRole === 'THERAPIST') {
+        navigate('/therapist/register', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
+    } catch (error) {
+      console.error('Registration failed:', error);
+      alert(getApiErrorMessage(error, 'Registration failed'));
     }
   };
 
