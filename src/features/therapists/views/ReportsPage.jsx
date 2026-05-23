@@ -37,7 +37,7 @@ function ReportsPage() {
           <h3 className="mb-6 text-xl font-semibold ">
             Revenue Chart
           </h3>
-          <RevenueChart view={period} onViewChange={setPeriod} />
+          <RevenueChart view={period} onViewChange={setPeriod} simplified={false} />
         </div>
 
         {/* Patient Intake */}

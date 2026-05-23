@@ -44,6 +44,8 @@ import TherapistCalendarPage from './features/therapists/views/TherapistCalendar
 import TherapistPatientsPage from './features/therapists/views/TherapistPatientsPage.jsx';
 import TherapistSettingsPage from './features/therapists/views/TherapistSettingsPage.jsx';
 import PatientDetailPage from './features/therapists/views/PatientDetailPage.jsx';
+import { PatientsProvider } from './features/therapists/context/PatientsContext.jsx';
+import { CalendarProvider } from './features/therapists/context/CalendarContext.jsx';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -237,7 +239,13 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
               <Route path="/profile-setting" element={<SettingsPage />} />
               {/* Therapists */}
-              <Route path="/therapists" element={<TherapistDirectory />} />
+              <Route 
+                path="/therapists" 
+                element={
+                  <TherapistRoute>
+                  <TherapistDirectory />
+                  </TherapistRoute>
+                  } />
               <Route path="/therapists/:id" element={<TherapistProfileView />} />
               <Route
                 path="/therapist/report"
@@ -259,7 +267,9 @@ const App = () => (
                 path="/therapist/calendar"
                 element={
                   <TherapistRoute>
+                    <CalendarProvider>
                     <TherapistCalendarPage />
+                    </CalendarProvider>
                   </TherapistRoute>
                 }
               />
@@ -267,7 +277,9 @@ const App = () => (
                 path="/therapist/patients"
                 element={
                   <TherapistRoute>
-                    <TherapistPatientsPage />
+                    <PatientsProvider>
+                      <TherapistPatientsPage />
+                    </PatientsProvider>
                   </TherapistRoute>
                 }
               />
@@ -275,7 +287,9 @@ const App = () => (
                 path="/therapist/patients/:patientId"
                 element={
                   <TherapistRoute>
+                    <PatientsProvider>
                     <PatientDetailPage />
+                    </PatientsProvider>
                   </TherapistRoute>
                 }
               />

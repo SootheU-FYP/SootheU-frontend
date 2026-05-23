@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getMyProfile } from "../api/TherapistApi";
+import { getMyProfile } from "./therapistApi";
 
 function TherapistProfile() {
   const [profile, setProfile] = useState(null);
