@@ -1,89 +1,116 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { patients, appointments } from '../model/data/mockData'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Users, ChevronRight, Clock, Activity, Loader2 } from 'lucide-react';
+import { usePatients } from '../context/PatientsContext';
 
-export default function PatientList() {
-  const navigate = useNavigate()
-  const [showAll, setShowAll] = useState(false)
+export default function PatientList({ onPatientClick, searchQuery: externalSearchQuery, showAll = false }) {
+  const navigate = useNavigate();
+  const {
+    patients,
+    loading,
+    refreshing,
+    hasMore,
+    loadMorePatients,
+    totalCount,
+    setSelectedPatient,
+  } = usePatients();
 
-  const today = new Date()
-  const thirtyDaysAgo = new Date()
-  thirtyDaysAgo.setDate(today.getDate() - 30)
+  const [searchTerm, setSearchTerm] = useState('');
+  const searchQuery = (externalSearchQuery ?? searchTerm).toLowerCase();
 
-  // Recent appointments (last 30 days)
-  const recentAppointments = appointments.filter(
-    (apt) => new Date(apt.date) >= thirtyDaysAgo && new Date(apt.date) < today
-  )
+  const filteredPatients = patients.filter((p) => p.name.toLowerCase().includes(searchQuery));
+  const displayedPatients = showAll ? filteredPatients : filteredPatients.slice(0, 5);
 
-  // Upcoming appointments (future)
-  const upcomingAppointments = appointments.filter(
-    (apt) => new Date(apt.date) >= today
-  )
+  const handlePatientClick = (patient) => {
+    setSelectedPatient(patient);
+    onPatientClick?.(patient);
+  };
 
-  // Combine and sort by date
-  const combinedList = [...upcomingAppointments, ...recentAppointments].sort(
-    (a, b) => new Date(a.date) - new Date(b.date)
-  )
-
-  // Limit number of items shown if showAll is false
-  const itemsToShow = showAll ? combinedList : combinedList.slice(0, 2)
+  if (loading && patients.length === 0) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-20 bg-muted rounded-xl animate-pulse" />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white dark:bg-[#1C1C2E] rounded-2xl p-6 shadow-[0_8px_20px_rgba(0,0,0,0.08)]">
-      <h3 className="text-xl font-semibold mb-5">Patients & Appointments</h3>
+    <div className={`space-y-3 transition-opacity duration-200 ${refreshing ? 'opacity-60' : ''}`}>
+      <p className="text-sm text-muted-foreground">{totalCount} patients</p>
 
-      <div className="flex flex-col gap-3">
-        {itemsToShow.map((apt) => {
-          const patient = patients.find((p) => p.id === apt.patientId)
-          if (!patient) return null
-
-          const isUpcoming = new Date(apt.date) >= today
-
-          return (
-            <div
-              key={apt.id}
-              onClick={() => navigate(`/appointments/${apt.id}`)}
-              className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer border-2 border-transparent transition-all
-                ${isUpcoming
-                  ? 'hover:bg-purple-100 dark:hover:bg-gray-700 hover:border-purple-600'
-                  : 'hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-400'}
-              `}
+      {filteredPatients.length === 0 ? (
+        <div className="text-center py-8 text-muted-foreground">
+          <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <p>No patients found</p>
+        </div>
+      ) : (
+        <>
+          {displayedPatients.map((patient, index) => (
+            <motion.div
+              key={patient.id}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.04 }}
+              onClick={() => handlePatientClick(patient)}
+              className="flex items-center justify-between p-4 bg-secondary rounded-xl cursor-pointer hover:bg-primary/10 transition-all group"
             >
-              <div className="w-12 h-12 md:w-12 md:h-12 flex-shrink-0 rounded-xl bg-purple-600 text-white font-semibold text-base flex items-center justify-center">
-                {patient.avatar}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className={`text-base font-semibold mb-1 ${isUpcoming ? 'text-purple-700 dark:text-purple-400' : 'text-gray-700 dark:text-gray-300'}`}>
-                  {patient.name}
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="text-lg font-bold text-primary">{patient.name?.charAt(0) || 'P'}</span>
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-300">
-                  {apt.reason || patient.visitReason}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-semibold text-foreground truncate">{patient.name}</h3>
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-full ${
+                        patient.activeStatus === 'active'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {patient.activeStatus}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Activity className="w-3 h-3" />
+                      {patient.totalAppointments} sessions
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {patient.getFormattedLastVisit()}
+                    </span>
+                  </div>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/therapist/patients/${patient.id}`);
+                }}
+                className="p-2 rounded-lg hover:bg-primary/20 transition shrink-0"
+              >
+                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary" />
+              </button>
+            </motion.div>
+          ))}
 
-              <div className={`text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg whitespace-nowrap ${isUpcoming ? 'text-gray-500 dark:text-gray-300' : 'text-muted-foreground'}`}>
-                {new Date(apt.date).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Show More / Show Less Button */}
-      {combinedList.length > 2 && (
-        <button
-          onClick={() => setShowAll(!showAll)}
-          className="mt-3 text-sm text-purple-600 dark:text-purple-400 font-medium hover:underline"
-        >
-          {showAll ? 'Show Less' : `Show More (${combinedList.length - 2} more)`}
-        </button>
+          {showAll && hasMore && (
+            <button
+              type="button"
+              onClick={loadMorePatients}
+              disabled={loading}
+              className="w-full py-3 text-sm text-primary hover:bg-primary/10 rounded-lg transition flex items-center justify-center gap-2"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Load more patients'}
+            </button>
+          )}
+        </>
       )}
     </div>
-  )
+  );
 }

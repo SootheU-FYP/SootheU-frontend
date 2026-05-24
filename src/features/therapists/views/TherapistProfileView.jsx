@@ -3,7 +3,7 @@ import { FaCircleArrowLeft } from 'react-icons/fa6';
 
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { fetchTherapistById } from '../controller/therapistController'
+// import { fetchTherapistById } from '../controller/therapistController'
 import PageLayout from '../../../components/PageLayout'
 function TherapistProfileView() {
   const { id } = useParams()
@@ -16,7 +16,7 @@ function TherapistProfileView() {
   useEffect(() => {
     const loadTherapist = async () => {
       setLoading(true)
-      const data = await fetchTherapistById(id)
+      // const data = await fetchTherapistById(id)
       setTherapist(data)
       setLoading(false)
     }

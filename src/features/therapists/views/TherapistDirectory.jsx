@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { fetchTherapists } from '../controller/therapistController'
+// import { fetchTherapists } from '../controller/therapistController'
 import TherapistCard from '../components/TherapistCard'
 import PageLayout from '../../../components/PageLayout'
 
@@ -19,11 +19,11 @@ function TherapistDirectory() {
   useEffect(() => {
     const loadTherapists = async () => {
       setLoading(true)
-      const data = await fetchTherapists({
-        searchQuery,
-        specialty: selectedSpecialty,
-      })
-      setTherapists(data)
+      // const data = await fetchTherapists({
+      //   searchQuery,
+      //   specialty: selectedSpecialty,
+      // })
+      // setTherapists(data)
       setLoading(false)
     }
     loadTherapists()
