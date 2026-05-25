@@ -27,6 +27,9 @@ const toastVariants = cva(
         default: 'border bg-background text-foreground',
         destructive:
           'destructive group border-destructive bg-destructive text-destructive-foreground',
+        success: 'border bg-primary text-primary-foreground',
+        info: 'border bg-[hsl(var(--primary-light))] text-foreground',
+        warning: 'border bg-[hsl(var(--mood-anxious))] text-foreground',
       },
     },
     defaultVariants: {
