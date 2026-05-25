@@ -51,7 +51,7 @@ export default function AppointmentDetail() {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold text-base text-foreground">{doctorName}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{doctorName}</h2>
             <p className="text-sm text-primary">{specialty}</p>
             <p className="text-xs text-muted-foreground mt-1">{hospital}</p>
           </div>
