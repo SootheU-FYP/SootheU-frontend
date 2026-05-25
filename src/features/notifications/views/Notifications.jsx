@@ -84,7 +84,9 @@ export default function Notification() {
   if (loading) {
     return (
       <PageLayout>
-        <div className="p-6">Loading notifications...</div>
+        <div className="min-h-screen flex items-center justify-center gradient-soft">
+          <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+        </div>
       </PageLayout>
     );
   }
@@ -148,27 +150,17 @@ export default function Notification() {
       <Dialog open={showClearConfirm} onOpenChange={setShowClearConfirm}>
         <DialogContent className="sm:max-w-md w-[90%] rounded-3xl p-0 overflow-hidden">
           <div className="p-8 text-center">
-            <div className="mx-auto mb-5 w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <Trash2 className="w-10 h-10 text-primary" />
+            <div className="mx-auto mb-5 w-20 h-20 rounded-full bg-primary flex items-center justify-center">
+              <Trash2 className="w-10 h-10 text-primary-foreground" />
             </div>
 
-            <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Delete all notifications?
-            </h2>
+            <h2 className="text-2xl font-semibold text-primary mb-2">Delete all notifications?</h2>
 
             <p className="text-muted-foreground">
               This will permanently remove all your notifications.
             </p>
 
             <div className="mt-8 flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1 rounded-full"
-                onClick={() => setShowClearConfirm(false)}
-              >
-                Cancel
-              </Button>
-
               <Button
                 variant="destructive"
                 className="flex-1 rounded-full"
@@ -178,6 +170,13 @@ export default function Notification() {
                 }}
               >
                 Delete
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1 rounded-full"
+                onClick={() => setShowClearConfirm(false)}
+              >
+                Cancel
               </Button>
             </div>
           </div>

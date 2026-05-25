@@ -282,7 +282,9 @@ export default function CopingMechanism() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AnimatePresence>
               {loading ? (
-                <p>Loading...</p>
+                <div className="absolute inset-0 flex items-center justify-center gradient-soft">
+                  <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+                </div>
               ) : error ? (
                 <p className="text-red-500 bg-red-100 p-4 rounded-lg m-7 text-center">{error}</p>
               ) : (

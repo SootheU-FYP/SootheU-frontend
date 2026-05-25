@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Trash2, Bell } from 'lucide-react';
 import { NOTIFICATION_CONFIG } from '../notificationConfig';
 
 export default function NotificationItem({
@@ -11,7 +11,7 @@ export default function NotificationItem({
   onDelete,
 }) {
   const config = NOTIFICATION_CONFIG[type] ?? {
-    icon: '🔔',
+    icon: Bell,
     bg: 'bg-gray-100',
   };
 
