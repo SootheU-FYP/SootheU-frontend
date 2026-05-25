@@ -1,24 +1,32 @@
-import { FaTimes, FaCalendarCheck, FaCreditCard } from 'react-icons/fa';
+import { Calendar, CreditCard, CheckCircle, XCircle, Bell } from 'lucide-react';
 import { FcServices } from 'react-icons/fc';
 export const NOTIFICATION_CONFIG = {
   appointment_cancelled: {
-    icon: FaTimes,
+    icon: XCircle,
     bg: 'bg-red-100',
   },
   appointment_scheduled: {
-    icon: FaCalendarCheck,
+    icon: Calendar,
     bg: 'bg-green-100',
   },
   appointment_rescheduled: {
-    icon: FaCalendarCheck,
+    icon: Calendar,
+    bg: 'bg-green-100',
+  },
+  appointment_no_show: {
+    icon: XCircle,
+    bg: 'bg-red-100',
+  },
+  appointment_completed: {
+    icon: CheckCircle,
     bg: 'bg-green-100',
   },
   appointment_success: {
-    icon: FaCalendarCheck,
+    icon: CheckCircle,
     bg: 'bg-blue-100',
   },
   payment: {
-    icon: FaCreditCard,
+    icon: CreditCard,
     bg: 'bg-indigo-100',
   },
   new_services: {
