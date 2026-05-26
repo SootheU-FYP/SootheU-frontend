@@ -14,3 +14,12 @@ export const removePaymentMethod = async (methodId) => {
   const response = await API.delete(`/payment-methods/${methodId}/`);
   return response.data;
 };
+
+/* ---------- Create Payment Intent ---------- */
+export const createPaymentIntent = async (appointmentId, paymentMethodId) => {
+  const response = await API.post(`/payments/create-payment-intent/${appointmentId}/`, {
+    payment_method_id: paymentMethodId,
+  });
+
+  return response.data;
+};

@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FaCircleArrowLeft } from 'react-icons/fa6';
+import { FaCircleArrowLeft, FaTrash } from 'react-icons/fa6';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
 
 import { useEffect } from 'react';
 import { getAppointmentDetail } from '../../appointments/controllers/Appointments.controller';
-import { getPaymentMethods } from '../controllers/payment.controller';
+import {
+  getPaymentMethods,
+  removePaymentMethod,
+  createPaymentIntent,
+} from '../controllers/Payment.controller';
 
 /* -------------------- COMPONENT -------------------- */
 
@@ -19,7 +23,16 @@ export default function Payment() {
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [selectedMethod, setSelectedMethod] = useState('stripe');
+  // selected payment method id (numeric)
+  const [selectedMethod, setSelectedMethod] = useState(null);
+
+  // delete confirmation modal state
+  const [methodToDelete, setMethodToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // CTA loading state
+  const [payLoading, setPayLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const total = appointment ? appointment.fee : 0;
   const pricing = {
@@ -27,6 +40,7 @@ export default function Payment() {
     platformFee: appointment ? appointment.fee * 0.1 : 0, // Example: 10% platform fee
   };
 
+  /* ---------- Load Appointment & Payment Methods ---------- */
   useEffect(() => {
     const fetchPaymentPageData = async () => {
       try {
@@ -57,6 +71,7 @@ export default function Payment() {
     }
   }, [appointmentId]);
 
+  /* ---------- Radio Button Component ---------- */
   const Radio = ({ checked }) => (
     <div
       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
@@ -66,6 +81,69 @@ export default function Payment() {
       {checked && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
     </div>
   );
+
+  /* ---------- Payment Handlers ---------- */
+  const handleContinueAndPay = async () => {
+    try {
+      setPayLoading(true);
+      setError('');
+
+      if (!selectedMethod) {
+        setError('Please select a payment method first.');
+        return;
+      }
+
+      // Call backend to create payment intent for this appointment
+      await createPaymentIntent(appointmentId, selectedMethod);
+
+      // Continue to review / next step after successful intent creation
+      navigate(`/appointments/${appointmentId}/book/review`);
+    } catch (err) {
+      console.error('Failed to create payment intent:', err);
+      setError('Payment could not be initiated.');
+    } finally {
+      setPayLoading(false);
+    }
+  };
+
+  const openDeleteConfirm = (method, e) => {
+    e.stopPropagation();
+    setMethodToDelete(method);
+  };
+
+  const closeDeleteConfirm = () => {
+    if (deleteLoading) return;
+    setMethodToDelete(null);
+  };
+
+  const handleDeleteMethod = async () => {
+    try {
+      if (!methodToDelete) return;
+
+      setDeleteLoading(true);
+      setError('');
+
+      await removePaymentMethod(methodToDelete.id);
+
+      setPaymentMethods((prev) => prev.filter((m) => m.id !== methodToDelete.id));
+
+      // If deleted method was selected, move selection to another method
+      setSelectedMethod((prev) => {
+        if (prev !== methodToDelete.id) return prev;
+        const remaining = paymentMethods.filter((m) => m.id !== methodToDelete.id);
+        return remaining[0]?.id ?? null;
+      });
+
+      setMethodToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete payment method:', err);
+      setError('Failed to delete payment method.');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  /* ---------- Loading State ---------- */
 
   if (loading) {
     return (
@@ -189,38 +267,53 @@ export default function Payment() {
             <div className="p-6 rounded-xl bg-white shadow-sm">
               <h3 className="font-bold text-base mb-4">Select Payment Method</h3>
 
-              {paymentMethods.map((method) => (
-                <button
-                  key={method.id}
-                  onClick={() => setSelectedMethod(method.id)}
-                  className={`w-full p-4 rounded-2xl border transition my-3
-                    ${
-                      selectedMethod === method.id
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border'
+              {paymentMethods.map((method) => {
+                const isSelected = selectedMethod === method.id;
+
+                return (
+                  <div
+                    key={method.id}
+                    onClick={() => setSelectedMethod(method.id)}
+                    className={`w-full p-4 rounded-2xl border transition my-3 cursor-pointer ${
+                      isSelected ? 'border-primary bg-primary/10' : 'border-border'
                     }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="text-left">
-                      <p className="font-semibold capitalize">
-                        {method.brand} ending in {method.last4}
-                      </p>
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="text-left">
+                        <p className="font-semibold capitalize">
+                          {method.brand} ending in {method.last4}
+                        </p>
 
-                      <p className="text-sm text-muted-foreground">
-                        Expires {method.exp_month}/{method.exp_year}
-                      </p>
+                        <p className="text-sm text-muted-foreground">
+                          Expires {method.exp_month}/{method.exp_year}
+                        </p>
 
-                      {method.is_default && (
-                        <span className="text-xs mt-2 inline-block px-2 py-1 rounded-full bg-primary/10 text-primary">
-                          Default
-                        </span>
-                      )}
+                        {method.is_default && (
+                          <span className="text-xs mt-2 inline-block px-2 py-1 rounded-full bg-primary/10 text-primary">
+                            Default
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {/* Show delete icon only for unselected methods */}
+                        {!isSelected && (
+                          <button
+                            type="button"
+                            onClick={(e) => openDeleteConfirm(method, e)}
+                            className="p-2 rounded-full hover:bg-red-50 text-red-500 transition"
+                            aria-label="Delete payment method"
+                          >
+                            <FaTrash className="w-4 h-4" />
+                          </button>
+                        )}
+
+                        <Radio checked={isSelected} />
+                      </div>
                     </div>
-
-                    <Radio checked={selectedMethod === method.id} />
                   </div>
-                </button>
-              ))}
+                );
+              })}
 
               <Button
                 variant="lavender"
@@ -233,17 +326,42 @@ export default function Payment() {
             </div>
           </div>
         </div>
-
+        {error && <p className="text-sm text-red-600 mt-4">{error}</p>}
         {/* CTA */}
         <Button
-          onClick={() => navigate(`/appointments/${appointmentId}/book/review`)}
+          onClick={handleContinueAndPay}
           variant="lavender"
           size="lg"
           className="w-full mt-8 rounded-fullfont-semibold shadow"
         >
-          Continue & Pay
+          {payLoading ? 'Processing...' : 'Continue & Pay'}
         </Button>
       </motion.div>
+
+      {/* Delete Confirmation Dialog */}
+      {methodToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-foreground">Delete payment method?</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This will permanently remove{' '}
+              <span className="font-semibold">
+                {methodToDelete.brand} ending in {methodToDelete.last4}
+              </span>
+              .
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <Button variant="outline" onClick={closeDeleteConfirm} disabled={deleteLoading}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleDeleteMethod} disabled={deleteLoading}>
+                {deleteLoading ? 'Deleting...' : 'Delete'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </PageLayout>
   );
 }
