@@ -4,6 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
+import { submitIntakeForm } from '../controllers/Appointments.controller';
+
 const emotionalStates = [
   { label: 'Calm', emoji: '😌' },
   { label: 'Okay', emoji: '🙂' },
@@ -34,6 +36,8 @@ export default function IntakeForm() {
     sessionStyle: '',
     consent: false,
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const toggleArray = (key, value) => {
     setForm((prev) => ({
@@ -43,6 +47,109 @@ export default function IntakeForm() {
         : [...prev[key], value],
     }));
   };
+
+  const handleSubmit = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      // Build payload in the exact shape your backend expects
+      const payload = {
+        reasons: form.reasons.map((reason) => reason.toLowerCase()),
+        description: form.description,
+        emotional_state: form.emotionalState,
+        session_style: form.sessionStyle.toLowerCase(),
+        consent: form.consent,
+      };
+
+      // Include other reason only if user typed something
+      if (form.otherReason.trim()) {
+        payload.reasons = [...payload.reasons, form.otherReason.trim().toLowerCase()];
+      }
+
+      await submitIntakeForm(appointmentId, payload);
+
+      // Move to next step only after successful save
+      navigate(`/appointments/${appointmentId}/book/payment`);
+    } catch (err) {
+      console.error('Failed to submit intake form:', err);
+      setError('Unable to save intake form. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (error) {
+    return (
+      <PageLayout>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate(-1)} className="p-2">
+              <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
+            </button>
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+                Appointment Intake
+              </h2>
+              <p className="text-muted-foreground text-lg mt-1">
+                Share only what feels comfortable.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card rounded-3xl p-6"
+        >
+          <p className="text-red-500 text-center">{error}</p>
+          <Button
+            variant="lavender"
+            size="lg"
+            onClick={handleSubmit}
+            className={`w-full py-3 rounded-full mt-4`}
+          >
+            Retry
+          </Button>
+        </motion.div>
+      </PageLayout>
+    );
+  }
+
+  if (loading) {
+    return (
+      <PageLayout>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate(-1)} className="p-2">
+              <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
+            </button>
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+                Appointment Intake
+              </h2>
+              <p className="text-muted-foreground text-lg mt-1">
+                Share only what feels comfortable.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card rounded-3xl p-6"
+        >
+          <div className="absolute inset-0 flex items-center justify-center gradient-soft">
+            <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+          </div>
+        </motion.div>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout>
@@ -178,13 +285,13 @@ export default function IntakeForm() {
 
         {/* SUBMIT */}
         <Button
-          disabled={!form.consent}
+          disabled={!form.consent || loading}
           variant="lavender"
           size="lg"
-          onClick={() => navigate(`/appointments/${appointmentId}/book/payment`)}
+          onClick={handleSubmit}
           className={`w-full py-3 rounded-full`}
         >
-          Continue
+          {loading ? 'Saving...' : 'Continue'}
         </Button>
       </motion.div>
     </PageLayout>

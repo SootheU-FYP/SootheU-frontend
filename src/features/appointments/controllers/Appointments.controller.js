@@ -44,3 +44,9 @@ export const proposeReschedule = async ({ appointmentId, newSlotId }) => {
 
   return response.data;
 };
+
+/* ---------- Intake Form ---------- */
+export const submitIntakeForm = async (appointmentId, payload) => {
+  const response = await API.post(`/appointments/${appointmentId}/intake/`, payload);
+  return response.data;
+};

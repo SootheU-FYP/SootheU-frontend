@@ -91,13 +91,13 @@ export default function AppointmentTimeSchedule() {
 
       // Booking: reserve the slot first
       if (!isReschedule) {
-        await reserveAppointment({
+        const Appointment_response = await reserveAppointment({
           therapistId,
           slotId: selectedSlotId,
         });
 
         // Move user to next booking step
-        navigate(`/appointments/${appointmentId}/book/intake`);
+        navigate(`/appointments/${Appointment_response.id}/book/intake`);
         return;
       }
 
