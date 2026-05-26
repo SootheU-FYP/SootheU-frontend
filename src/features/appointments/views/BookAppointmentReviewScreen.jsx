@@ -171,7 +171,7 @@ export default function BookAppointmentReviewScreen() {
             size="lg"
             className="w-full mt-8 rounded-full font-semibold"
           >
-            Confirm & Pay
+            Confirm & Book
           </Button>
         </motion.div>
         {status === 'success' && (
