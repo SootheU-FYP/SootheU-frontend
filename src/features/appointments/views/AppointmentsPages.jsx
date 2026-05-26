@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
 import AppointmentList from '../component/AppointmentList';
 import { useNavigate } from 'react-router-dom';
-import { sampleAppointments } from '../models/Appointments.model';
+import { useEffect, useState } from 'react';
+import { getAppointmentsByStatus } from '../controllers/Appointments.controller';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { Plus } from 'lucide-react';
 
 export default function AppointmentsPage() {
+  const [appointments, setAppointments] = useState([]);
   const navigate = useNavigate();
 
   const onBookAgain = () => {
@@ -17,6 +19,19 @@ export default function AppointmentsPage() {
     navigate('/feedback');
   };
 
+  const fetchAppointments = async (status) => {
+    try {
+      const data = await getAppointmentsByStatus(status);
+
+      setAppointments(data);
+    } catch (error) {
+      console.error('Failed to fetch appointments:', error);
+    }
+  };
+  useEffect(() => {
+    fetchAppointments('SCHEDULED');
+  }, []);
+
   return (
     <PageLayout>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
@@ -26,7 +41,7 @@ export default function AppointmentsPage() {
               My Appointments
             </h1>
             <p className="text-muted-foreground text-lg">
-              Manage your upcoming and past therapy sessions
+              Manage your scheduled and past therapy sessions
             </p>
           </div>
         </div>
@@ -39,8 +54,9 @@ export default function AppointmentsPage() {
         className="glass-card rounded-3xl p-6"
       >
         <AppointmentListStyled
-          appointments={sampleAppointments}
-          initialMode="upcoming"
+          appointments={appointments}
+          initialMode="SCHEDULED"
+          onStatusChange={fetchAppointments}
           onCancel={(appointment) => navigate(`/appointments/${appointment.id}/cancel`)}
           onReschedule={(appointment) => navigate(`/appointments/${appointment.id}/reschedule`)}
           onView={(appointment) => navigate(`/appointments/${appointment.id}`)}
@@ -55,6 +71,7 @@ export default function AppointmentsPage() {
 function AppointmentListStyled({
   appointments,
   initialMode,
+  onStatusChange,
   onCancel,
   onReschedule,
   onView,
@@ -65,6 +82,7 @@ function AppointmentListStyled({
     <AppointmentList
       appointments={appointments}
       initialMode={initialMode}
+      onStatusChange={onStatusChange}
       onCancel={onCancel}
       onReschedule={onReschedule}
       onView={onView}

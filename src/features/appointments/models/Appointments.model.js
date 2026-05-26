@@ -11,7 +11,7 @@ export const sampleAppointments = [
       date: 'Today, December 22, 2024',
       time: '16:00 - 16:30',
     },
-    status: 'upcoming',
+    status: 'SCHEDULED',
     patientIntake: {
       reasons: ['Anxiety', 'Work stress'],
       otherReason: null,
@@ -39,7 +39,7 @@ export const sampleAppointments = [
       date: 'Today, December 22, 2024',
       time: '14:00 - 14:45',
     },
-    status: 'upcoming',
+    status: 'SCHEDULED',
     patientIntake: {
       reasons: ['Depression'],
       otherReason: 'Social withdrawal',
@@ -67,7 +67,7 @@ export const sampleAppointments = [
       date: 'December 14, 2024',
       time: '15:00 - 15:30',
     },
-    status: 'completed',
+    status: 'COMPLETED',
     patientIntake: {
       reasons: ['Academic pressure'],
       otherReason: null,
@@ -95,7 +95,7 @@ export const sampleAppointments = [
       date: 'November 10, 2024',
       time: '09:00 - 09:30',
     },
-    status: 'cancelled',
+    status: 'CANCELLED',
     cancellation: {
       reason: 'Patient unavailable',
       cancelledBy: 'patient',
@@ -128,7 +128,7 @@ export const sampleAppointments = [
       date: 'November 22, 2024',
       time: '09:00 - 09:30',
     },
-    status: 'rescheduled',
+    status: 'RESCHEDULED',
     reschedule: {
       oldDate: 'November 20, 2024',
       newDate: 'November 22, 2024',

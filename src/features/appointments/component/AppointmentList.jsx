@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import MyAppointmentTabs from './MyAppointmentTabs';
 import AppointmentCard from './AppointmentCard';
@@ -6,7 +6,8 @@ import EmptyState from './EmptyState';
 
 export default function AppointmentList({
   appointments = [],
-  initialMode = 'upcoming',
+  initialMode = 'SCHEDULED',
+  onStatusChange,
   onCancel,
   onReschedule,
   onView,
@@ -15,20 +16,21 @@ export default function AppointmentList({
 }) {
   const [mode, setMode] = useState(initialMode);
 
-  const filtered = useMemo(
-    () => appointments.filter((a) => a.status === mode),
-    [appointments, mode]
-  );
-
   return (
     <div>
-      <MyAppointmentTabs value={mode} onChange={setMode} />
+      <MyAppointmentTabs
+        value={mode}
+        onChange={(status) => {
+          setMode(status);
+          onStatusChange?.(status);
+        }}
+      />
       <div className="border-b border-accent"></div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 space-y-4">
-        {filtered.length === 0 ? (
+        {appointments.length === 0 ? (
           <EmptyState mode={mode} />
         ) : (
-          filtered.map((a, index) => (
+          appointments.map((a, index) => (
             <motion.div
               key={a.id}
               initial={{ opacity: 0, y: 20 }}

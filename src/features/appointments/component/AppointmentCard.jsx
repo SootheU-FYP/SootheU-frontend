@@ -42,24 +42,24 @@ export default function AppointmentCard({
           {appt.avatar ? (
             <img
               src={appt.avatar}
-              alt={appt.doctor.name}
+              alt={appt.therapist_name}
               className="w-full h-full object-cover rounded-xl"
             />
           ) : (
-            initials(appt.doctor.name)
+            initials(appt.therapist_name)
           )}
         </div>
         <div className="flex-1">
           {/* Header */}
           <div>
-            <p className="text-sm font-semibold text-[#310b5a]">{appt.doctor.name}</p>
+            <p className="text-sm font-semibold text-[#310b5a]">{appt.therapist_name}</p>
             <div className="flex flex-row justify-between gap-2">
               <p className="text-xs text-primary mt-2">Video Call</p>
-              <StatusBadge status={appt.status} />
+              <StatusBadge status={mode} />
             </div>
 
             <p className="text-xs text-primary mt-2">
-              {appt.schedule.date} · {appt.schedule.time}
+              {appt.scheduled_date} · {appt.start_time} - {appt.end_time}
             </p>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function AppointmentCard({
       <div className="md:block">
         {/* Actions */}
         <div className="mt-1 grid grid-cols-1 sm:ml-25 sm:flex sm:flex-wrap gap-2 sm:gap-3">
-          {mode === 'upcoming' && (
+          {mode === 'SCHEDULED' && (
             <>
               <Button
                 variant="outline"
@@ -95,7 +95,7 @@ export default function AppointmentCard({
             </>
           )}
 
-          {mode === 'completed' && (
+          {mode === 'COMPLETED' && (
             <>
               <Button
                 variant="outline"
@@ -122,7 +122,7 @@ export default function AppointmentCard({
             </>
           )}
 
-          {mode === 'cancelled' && (
+          {mode === 'CANCELLED' && (
             <Button
               variant="lavender"
               size="default"
@@ -136,7 +136,7 @@ export default function AppointmentCard({
             </Button>
           )}
 
-          {mode === 'rescheduled' && (
+          {mode === 'RESCHEDULED' && (
             <Button
               variant="lavender"
               size="default"
