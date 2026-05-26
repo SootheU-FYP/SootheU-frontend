@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FaCircleArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Calendar from '../component/Calendar.jsx';
@@ -6,42 +6,118 @@ import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion as Motion } from 'framer-motion';
 
-const timeSlots = [
-  '09:00 AM',
-  '09:30 AM',
-  '10:00 AM',
-  '10:30 AM',
-  '11:00 PM',
-  '11:30 PM',
-  '15:00 PM',
-  '15:30 PM',
-  '16:00 PM',
-  '16:30 PM',
-  '17:00 PM',
-  '17:30 PM',
-];
-
-const unavailableDates = ['2025-09-20', '2025-09-23', '2025-09-27'];
+import {
+  getAvailableSlotsByTherapist,
+  getAvailableSlotsByAppointment,
+  reserveAppointment,
+  proposeReschedule,
+} from '../controllers/Appointments.controller.js';
 
 export default function AppointmentTimeSchedule() {
   const navigate = useNavigate();
-  const { appointmentId } = useParams();
+  const { id, appointmentId } = useParams();
+
+  // Booking route: /therapists/:id/appointments/book/time
+  // Reschedule route: /appointments/:appointmentId/reschedule/time
   const location = useLocation();
-
   const isReschedule = location.pathname.includes('reschedule');
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedTime, setSelectedTime] = useState(null);
 
+  // Currently selected calendar date
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  // Selected time slot
+  const [selectedSlotId, setSelectedSlotId] = useState(null);
+  // Slots fetched from backend
+  const [slots, setSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [error, setError] = useState('');
+
+  /* ---------- Resolve therapist id for booking flow ---------- */
+  const therapistId = id || location.state?.therapistId;
+
+  /* ---------- Fetch available slots from backend ---------- */
+  useEffect(() => {
+    const fetchSlots = async () => {
+      try {
+        setLoadingSlots(true);
+        setError('');
+
+        // Reschedule flow: get available slots for the current appointment's therapist
+        if (isReschedule && appointmentId) {
+          const data = await getAvailableSlotsByAppointment(appointmentId);
+          setSlots(data);
+          return;
+        }
+
+        // Booking flow: get available slots for the therapist
+        if (!isReschedule && therapistId) {
+          const data = await getAvailableSlotsByTherapist(therapistId);
+          setSlots(data);
+          return;
+        }
+
+        setSlots([]);
+      } catch (err) {
+        console.error(err);
+        setError('Failed to load available slots.');
+      } finally {
+        setLoadingSlots(false);
+      }
+    };
+
+    fetchSlots();
+  }, [isReschedule, appointmentId, therapistId]);
+
+  /* ---------- Group slots by selected date ---------- */
+  const filteredSlots = useMemo(() => {
+    const selectedDateKey = selectedDate.toISOString().split('T')[0];
+
+    return slots.filter((slot) => {
+      const slotDateKey = new Date(slot.start_time).toISOString().split('T')[0];
+      return slotDateKey === selectedDateKey;
+    });
+  }, [slots, selectedDate]);
+
+  /* ---------- Convert backend slots into UI-friendly data ---------- */
+  const availableDates = useMemo(() => {
+    const dateSet = new Set();
+
+    slots.forEach((slot) => {
+      const dateKey = new Date(slot.start_time).toISOString().split('T')[0];
+      dateSet.add(dateKey);
+    });
+
+    return Array.from(dateSet);
+  }, [slots]);
+
+  /* ---------- Save selected slot ---------- */
   const handleContinue = async () => {
-    if (isReschedule) {
-      await fetch(`/api/appointments/${appointmentId}/reschedule-confirm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date: selectedDate, time: selectedTime }),
+    try {
+      setError('');
+
+      if (!selectedSlotId) return;
+
+      // Booking: reserve the slot first
+      if (!isReschedule) {
+        await reserveAppointment({
+          therapistId,
+          slotId: selectedSlotId,
+        });
+
+        // Move user to next booking step
+        navigate('/appointments/book/intake');
+        return;
+      }
+
+      // Reschedule: propose new slot for the appointment
+      await proposeReschedule({
+        appointmentId,
+        newSlotId: selectedSlotId,
       });
       navigate(`/appointments/${appointmentId}/reschedule`);
-    } else {
-      navigate('/appointments/book/intake');
+    } catch (err) {
+      console.error(err);
+      setError('Unable to save the selected slot.');
     }
   };
 
@@ -73,31 +149,55 @@ export default function AppointmentTimeSchedule() {
           className="glass-card rounded-3xl p-6"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            {/* Calendar */}
             <Calendar
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
-              unavailableDates={unavailableDates}
+              // Use backend slot dates instead of hardcoded unavailable dates
+              unavailableDates={[]}
+              availableDates={availableDates}
             />
 
             <div>
-              <h3 className="text-base font-bold mb-4">Select Time</h3>
+              <h3 className="text-2xl font-bold mb-4">Select Time</h3>
 
+              {loadingSlots && (
+                <div className="absolute inset-0 flex items-center justify-center gradient-soft">
+                  <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+                </div>
+              )}
+
+              {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+
+              {/* Render only slots that match the selected date */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
-                {timeSlots.map((slot) => (
-                  <Button
-                    key={slot}
-                    variant={`${selectedTime === slot ? 'lavender' : 'outline'}`}
-                    size="default"
-                    onClick={() => setSelectedTime(slot)}
-                    className={`py-3 rounded-full text-sm font-medium transition-all`}
-                  >
-                    {slot}
-                  </Button>
-                ))}
+                {filteredSlots.length > 0
+                  ? filteredSlots.map((slot) => {
+                      const timeLabel = new Date(slot.start_time).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      });
+                      return (
+                        <Button
+                          key={slot.id}
+                          variant={`${selectedSlotId === slot.id ? 'lavender' : 'outline'}`}
+                          size="default"
+                          onClick={() => setSelectedSlotId(slot.id)}
+                          className={`py-3 rounded-full text-sm font-medium transition-all`}
+                        >
+                          {timeLabel}
+                        </Button>
+                      );
+                    })
+                  : !loadingSlots && (
+                      <p className="text-sm text-muted-foreground col-span-full">
+                        No available slots for the selected date.
+                      </p>
+                    )}
               </div>
 
               <Button
-                disabled={!selectedTime}
+                disabled={!selectedSlotId}
                 variant="lavender"
                 size="lg"
                 onClick={handleContinue}

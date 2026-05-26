@@ -1,5 +1,6 @@
 import API from '../../../utils/API';
 
+/* ---------- Appointments ---------- */
 export const getAppointmentsByStatus = async (status) => {
   const response = await API.get('/appointments/', {
     params: { status },
@@ -10,7 +11,6 @@ export const getAppointmentsByStatus = async (status) => {
 
 export const getAppointmentDetail = async (appointmentId) => {
   const response = await API.get(`/appointments/${appointmentId}/`);
-
   return response.data;
 };
 
@@ -22,5 +22,25 @@ export const getAvailableSlotsByTherapist = async (therapistId) => {
 
 export const getAvailableSlotsByAppointment = async (appointmentId) => {
   const response = await API.get(`/slots/available/appointment/${appointmentId}/`);
+  return response.data;
+};
+
+/* ---------- Save Selected Slot ---------- */
+/* Booking flow: reserve a slot for a therapist */
+export const reserveAppointment = async ({ therapistId, slotId }) => {
+  const response = await API.post('/appointments/reserve/', {
+    therapist_id: therapistId,
+    slot_id: slotId,
+  });
+
+  return response.data;
+};
+
+/* Reschedule flow: propose a new slot for an existing appointment */
+export const proposeReschedule = async ({ appointmentId, newSlotId }) => {
+  const response = await API.post(`/appointments/${appointmentId}/reschedule/propose/`, {
+    new_slot_id: newSlotId,
+  });
+
   return response.data;
 };
