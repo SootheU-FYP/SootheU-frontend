@@ -58,7 +58,9 @@ export default function AppointmentsPage() {
           initialMode="SCHEDULED"
           onStatusChange={fetchAppointments}
           onCancel={(appointment) => navigate(`/appointments/${appointment.id}/cancel`)}
-          onReschedule={(appointment) => navigate(`/appointments/${appointment.id}/reschedule`)}
+          onReschedule={(appointment) =>
+            navigate(`/appointments/${appointment.id}/reschedule/time`)
+          }
           onView={(appointment) => navigate(`/appointments/${appointment.id}`)}
           onBookAgain={onBookAgain}
           onLeaveReview={onLeaveReview}

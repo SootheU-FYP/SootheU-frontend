@@ -24,7 +24,6 @@ export default function ReasonForm({
   initialDetails = '',
   onBack,
   onSubmit,
-  submitLabel,
 }) {
   const [selected, setSelected] = useState(initialSelection);
   const [details, setDetails] = useState(initialDetails);
@@ -157,7 +156,7 @@ export default function ReasonForm({
             variant="lavender"
             className={`w-full py-3 rounded-full font-semibold`}
           >
-            {submitting ? 'Saving…' : (submitLabel ?? (mode === 'cancel' ? 'Submit' : 'Next'))}
+            Submit
           </Button>
         </div>
       </motion.div>

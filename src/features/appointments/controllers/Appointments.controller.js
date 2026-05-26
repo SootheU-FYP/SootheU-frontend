@@ -13,3 +13,14 @@ export const getAppointmentDetail = async (appointmentId) => {
 
   return response.data;
 };
+
+/* ---------- Appointment Time Schedule Functions ---------- */
+export const getAvailableSlotsByTherapist = async (therapistId) => {
+  const response = await API.get(`/slots/available/therapist/${therapistId}/`);
+  return response.data;
+};
+
+export const getAvailableSlotsByAppointment = async (appointmentId) => {
+  const response = await API.get(`/slots/available/appointment/${appointmentId}/`);
+  return response.data;
+};

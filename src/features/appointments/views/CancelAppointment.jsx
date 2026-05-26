@@ -42,7 +42,6 @@ export default function CancelAppointment() {
           options={cancelOptions}
           onBack={() => navigate(-1)}
           onSubmit={handleSubmit}
-          submitLabel="Submit"
         />
 
         {showStatus && (

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { FaCircleArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Calendar from '../component/Calendar.jsx';
-import AppointmentStatus from '../component/AppointmentStatus.jsx';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion as Motion } from 'framer-motion';
@@ -30,7 +29,6 @@ export default function AppointmentTimeSchedule() {
   const location = useLocation();
 
   const isReschedule = location.pathname.includes('reschedule');
-  const [showStatus, setShowStatus] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState(null);
 
@@ -41,7 +39,7 @@ export default function AppointmentTimeSchedule() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date: selectedDate, time: selectedTime }),
       });
-      setShowStatus(true);
+      navigate(`/appointments/${appointmentId}/reschedule`);
     } else {
       navigate('/appointments/book/intake');
     }
@@ -111,17 +109,6 @@ export default function AppointmentTimeSchedule() {
           </div>
         </Motion.div>
       </PageLayout>
-      {showStatus && (
-        <AppointmentStatus
-          status="success"
-          title="Rescheduling Success!"
-          description="Your appointment has been successfully rescheduled."
-          primaryAction={{
-            label: 'View Appointment',
-            onClick: () => navigate(`/appointments/${appointmentId}`),
-          }}
-        />
-      )}
     </>
   );
 }
