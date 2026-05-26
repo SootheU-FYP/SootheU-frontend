@@ -33,10 +33,10 @@ export default function AppointmentCard({
         {/* Avatar */}
         <div
           className="
-            w-[27%] h-18 sm:w-[8%] sm:h-22
-            rounded-full bg-primary/10
+            w-18 h-18 sm:w-[8%] sm:h-22
+            rounded-full ring-2 ring-primary/20
             flex items-center justify-center
-            text-primary font-semibold shrink-0
+            text-white text-xl font-semibold shrink-0 from-mood-calm to-primary bg-gradient-to-br
           "
         >
           {appt.avatar ? (

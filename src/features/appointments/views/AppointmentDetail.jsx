@@ -76,7 +76,7 @@ export default function AppointmentDetail() {
       >
         {/* Header */}
         <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-full bg-primary/15 ring-2 ring-primary/20 overflow-hidden flex items-center justify-center text-primary font-semibold">
+          <div className="w-20 h-20 rounded-full text-white text-xl font-semibold shrink-0 from-mood-calm to-primary bg-gradient-to-br ring-2 ring-primary/20 overflow-hidden flex items-center justify-center">
             {therapist_avatar ? (
               <img
                 src={therapist_avatar}
