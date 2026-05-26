@@ -35,12 +35,11 @@ export default function AppointmentDetail() {
     therapist_name,
     therapist_specialities = [],
     slot = {},
-    intake_form = {},
-    latest_payment = {},
     fee,
     change_requests = [],
   } = appointment || {};
-
+  const intake_form = appointment?.intake_form ?? {};
+  const latest_payment = appointment?.latest_payment ?? {};
   const { reasons = [], other_reason, description, emotional_state, session_style } = intake_form;
   const therapist_avatar = slot?.therapist?.avatar_url;
   if (loading) {

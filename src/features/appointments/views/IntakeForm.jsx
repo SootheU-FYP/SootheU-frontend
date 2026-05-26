@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
@@ -25,6 +25,7 @@ const visitReasons = [
 
 export default function IntakeForm() {
   const navigate = useNavigate();
+  const { appointmentId } = useParams();
   const [form, setForm] = useState({
     reasons: [],
     otherReason: '',
@@ -180,7 +181,7 @@ export default function IntakeForm() {
           disabled={!form.consent}
           variant="lavender"
           size="lg"
-          onClick={() => navigate('/appointments/book/payment')}
+          onClick={() => navigate(`/appointments/${appointmentId}/book/payment`)}
           className={`w-full py-3 rounded-full`}
         >
           Continue

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
@@ -30,7 +30,7 @@ const paymentMethods = [{ id: 'stripe', label: 'Stripe' }];
 
 export default function Payment() {
   const navigate = useNavigate();
-
+  const { appointmentId } = useParams();
   const [selectedMethod, setSelectedMethod] = useState('stripe');
   const [promoCode, setPromoCode] = useState('');
   const [discount, setDiscount] = useState(0);
@@ -202,7 +202,7 @@ export default function Payment() {
 
         {/* CTA */}
         <Button
-          onClick={() => navigate('/appointments/book/review')}
+          onClick={() => navigate(`/appointments/${appointmentId}/book/review`)}
           variant="lavender"
           size="lg"
           className="w-full mt-8 rounded-fullfont-semibold shadow"

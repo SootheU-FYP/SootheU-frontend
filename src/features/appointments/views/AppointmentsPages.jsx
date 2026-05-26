@@ -62,6 +62,8 @@ export default function AppointmentsPage() {
             navigate(`/appointments/${appointment.id}/reschedule/time`)
           }
           onView={(appointment) => navigate(`/appointments/${appointment.id}`)}
+          onFillIntake={(appointment) => navigate(`/appointments/${appointment.id}/book/intake`)}
+          onPayment={(appointment) => navigate(`/appointments/${appointment.id}/book/payment`)}
           onBookAgain={onBookAgain}
           onLeaveReview={onLeaveReview}
         />
@@ -79,6 +81,8 @@ function AppointmentListStyled({
   onView,
   onBookAgain,
   onLeaveReview,
+  onFillIntake,
+  onPayment,
 }) {
   return (
     <AppointmentList
@@ -90,6 +94,8 @@ function AppointmentListStyled({
       onView={onView}
       onBookAgain={onBookAgain}
       onLeaveReview={onLeaveReview}
+      onFillIntake={onFillIntake}
+      onPayment={onPayment}
     />
   );
 }

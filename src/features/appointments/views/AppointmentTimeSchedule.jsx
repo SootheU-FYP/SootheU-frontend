@@ -5,7 +5,7 @@ import Calendar from '../component/Calendar.jsx';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion as Motion } from 'framer-motion';
-
+import { format } from 'date-fns';
 import {
   getAvailableSlotsByTherapist,
   getAvailableSlotsByAppointment,
@@ -34,6 +34,8 @@ export default function AppointmentTimeSchedule() {
 
   /* ---------- Resolve therapist id for booking flow ---------- */
   const therapistId = id || location.state?.therapistId;
+
+  const getDateKey = (value) => format(new Date(value), 'yyyy-MM-dd');
 
   /* ---------- Fetch available slots from backend ---------- */
   useEffect(() => {
@@ -70,24 +72,14 @@ export default function AppointmentTimeSchedule() {
 
   /* ---------- Group slots by selected date ---------- */
   const filteredSlots = useMemo(() => {
-    const selectedDateKey = selectedDate.toISOString().split('T')[0];
+    const selectedDateKey = getDateKey(selectedDate);
 
-    return slots.filter((slot) => {
-      const slotDateKey = new Date(slot.start_time).toISOString().split('T')[0];
-      return slotDateKey === selectedDateKey;
-    });
+    return slots.filter((slot) => getDateKey(slot.start_time) === selectedDateKey);
   }, [slots, selectedDate]);
 
   /* ---------- Convert backend slots into UI-friendly data ---------- */
   const availableDates = useMemo(() => {
-    const dateSet = new Set();
-
-    slots.forEach((slot) => {
-      const dateKey = new Date(slot.start_time).toISOString().split('T')[0];
-      dateSet.add(dateKey);
-    });
-
-    return Array.from(dateSet);
+    return [...new Set(slots.map((slot) => getDateKey(slot.start_time)))];
   }, [slots]);
 
   /* ---------- Save selected slot ---------- */
@@ -105,7 +97,7 @@ export default function AppointmentTimeSchedule() {
         });
 
         // Move user to next booking step
-        navigate('/appointments/book/intake');
+        navigate(`/appointments/${appointmentId}/book/intake`);
         return;
       }
 
@@ -173,10 +165,14 @@ export default function AppointmentTimeSchedule() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
                 {filteredSlots.length > 0
                   ? filteredSlots.map((slot) => {
-                      const timeLabel = new Date(slot.start_time).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      });
+                      // Format start time
+                      const startLabel = format(new Date(slot.start_time), 'hh:mm a');
+
+                      // Format end time
+                      const endLabel = format(new Date(slot.end_time), 'hh:mm a');
+
+                      // Final display label
+                      const timeLabel = `${startLabel} - ${endLabel}`;
                       return (
                         <Button
                           key={slot.id}

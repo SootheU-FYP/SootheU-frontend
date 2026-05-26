@@ -13,6 +13,8 @@ export default function AppointmentList({
   onView,
   onBookAgain,
   onLeaveReview,
+  onFillIntake,
+  onPayment,
 }) {
   const [mode, setMode] = useState(initialMode);
 
@@ -45,6 +47,8 @@ export default function AppointmentList({
                 onView={() => onView(a)}
                 onBookAgain={() => onBookAgain?.(a)}
                 onLeaveReview={() => onLeaveReview?.(a)}
+                onFillIntake={() => onFillIntake?.(a)}
+                onPayment={() => onPayment?.(a)}
               />
             </motion.div>
           ))

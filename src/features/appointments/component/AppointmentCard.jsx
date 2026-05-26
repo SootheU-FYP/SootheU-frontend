@@ -20,6 +20,8 @@ export default function AppointmentCard({
   onView,
   onBookAgain,
   onLeaveReview,
+  onFillIntake,
+  onPayment,
 }) {
   return (
     <div
@@ -147,6 +149,32 @@ export default function AppointmentCard({
               className="rounded-full"
             >
               View Details
+            </Button>
+          )}
+          {mode === 'RESERVED' && (
+            <Button
+              variant="lavender"
+              size="default"
+              onClick={(e) => {
+                e.stopPropagation();
+                onFillIntake();
+              }}
+              className="rounded-full"
+            >
+              Fill Intake Form
+            </Button>
+          )}
+          {mode === 'INTAKE_COMPLETED' && (
+            <Button
+              variant="lavender"
+              size="default"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPayment();
+              }}
+              className="rounded-full"
+            >
+              Make Payment
             </Button>
           )}
         </div>
