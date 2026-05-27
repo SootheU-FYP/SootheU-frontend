@@ -42,6 +42,10 @@ export default function AppointmentDetail() {
   const latest_payment = appointment?.latest_payment ?? {};
   const { reasons = [], other_reason, description, emotional_state, session_style } = intake_form;
   const therapist_avatar = slot?.therapist?.avatar_url;
+
+  const showVideoCallButton =
+    ['SCHEDULED', 'RESCHEDULED'].includes(appointment?.status) && appointment?.scheduled_start;
+
   if (loading) {
     return (
       <PageLayout>
@@ -231,7 +235,8 @@ export default function AppointmentDetail() {
                       </p>
 
                       <p className="font-medium text-foreground">
-                        {req.proposed_slot.start_time} → {req.proposed_slot.end_time}
+                        {new Date(req.proposed_slot.start_time).toLocaleString()}→{' '}
+                        {new Date(req.proposed_slot.end_time).toLocaleString()}
                       </p>
                     </div>
                   )}
@@ -258,7 +263,9 @@ export default function AppointmentDetail() {
 
               <div>
                 <p className="text-sm font-semibold">Video Call</p>
-                <p className="text-xs text-muted-foreground">Duration: 30 minutes</p>
+                <p className="text-xs text-muted-foreground">
+                  Duration: {appointment?.slot.duration} minutes
+                </p>
               </div>
             </div>
 
@@ -273,28 +280,29 @@ export default function AppointmentDetail() {
           </div>
         </section>
 
-        {/* Primary CTA */}
-        <div className="mt-6">
-          <Button
-            variant="lavender"
-            size="lg"
-            className="w-full flex justify-center py-3 rounded-full font-semibold"
-            onClick={() => {
-              // place your start call logic here
-              alert('Starting video call (mock)');
-            }}
-          >
-            <span className="inline-block mr-2">
-              <FaVideo className="w-5 h-5" />
-            </span>
-            Video Call (Start at{' '}
-            {new Date(appointment?.scheduled_start).toLocaleTimeString([], {
-              hour: 'numeric',
-              minute: '2-digit',
-            })}
-            )
-          </Button>
-        </div>
+        {showVideoCallButton && (
+          <div className="mt-6">
+            <Button
+              variant="lavender"
+              size="lg"
+              className="w-full flex justify-center py-3 rounded-full font-semibold"
+              onClick={() => {
+                // place your start call logic here
+                alert('Starting video call (mock)');
+              }}
+            >
+              <span className="inline-block mr-2">
+                <FaVideo className="w-5 h-5" />
+              </span>
+              Video Call (Start at{' '}
+              {new Date(appointment?.scheduled_start).toLocaleTimeString([], {
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
+              )
+            </Button>
+          </div>
+        )}
       </motion.div>
     </PageLayout>
   );

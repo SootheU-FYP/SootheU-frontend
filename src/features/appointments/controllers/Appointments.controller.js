@@ -50,3 +50,13 @@ export const submitIntakeForm = async (appointmentId, payload) => {
   const response = await API.post(`/appointments/${appointmentId}/intake/`, payload);
   return response.data;
 };
+
+/* ---------- Confirm Reschedule ---------- */
+export const confirmReschedule = async ({ appointmentId, reason, details }) => {
+  const response = await API.post(`/appointments/${appointmentId}/reschedule/confirm/`, {
+    reason,
+    details,
+  });
+
+  return response.data;
+};

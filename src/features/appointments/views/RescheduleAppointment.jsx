@@ -3,6 +3,8 @@ import AppointmentStatus from '../component/AppointmentStatus';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../../../components/PageLayout';
+import { confirmReschedule } from '../controllers/Appointments.controller';
+
 export default function RescheduleAppointment() {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
@@ -17,13 +19,16 @@ export default function RescheduleAppointment() {
   ];
   const handleSubmit = async (payload) => {
     try {
-      await fetch(`/api/appointments/${appointmentId}/reschedule-request`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      await confirmReschedule({
+        appointmentId,
+        reason: payload.reasonText,
+        details: payload.details,
       });
+
       setShowStatus(true);
+      setError(null);
     } catch (e) {
+      console.error('Reschedule confirmation failed:', e);
       setError(e);
     }
   };
