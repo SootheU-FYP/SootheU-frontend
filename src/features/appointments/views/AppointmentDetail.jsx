@@ -152,9 +152,23 @@ export default function AppointmentDetail() {
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
                 Reasons for visit
               </span>
-              <p className="font-medium text-foreground leading-relaxed">
-                {[...reasons, other_reason].filter(Boolean).join(', ') || '—'}
-              </p>
+              <div className="flex flex-wrap gap-2">
+                {(reasons || []).map((reason) => (
+                  <span
+                    key={reason}
+                    className="px-3 py-1 rounded-full text-xs bg-primary/30"
+                    style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}
+                  >
+                    {reason}
+                  </span>
+                ))}
+                <span
+                  className="px-3 py-1 rounded-full text-xs bg-primary/30"
+                  style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}
+                >
+                  {other_reason}
+                </span>
+              </div>
             </div>
 
             {/* Notes */}
