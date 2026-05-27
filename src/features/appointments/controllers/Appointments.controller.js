@@ -60,3 +60,14 @@ export const confirmReschedule = async ({ appointmentId, reason, details }) => {
 
   return response.data;
 };
+
+/*----------- Cancel Appointment ---------- */
+
+export const cancelAppointment = async ({ appointmentId, reason, details }) => {
+  const response = await API.post(`/appointments/${appointmentId}/cancel/`, {
+    reason,
+    details,
+  });
+
+  return response.data;
+};

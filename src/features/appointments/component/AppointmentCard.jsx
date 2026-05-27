@@ -139,17 +139,30 @@ export default function AppointmentCard({
           )}
 
           {mode === 'RESCHEDULED' && (
-            <Button
-              variant="lavender"
-              size="default"
-              onClick={(e) => {
-                e.stopPropagation();
-                onView();
-              }}
-              className="rounded-full"
-            >
-              View Details
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancel();
+                }}
+                className="rounded-full"
+              >
+                Cancel Appointment
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onView();
+                }}
+                className="rounded-full"
+              >
+                View Details
+              </Button>
+            </>
           )}
           {mode === 'RESERVED' && (
             <Button

@@ -6,6 +6,8 @@ import { getAppointmentDetail } from '../controllers/Appointments.controller';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
+import { PAYMENT_STATUS_CONFIG } from '../utils/paymentStatus';
+
 export default function AppointmentDetail() {
   const [appointment, setAppointment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -43,8 +45,15 @@ export default function AppointmentDetail() {
   const { reasons = [], other_reason, description, emotional_state, session_style } = intake_form;
   const therapist_avatar = slot?.therapist?.avatar_url;
 
+  /* Determine if video call button should be shown: only show if appointment is upcoming (SCHEDULED or RESCHEDULED) and has a scheduled time */
   const showVideoCallButton =
     ['SCHEDULED', 'RESCHEDULED'].includes(appointment?.status) && appointment?.scheduled_start;
+
+  /* Map payment status to display label and color */
+  const paymentStatus = PAYMENT_STATUS_CONFIG[latest_payment?.status] || {
+    label: latest_payment?.status || 'Unknown',
+    color: 'text-muted-foreground',
+  };
 
   if (loading) {
     return (
@@ -271,11 +280,7 @@ export default function AppointmentDetail() {
 
             <div className="text-right">
               <p className="text-sm font-semibold">${fee}</p>
-              <p
-                className={`text-xs ${latest_payment?.status === 'SUCCEEDED' ? 'text-green-600' : 'text-orange-500'}`}
-              >
-                {latest_payment?.status === 'SUCCEEDED' ? 'Paid' : 'Pending'}
-              </p>
+              <p className={`text-xs font-medium ${paymentStatus.color}`}>{paymentStatus.label}</p>
             </div>
           </div>
         </section>
