@@ -26,7 +26,9 @@ export default function Calendar({ selectedDate, onSelectDate, unavailableDates 
   const startDay = getDay(startOfMonth(viewMonth));
   const today = startOfDay(new Date());
 
-  const isDateUnavailable = (day) => unavailableDates.some((d) => isSameDay(day, new Date(d)));
+  const getDateKey = (date) => format(date, 'yyyy-MM-dd');
+
+  const isDateUnavailable = (day) => unavailableDates.includes(getDateKey(day));
 
   return (
     <div className="bg-primary/10 rounded-2xl p-5 shadow-inner overflow-hidden">

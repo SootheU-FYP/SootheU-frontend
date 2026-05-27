@@ -18,7 +18,6 @@ import {
   Star,
   Shield,
   HeartHandshake,
-
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -48,6 +47,7 @@ const AppNavbar = () => {
   const therapistNavLinks = [
     { label: 'Dashboard', href: '/therapist/dashboard', icon: Home },
     { label: 'Reports', href: '/therapist/report', icon: BarChart3 },
+    { label: 'Appointments', href: '/appointments', icon: Calendar },
     { label: 'Calendar', href: '/therapist/calendar', icon: Calendar },
     { label: 'Patients', href: '/therapist/patients', icon: User },
     { label: 'Messages', href: '/message', icon: MessageCircle },

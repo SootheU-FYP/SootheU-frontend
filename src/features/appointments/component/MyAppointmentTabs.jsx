@@ -2,7 +2,17 @@ import React, { useRef, useState, useEffect } from 'react';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import { Button } from '../../../components/ui/button';
 function TabsList({ value, onChange }) {
-  const tabs = ['upcoming', 'completed', 'cancelled', 'rescheduled'];
+  const tabs = [
+    'SCHEDULED',
+    'COMPLETED',
+    'CANCELLED',
+    'RESCHEDULED',
+    'RESERVED',
+    'INTAKE_COMPLETED',
+    'PAYMENT_PENDING',
+    'NO_SHOW',
+    'EXPIRED',
+  ];
   return (
     <div className="flex gap-6 pb-3 ">
       {tabs.map((tabValue) => (
@@ -43,8 +53,7 @@ export default function MyAppointmentTabs({ value, onChange }) {
 
   return (
     <>
-      {/* MOBILE: scrollable pill nav */}
-      <nav className="md:hidden relative w-full py-3 px-4 -mb-2">
+      <nav className="relative w-full py-3 px-4 -mb-2">
         {showLeft && (
           <button
             onClick={() => scrollBy(-120)}
@@ -58,7 +67,7 @@ export default function MyAppointmentTabs({ value, onChange }) {
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="overflow-x-auto whitespace-nowrap scrollbar-hide"
+          className="overflow-x-auto whitespace-nowrap hide-scrollbar"
         >
           <TabsList value={value} onChange={onChange} />
         </div>
@@ -73,11 +82,6 @@ export default function MyAppointmentTabs({ value, onChange }) {
           </button>
         )}
       </nav>
-
-      {/* DESKTOP: regular tabs */}
-      <div className="hidden md:flex">
-        <TabsList value={value} onChange={onChange} />
-      </div>
     </>
   );
 }

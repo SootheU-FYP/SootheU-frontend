@@ -1,53 +1,106 @@
 import { RiEdit2Fill } from 'react-icons/ri';
 import AppointmentStatus from '../component/AppointmentStatus';
 import { FaCircleArrowLeft } from 'react-icons/fa6';
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
+import { getAppointmentDetail } from '../controllers/Appointments.controller';
+
 export default function BookAppointmentReviewScreen() {
   const navigate = useNavigate();
+  const { appointmentId } = useParams();
+
   const [status, setStatus] = useState(null);
+  const [appointment, setAppointment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchAppointment = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const data = await getAppointmentDetail(appointmentId);
+        setAppointment(data);
+      } catch (err) {
+        console.error('Failed to load appointment detail:', err);
+        setError('Failed to load appointment details.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (appointmentId) {
+      fetchAppointment();
+    }
+  }, [appointmentId]);
 
   const onConfirm = async () => {
     setStatus('success');
   };
-  const doctor = {
-    name: 'Dr. Jenny Watson',
-    specialty: 'Immunologist',
-    hospital: 'Christ Hospital, London',
-  };
 
-  const appointment = {
-    date: 'Dec 23, 2024',
-    day: 'Monday',
-    startTime: '10:00 AM',
-    endTime: '10:30 AM',
-    duration: '30 mins',
-    status: 'Pending',
-  };
+  // Safe fallbacks for null fields
+  const therapistName = appointment?.therapist_name || '—';
+  const therapistSpecialities = appointment?.therapist_specialities || [];
+  const scheduledStart = appointment?.scheduled_start;
+  const scheduledEnd = appointment?.scheduled_end;
+  const fee = appointment?.fee || '0.00';
 
-  const appointmentDetails = [
-    { label: 'Date', value: appointment.date },
-    { label: 'Day', value: appointment.day },
-    { label: 'Start Time', value: appointment.startTime },
-    { label: 'End Time', value: appointment.endTime },
-    { label: 'Duration', value: appointment.duration },
-    { label: 'Status', value: appointment.status },
-  ];
+  const intakeForm = appointment?.intake_form ?? {};
+  const latestPayment = appointment?.latest_payment ?? {};
+  const therapist_avatar = appointment?.slot?.therapist?.avatar_url;
 
-  const clientIntake = {
-    reasonsForVisit: ['Anger management'],
-    patientNotes: 'Difficulty controlling emotional responses',
-    emotionalState: 'Frustrated',
-    preferredSessionStyle: 'CBT-based',
-  };
+  const appointmentDetails = scheduledStart
+    ? [
+        { label: 'Date', value: new Date(scheduledStart).toLocaleDateString() },
+        {
+          label: 'Day',
+          value: new Date(scheduledStart).toLocaleDateString('en-US', { weekday: 'long' }),
+        },
+        {
+          label: 'Start Time',
+          value: new Date(scheduledStart).toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
+        },
+        {
+          label: 'End Time',
+          value: new Date(scheduledEnd).toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
+        },
+        {
+          label: 'Duration',
+          value: `${appointment?.slot?.duration || 0} mins`,
+        },
+        { label: 'Status', value: appointment?.status || '—' },
+      ]
+    : [];
 
-  const payment = {
-    total: '$20',
-  };
+  if (loading) {
+    return (
+      <PageLayout>
+        <div className="absolute inset-0 flex items-center justify-center gradient-soft">
+          <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+        </div>
+      </PageLayout>
+    );
+  }
 
+  if (error) {
+    return (
+      <PageLayout>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-red-500">{error}</div>
+        </div>
+      </PageLayout>
+    );
+  }
   return (
     <>
       <PageLayout>
@@ -73,17 +126,26 @@ export default function BookAppointmentReviewScreen() {
             <div className="space-y-5 md:pr-8">
               {/* Doctor Info */}
               <div className="p-5 rounded-xl bg-primary/10 shadow-sm flex gap-4 items-center">
-                <div>
-                  <img
-                    src="/doctor.jpg"
-                    alt="Doctor Avatar"
-                    className="w-24 h-24 rounded-full mb-3"
-                  />
+                <div className="w-20 h-20 rounded-full text-white text-xl font-semibold shrink-0 from-mood-calm to-primary bg-gradient-to-br ring-2 ring-primary/20 overflow-hidden flex items-center justify-center">
+                  {therapist_avatar ? (
+                    <img
+                      src={therapist_avatar}
+                      alt={therapistName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    initials(therapistName)
+                  )}
                 </div>
                 <div>
-                  <div className="font-semibold text-base text-foreground">{doctor.name}</div>
-                  <div className="text-sm text-primary">{doctor.specialty}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{doctor.hospital}</div>
+                  <div className="font-semibold text-base text-foreground">{therapistName}</div>
+                  <div className="text-sm text-primary">Therapist</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    <strong>Specialities:</strong>{' '}
+                    {therapistSpecialities.length > 0
+                      ? therapistSpecialities.join(', ')
+                      : 'No specialities listed'}
+                  </div>
                 </div>
               </div>
 
@@ -118,13 +180,11 @@ export default function BookAppointmentReviewScreen() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1 uppercase">Reasons for visit</div>
                   <div className="flex flex-wrap gap-2">
-                    {clientIntake.reasonsForVisit.map((reason) => (
+                    {(intakeForm.reasons || []).map((reason) => (
                       <span
                         key={reason}
-                        className="px-3 py-1 rounded-full text-xs bg-primary/30 "
-                        style={{
-                          boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-                        }}
+                        className="px-3 py-1 rounded-full text-xs bg-primary/30"
+                        style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}
                       >
                         {reason}
                       </span>
@@ -135,19 +195,21 @@ export default function BookAppointmentReviewScreen() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1 uppercase">Patient notes</div>
                   <div className="rounded-2xl bg-primary/5 border border-primary/10 p-4 leading-relaxed text-primary/90">
-                    {clientIntake.patientNotes || 'No additional notes provided.'}
+                    {intakeForm.description || 'No additional notes provided.'}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <div className="text-gray-500 text-xs uppercase">Emotional state</div>
-                    <div className="font-medium text-[#310b5a]">{clientIntake.emotionalState}</div>
+                    <div className="font-medium text-[#310b5a]">
+                      {intakeForm.emotional_state || 'Not specified'}
+                    </div>
                   </div>
                   <div>
                     <div className="text-gray-500 text-xs uppercase">Session style</div>
                     <div className="font-medium text-[#310b5a]">
-                      {clientIntake.preferredSessionStyle}
+                      {intakeForm.session_style || 'Not specified'}
                     </div>
                   </div>
                 </div>
@@ -157,9 +219,11 @@ export default function BookAppointmentReviewScreen() {
               <div className="p-5 rounded-xl bg-white shadow-sm">
                 <div className="flex justify-between text-sm mb-1">
                   <span className="font-bold text-base">Total</span>
-                  <span className="font-semibold text-[#310b5a]">{payment.total}</span>
+                  <span className="font-semibold text-[#310b5a]">${fee}</span>
                 </div>
-                <div className="text-xs text-gray-400">Secure payment processing</div>
+                <div className="text-xs text-gray-400">
+                  Payment status: {latestPayment?.status || 'Not available'}
+                </div>
               </div>
             </div>
           </div>
@@ -171,7 +235,7 @@ export default function BookAppointmentReviewScreen() {
             size="lg"
             className="w-full mt-8 rounded-full font-semibold"
           >
-            Confirm & Pay
+            Confirm & Book
           </Button>
         </motion.div>
         {status === 'success' && (
@@ -188,4 +252,14 @@ export default function BookAppointmentReviewScreen() {
       </PageLayout>
     </>
   );
+}
+
+/* ---------- Helpers ---------- */
+function initials(name = '') {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 }

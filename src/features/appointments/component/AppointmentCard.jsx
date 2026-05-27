@@ -20,6 +20,8 @@ export default function AppointmentCard({
   onView,
   onBookAgain,
   onLeaveReview,
+  onFillIntake,
+  onPayment,
 }) {
   return (
     <div
@@ -33,33 +35,33 @@ export default function AppointmentCard({
         {/* Avatar */}
         <div
           className="
-            w-[27%] h-18 sm:w-[8%] sm:h-22
-            rounded-full bg-primary/10
+            w-18 h-18 sm:w-[8%] sm:h-22
+            rounded-full ring-2 ring-primary/20
             flex items-center justify-center
-            text-primary font-semibold shrink-0
+            text-white text-xl font-semibold shrink-0 from-mood-calm to-primary bg-gradient-to-br
           "
         >
           {appt.avatar ? (
             <img
               src={appt.avatar}
-              alt={appt.doctor.name}
+              alt={appt.therapist_name}
               className="w-full h-full object-cover rounded-xl"
             />
           ) : (
-            initials(appt.doctor.name)
+            initials(appt.therapist_name)
           )}
         </div>
         <div className="flex-1">
           {/* Header */}
           <div>
-            <p className="text-sm font-semibold text-[#310b5a]">{appt.doctor.name}</p>
+            <p className="text-sm font-semibold text-[#310b5a]">{appt.therapist_name}</p>
             <div className="flex flex-row justify-between gap-2">
               <p className="text-xs text-primary mt-2">Video Call</p>
-              <StatusBadge status={appt.status} />
+              <StatusBadge status={mode} />
             </div>
 
             <p className="text-xs text-primary mt-2">
-              {appt.schedule.date} · {appt.schedule.time}
+              {appt.scheduled_date} · {appt.start_time} - {appt.end_time}
             </p>
           </div>
         </div>
@@ -68,7 +70,7 @@ export default function AppointmentCard({
       <div className="md:block">
         {/* Actions */}
         <div className="mt-1 grid grid-cols-1 sm:ml-25 sm:flex sm:flex-wrap gap-2 sm:gap-3">
-          {mode === 'upcoming' && (
+          {mode === 'SCHEDULED' && (
             <>
               <Button
                 variant="outline"
@@ -95,7 +97,7 @@ export default function AppointmentCard({
             </>
           )}
 
-          {mode === 'completed' && (
+          {mode === 'COMPLETED' && (
             <>
               <Button
                 variant="outline"
@@ -122,7 +124,7 @@ export default function AppointmentCard({
             </>
           )}
 
-          {mode === 'cancelled' && (
+          {mode === 'CANCELLED' && (
             <Button
               variant="lavender"
               size="default"
@@ -136,17 +138,56 @@ export default function AppointmentCard({
             </Button>
           )}
 
-          {mode === 'rescheduled' && (
+          {mode === 'RESCHEDULED' && (
+            <>
+              <Button
+                variant="outline"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancel();
+                }}
+                className="rounded-full"
+              >
+                Cancel Appointment
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onView();
+                }}
+                className="rounded-full"
+              >
+                View Details
+              </Button>
+            </>
+          )}
+          {mode === 'RESERVED' && (
             <Button
               variant="lavender"
               size="default"
               onClick={(e) => {
                 e.stopPropagation();
-                onView();
+                onFillIntake();
               }}
               className="rounded-full"
             >
-              View Details
+              Fill Intake Form
+            </Button>
+          )}
+          {mode === 'INTAKE_COMPLETED' && (
+            <Button
+              variant="lavender"
+              size="default"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPayment();
+              }}
+              className="rounded-full"
+            >
+              Make Payment
             </Button>
           )}
         </div>

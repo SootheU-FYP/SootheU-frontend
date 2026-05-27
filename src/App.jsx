@@ -239,8 +239,8 @@
 //               <Route path="*" element={<NotFound />} />
 //               <Route path="/profile-setting" element={<SettingsPage />} />
 //               {/* Therapists */}
-//               <Route 
-//                 path="/therapists" 
+//               <Route
+//                 path="/therapists"
 //                 element={
 //                   <TherapistRoute>
 //                   <TherapistDirectory />
@@ -320,10 +320,6 @@
 
 // export default App;
 
-
-
-
-
 import { Toaster } from './components/ui/toaster';
 import { Toaster as Sonner } from './components/ui/sonner';
 import { TooltipProvider } from './components/ui/tooltip';
@@ -345,6 +341,7 @@ import AppointmentTimeSchedule from './features/appointments/views/AppointmentTi
 import IntakeForm from './features/appointments/views/IntakeForm';
 import BookAppointmentReviewScreen from './features/appointments/views/BookAppointmentReviewScreen';
 import AppointmentDetail from './features/appointments/views/AppointmentDetail';
+import SessionRoom from './features/appointment_sessions/views/SessionRoom.jsx';
 import Payment from './features/payments/views/Payment';
 import PaymentMethod from './features/payments/views/AddPaymentMethod.jsx';
 import Chatbot from './features/chatbot/views/Chatbot.jsx';
@@ -443,7 +440,7 @@ const App = () => (
                 }
               />
               <Route
-                path="/appointments/book/intake"
+                path="/appointments/:appointmentId/book/intake"
                 element={
                   <ProtectedRoute>
                     <IntakeForm />
@@ -451,7 +448,7 @@ const App = () => (
                 }
               />
               <Route
-                path="/appointments/book/payment"
+                path="/appointments/:appointmentId/book/payment"
                 element={
                   <ProtectedRoute>
                     <Payment />
@@ -459,7 +456,7 @@ const App = () => (
                 }
               />
               <Route
-                path="/appointments/book/review"
+                path="/appointments/:appointmentId/book/review"
                 element={
                   <ProtectedRoute>
                     <BookAppointmentReviewScreen />
@@ -471,6 +468,14 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <PaymentMethod />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/sessions/:sessionId"
+                element={
+                  <ProtectedRoute>
+                    <SessionRoom />
                   </ProtectedRoute>
                 }
               />

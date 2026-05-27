@@ -3,6 +3,9 @@ import ReasonForm from '../component/ReasonForm';
 import AppointmentStatus from '../component/AppointmentStatus';
 import { useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../../../components/PageLayout';
+
+import { cancelAppointment } from '../controllers/Appointments.controller';
+
 export default function CancelAppointment() {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
@@ -22,14 +25,15 @@ export default function CancelAppointment() {
 
   const handleSubmit = async (payload) => {
     try {
-      await fetch(`/api/appointments/${appointmentId}/cancel`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      await cancelAppointment({
+        appointmentId,
+        reason: payload.reasonText,
+        details: payload.details,
       });
 
       setShowStatus(true);
     } catch (e) {
+      console.error('Cancel appointment failed:', e);
       setError(e);
     }
   };
@@ -42,7 +46,6 @@ export default function CancelAppointment() {
           options={cancelOptions}
           onBack={() => navigate(-1)}
           onSubmit={handleSubmit}
-          submitLabel="Submit"
         />
 
         {showStatus && (
