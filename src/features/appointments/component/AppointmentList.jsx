@@ -6,6 +6,7 @@ import EmptyState from './EmptyState';
 
 export default function AppointmentList({
   appointments = [],
+  loading = false,
   initialMode = 'SCHEDULED',
   onStatusChange,
   onCancel,
@@ -29,7 +30,13 @@ export default function AppointmentList({
       />
       <div className="border-b border-accent"></div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 space-y-4">
-        {appointments.length === 0 ? (
+        {loading ? (
+          <div className="relative p-16">
+            <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          </div>
+        ) : appointments.length === 0 ? (
           <EmptyState mode={mode} />
         ) : (
           appointments.map((a, index) => (

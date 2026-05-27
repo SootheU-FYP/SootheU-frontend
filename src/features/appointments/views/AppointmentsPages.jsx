@@ -9,6 +9,7 @@ import { Plus } from 'lucide-react';
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const onBookAgain = () => {
@@ -21,11 +22,14 @@ export default function AppointmentsPage() {
 
   const fetchAppointments = async (status) => {
     try {
+      setLoading(true);
       const data = await getAppointmentsByStatus(status);
 
       setAppointments(data);
     } catch (error) {
       console.error('Failed to fetch appointments:', error);
+    } finally {
+      setLoading(false);
     }
   };
   useEffect(() => {
@@ -55,6 +59,7 @@ export default function AppointmentsPage() {
       >
         <AppointmentListStyled
           appointments={appointments}
+          loading={loading}
           initialMode="SCHEDULED"
           onStatusChange={fetchAppointments}
           onCancel={(appointment) => navigate(`/appointments/${appointment.id}/cancel`)}
@@ -74,6 +79,7 @@ export default function AppointmentsPage() {
 
 function AppointmentListStyled({
   appointments,
+  loading,
   initialMode,
   onStatusChange,
   onCancel,
@@ -87,6 +93,7 @@ function AppointmentListStyled({
   return (
     <AppointmentList
       appointments={appointments}
+      loading={loading}
       initialMode={initialMode}
       onStatusChange={onStatusChange}
       onCancel={onCancel}
