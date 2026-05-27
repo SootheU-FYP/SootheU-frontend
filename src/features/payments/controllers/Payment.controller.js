@@ -23,3 +23,8 @@ export const createPaymentIntent = async (appointmentId, paymentMethodId) => {
 
   return response.data;
 };
+
+export const createSetupIntent = async () => {
+  const response = await API.post('/payment-methods/setup-intent/');
+  return response.data;
+};
