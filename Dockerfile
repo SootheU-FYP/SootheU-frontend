@@ -3,8 +3,8 @@ FROM node:25-alpine AS build
 WORKDIR /app
 
 #Install dependencies
-COPY package.json .
-RUN npm install
+COPY package*.json ./
+RUN npm ci
 
 #Copy the rest of the application code and build it
 COPY . .
