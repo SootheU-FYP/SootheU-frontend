@@ -306,8 +306,7 @@ export default function AppointmentDetail() {
               size="lg"
               className="w-full flex justify-center py-3 rounded-full font-semibold"
               onClick={() => {
-                // place your start call logic here
-                alert('Starting video call (mock)');
+                navigate(`/sessions/${appointment?.appointment_session_id}`);
               }}
             >
               <span className="inline-block mr-2">
