@@ -5,7 +5,6 @@ import AuthForm from '../../../components/AuthForm';
 import Questionnaire from '../../../components/Questionnaire';
 import ConsentForm from '../../../components/ConsentForm';
 import BreathingOrb from '../../../components/BreathingOrb';
-import { Leaf } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import API from '../../../utils/API';
 import { getApiErrorMessage } from '../../../utils/errorHandler';
@@ -139,7 +138,7 @@ const Auth = () => {
           <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>
         )}
         <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center">
-          <Leaf className="w-6 h-6 text-primary-foreground" />
+          <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-6 h-6 text-primary-foreground" />
         </div>
         {position === 'left' && (
           <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>

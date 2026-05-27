@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Leaf, Users, MessageSquare, LayoutDashboard, LogOut, ChevronRight } from 'lucide-react';
+import { Users, MessageSquare, LayoutDashboard, LogOut, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../../components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -28,7 +28,7 @@ export default function AdminLayout({ children, title, subtitle }) {
           <div className="flex items-center justify-between">
             <Link to="/admin" className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-primary-foreground" />
+                <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
                 <span className="text-xl font-bold font-display">SootheU</span>
@@ -64,11 +64,10 @@ export default function AdminLayout({ children, title, subtitle }) {
                 <Link
                   key={link.href}
                   to={link.href}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                    isActive
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
                       ? 'bg-primary text-primary-foreground'
                       : 'text-slate-300 hover:bg-slate-700 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-5 h-5" />
                   <span className="font-medium">{link.label}</span>

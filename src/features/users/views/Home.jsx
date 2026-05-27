@@ -9,7 +9,6 @@ import {
   Shield,
   Users,
   ArrowRight,
-  Leaf,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -580,7 +579,7 @@ const Home = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <motion.div className="flex items-center gap-3" whileHover={{ scale: 1.05 }}>
               <div className="w-10 h-10 rounded-xl gradient-lavender flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-primary-foreground" />
+                <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-5 h-5 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold font-display text-foreground">SootheU</span>
             </motion.div>
