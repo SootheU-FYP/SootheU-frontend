@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+
 export default function AddPaymentMethod() {
-  const [method, setMethod] = useState('Card');
   const navigate = useNavigate();
   return (
     <PageLayout>
@@ -37,22 +36,6 @@ export default function AddPaymentMethod() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="space-y-4">
-            <div className="flex gap-2">
-              <Button
-                variant={`${method === 'Card' ? 'lavender' : 'outline'}`}
-                className="w-1/2 rounded-lg"
-                onClick={() => setMethod('Card')}
-              >
-                Card
-              </Button>
-              <Button
-                variant={`${method === 'Bank' ? 'lavender' : 'outline'}`}
-                className="w-1/2 rounded-lg"
-                onClick={() => setMethod('Bank')}
-              >
-                Bank
-              </Button>
-            </div>
             <div>
               <label className="font-medium text-base">Card Holder Name</label>
               <input
@@ -95,7 +78,7 @@ export default function AddPaymentMethod() {
 
           {/* Right Column */}
           <div className="space-y-4">
-            <img src="/paymentMethod3.png" className="sm:h-[400px]" />
+            <img src="/paymentMethod.png" className="sm:h-[400px] md:ml-10" />
           </div>
         </div>
 
