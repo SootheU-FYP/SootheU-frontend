@@ -16,6 +16,7 @@ export default function SessionRoom() {
   const [sessionStatus, setSessionStatus] = useState('');
   const [joinLoading, setJoinLoading] = useState(true);
   const [endLoading, setEndLoading] = useState(false);
+  const [endSuccess, setEndSuccess] = useState(null);
   const [error, setError] = useState('');
 
   // Join the session as soon as this page opens.
@@ -72,13 +73,18 @@ export default function SessionRoom() {
       setEndLoading(true);
       setError('');
 
-      await endSession(sessionId);
+      const response = await endSession(sessionId);
 
-      // Tell the embedded Jitsi session to hang up.
+      // stop jitsi
       jitsiApiRef.current?.executeCommand?.('hangup');
 
-      // Send user back to appointments after ending.
-      navigate('/appointments');
+      // show success popup data
+      setEndSuccess(response);
+
+      // wait 3 seconds then navigate
+      setTimeout(() => {
+        navigate('/appointments');
+      }, 3000);
     } catch (err) {
       console.error('Failed to end session:', err);
       setError(extractErrorMessage(err));
@@ -138,6 +144,21 @@ export default function SessionRoom() {
 
   return (
     <PageLayout>
+      {endSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="bg-white rounded-2xl p-6 shadow-xl max-w-sm w-full text-center"
+          >
+            <div className="text-green-600 text-xl font-semibold">{endSuccess.message}</div>
+
+            <div className="text-sm text-muted-foreground mt-2">Status: {endSuccess.status}</div>
+
+            <div className="mt-4 text-xs text-gray-400">Redirecting in 3 seconds...</div>
+          </motion.div>
+        </div>
+      )}
       <div className="space-y-4">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-4">
