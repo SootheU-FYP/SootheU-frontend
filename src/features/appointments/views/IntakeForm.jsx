@@ -73,10 +73,28 @@ export default function IntakeForm() {
       navigate(`/appointments/${appointmentId}/book/payment`);
     } catch (err) {
       console.error('Failed to submit intake form:', err);
-      setError('Unable to save intake form. Please try again.');
+      setError(extractErrorMessage(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const extractErrorMessage = (err) => {
+    const errorData = err?.response?.data?.error || err?.response?.data;
+    const msg = errorData?.message;
+
+    // If message is an array (validation errors), join them or grab the first one
+    if (Array.isArray(msg)) {
+      return msg[0];
+    }
+
+    // If message is a direct string, return it
+    if (typeof msg === 'string') {
+      return msg;
+    }
+
+    // Fallback chain for network or generic errors
+    return err?.message || 'Unable to save intake form. Please try again.';
   };
 
   if (error) {

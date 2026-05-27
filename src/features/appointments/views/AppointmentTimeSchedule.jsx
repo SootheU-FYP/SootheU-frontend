@@ -109,11 +109,67 @@ export default function AppointmentTimeSchedule() {
       navigate(`/appointments/${appointmentId}/reschedule`);
     } catch (err) {
       console.error(err);
-      setError('Unable to save the selected slot.');
+      setError(extractErrorMessage(err));
     }
   };
 
+  const extractErrorMessage = (err) => {
+    const errorData = err?.response?.data?.error || err?.response?.data;
+    const msg = errorData?.message;
+
+    // If message is an array (validation errors), join them or grab the first one
+    if (Array.isArray(msg)) {
+      return msg[0];
+    }
+
+    // If message is a direct string, return it
+    if (typeof msg === 'string') {
+      return msg;
+    }
+
+    // Fallback chain for network or generic errors
+    return err?.message || 'Unable to save the selected slot.';
+  };
+
   const pageTitle = isReschedule ? 'Reschedule Appointment' : 'Book Appointment';
+  if (error) {
+    return (
+      <PageLayout>
+        <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate(-1)} className="p-2">
+              <FaCircleArrowLeft className="w-8 h-8 text-foreground cursor-pointer hover:scale-110 transition" />
+            </button>
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+                {pageTitle}
+              </h2>
+              <p className="text-muted-foreground text-lg mt-1">
+                Select time and day for your appointment
+              </p>
+            </div>
+          </div>
+        </Motion.div>
+
+        <Motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card rounded-3xl p-6"
+        >
+          <p className="text-red-500 text-center">{error}</p>
+          <Button
+            variant="lavender"
+            size="lg"
+            onClick={handleContinue}
+            className={`w-full py-3 rounded-full mt-4`}
+          >
+            Retry
+          </Button>
+        </Motion.div>
+      </PageLayout>
+    );
+  }
 
   return (
     <>
@@ -158,8 +214,6 @@ export default function AppointmentTimeSchedule() {
                   <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
                 </div>
               )}
-
-              {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
 
               {/* Render only slots that match the selected date */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
