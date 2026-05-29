@@ -1,16 +1,16 @@
-import React from 'react'
-import { motion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 function TherapistCard({ therapist, onClick }) {
-    const navigate = useNavigate()
-  const timeSlots = therapist.availability?.timeSlots || []
-  const visibleSlots = timeSlots.slice(0, 3)
+  const navigate = useNavigate();
+  const timeSlots = therapist.availability?.timeSlots || [];
+  const visibleSlots = timeSlots.slice(0, 3);
 
   const availabilityStatus =
-    therapist.availability?.days?.length > 0 ? 'Available' : 'Not Available'
+    therapist.availability?.days?.length > 0 ? 'Available' : 'Not Available';
 
-  const sessionDuration = therapist.availability?.sessionDuration || 'N/A'
-  const daysOfWeek = therapist.availability?.days?.join(', ') || 'Not specified'
+  const sessionDuration = therapist.availability?.sessionDuration || 'N/A';
+  const daysOfWeek = therapist.availability?.days?.join(', ') || 'Not specified';
 
   return (
     <motion.div
@@ -28,7 +28,6 @@ function TherapistCard({ therapist, onClick }) {
         sm:p-6
       "
     >
-
       {/* Verification Badge - Top Right */}
       {therapist.verified && (
         <div
@@ -41,13 +40,10 @@ function TherapistCard({ therapist, onClick }) {
             shadow-sm
           "
         >
-        <span className="text-sm">✓</span>
-        {therapist.verificationBadge || 'Verified'}
-      </div>
+          <span className="text-sm">✓</span>
+          {therapist.verificationBadge || 'Verified'}
+        </div>
       )}
-
-
-
 
       {/* Top hover gradient bar */}
       <div
@@ -79,26 +75,22 @@ function TherapistCard({ therapist, onClick }) {
           {/* Name + Title */}
           <div className="flex flex-col">
             <h3 className="text-lg font-bold text-foreground leading-tight">
-              {therapist.fullName || therapist.name}
+              {therapist.fullName || therapist.user.name}
             </h3>
 
             <p className="text-sm font-medium text-muted-foreground">
               {therapist.title || 'Therapist'}
+              {therapist.status ? ` • ${therapist.status}` : ''}
             </p>
           </div>
         </div>
       </div>
 
-
-      {/* Body */}
       <div className="flex-1">
-
         {/* Rating */}
         <div className="mb-4 flex items-center gap-2">
           <span className="text-lg">⭐</span>
-          <span className="font-semibold text-muted-foreground">
-            {therapist.rating || 'N/A'}
-          </span>
+          <span className="font-semibold text-muted-foreground">{therapist.rating || 'N/A'}</span>
           {therapist.totalReviews && (
             <span className="text-xs text-muted-foreground">
               ({therapist.totalReviews} reviews)
@@ -108,17 +100,20 @@ function TherapistCard({ therapist, onClick }) {
 
         {/* Specialities */}
         <div className="mb-4 flex flex-wrap gap-2">
-          {therapist.specialities?.slice(0, 3).map((spec, idx) => (
-            <span
-              key={idx}
-              className="
-                rounded-xl bg-secondary px-3 py-1
-                text-xs font-medium text-primary
-              "
-            >
-              {spec}
-            </span>
-          ))}
+          {therapist.specialities?.slice(0, 3).map((spec, idx) => {
+            const label = typeof spec === 'object' ? spec.name || spec.title || '' : spec;
+            return (
+              <span
+                key={idx}
+                className="
+                  rounded-xl bg-secondary px-3 py-1
+                  text-xs font-medium text-primary
+                "
+              >
+                {label}
+              </span>
+            );
+          })}
 
           {therapist.specialities?.length > 3 && (
             <span
@@ -149,23 +144,14 @@ function TherapistCard({ therapist, onClick }) {
             }
           />
 
-          <DetailRow
-            label="Session Duration"
-            value={`${sessionDuration} min`}
-          />
+          <DetailRow label="Session Duration" value={`${sessionDuration} min`} />
 
-          <DetailRow
-            label="Days"
-            value={daysOfWeek}
-            valueClass="text-right text-xs"
-          />
+          <DetailRow label="Days" value={daysOfWeek} valueClass="text-right text-xs" />
 
           {/* Time Slots */}
           {timeSlots.length > 0 && (
             <div className="flex items-start justify-between gap-2 pb-5 align-middle">
-              <span className="font-medium text-muted-foreground">
-                Time Slots:
-              </span>
+              <span className="font-medium text-muted-foreground">Time Slots:</span>
 
               <span className="flex flex-wrap justify-end gap-1 text-right">
                 {visibleSlots.map((slot, idx) => (
@@ -199,9 +185,7 @@ function TherapistCard({ therapist, onClick }) {
       <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4 sm:flex-row flex-col">
         <div>
           <div className="text-2xl font-bold text-foreground">
-            ${therapist.sessionFee ||
-              therapist.price?.replace('/session', '') ||
-              'N/A'}
+            ${therapist.sessionFee || therapist.price?.replace('/session', '') || 'N/A'}
           </div>
           <div className="text-xs text-muted-foreground">
             {therapist.currency || 'USD'} / session
@@ -223,7 +207,7 @@ function TherapistCard({ therapist, onClick }) {
         </motion.button>
       </div>
     </motion.div>
-  )
+  );
 }
 
 /* Reusable row */
@@ -231,11 +215,9 @@ function DetailRow({ label, value, valueClass = '' }) {
   return (
     <div className="flex items-center justify-between">
       <span className="font-medium text-muted-foreground">{label}:</span>
-      <span className={`font-semibold text-primary ${valueClass}`}>
-        {value}
-      </span>
+      <span className={`font-semibold text-primary ${valueClass}`}>{value}</span>
     </div>
-  )
+  );
 }
 
-export default TherapistCard
+export default TherapistCard;

@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import AuthForm from '../../../components/AuthForm';
-import Questionnaire from '../../../components/Questionnaire';
+import EmailSignupStep from '../../../components/signup/EmailSignupStep';
+import OtpVerificationStep from '../../../components/signup/OtpVerificationStep';
+import RegistrationDetailsStep from '../../../components/signup/RegistrationDetailsStep';
 import ConsentForm from '../../../components/ConsentForm';
+import Questionnaire from '../../../components/Questionnaire';
 import BreathingOrb from '../../../components/BreathingOrb';
 import { useAuth } from '../../../context/AuthContext';
 import API from '../../../utils/API';
@@ -11,9 +14,16 @@ import { getApiErrorMessage } from '../../../utils/errorHandler';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [signupStep, setSignupStep] = useState('form');
-  const [formData, setFormData] = useState(null);
-  const [questionnaireData, setQuestionnaireData] = useState(null);
+  const [signupStep, setSignupStep] = useState('email');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [verificationToken, setVerificationToken] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [password, setPassword] = useState('');
+  const [signupRole, setSignupRole] = useState('CLIENT');
+  const [otpExpiry, setOtpExpiry] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [signupError, setSignupError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
@@ -22,14 +32,12 @@ const Auth = () => {
 
   const handleFormSubmit = async (data) => {
     try {
-      // LOGIN
       if (isLogin) {
-        const response = await API.post('/user/login/', {
+        const response = await API.post('/api/user/login/', {
           email: data.email,
           password: data.password,
         });
 
-        // Send backend response to context
         login(response.data);
 
         const role = response.data.user.role;
@@ -44,76 +52,209 @@ const Auth = () => {
           });
         }
       }
-
-      // SIGNUP
-      else {
-        setFormData(data);
-
-        setSignupStep('questionnaire');
-      }
     } catch (error) {
       console.error('Authentication failed:', error);
       alert(getApiErrorMessage(error, 'Authentication failed'));
     }
   };
 
-  const handleQuestionnaireComplete = (answers) => {
-    setQuestionnaireData(answers);
-    setSignupStep('consent');
+  const resetSignupState = () => {
+    setSignupEmail('');
+    setOtpCode('');
+    setVerificationToken('');
+    setFullName('');
+    setPassword('');
+    setSignupRole('CLIENT');
+    setOtpExpiry(null);
+    setSignupError('');
+    setIsSubmitting(false);
   };
 
-  const handleQuestionnaireBack = () => {
-    setSignupStep('form');
-  };
+  const handleSendOtp = async (email) => {
+    if (!email) {
+      setSignupError('Please enter a valid email address.');
+      return;
+    }
 
-  const handleConsentComplete = async (consents) => {
     try {
-      const userRole = formData.role === 'USER' ? 'CLIENT' : formData.role || 'CLIENT';
-
-      const response = await API.post('/user/register/', {
-        email: formData.email,
-        password: formData.password,
-        name: formData.name,
-        role: userRole,
-      });
-
-      login(response.data);
-
-      if (userRole === 'THERAPIST') {
-        navigate('/therapist/register', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      setIsSubmitting(true);
+      setSignupError('');
+      await API.post('/api/user/otp/send/', { email });
+      setSignupEmail(email);
+      setOtpCode('');
+      setOtpExpiry(Date.now() + 15 * 60 * 1000);
+      setSignupStep('otp');
     } catch (error) {
-      console.error('Registration failed:', error);
-      alert(getApiErrorMessage(error, 'Registration failed'));
+      console.error('Send OTP failed:', error);
+      setSignupError(getApiErrorMessage(error, 'Unable to send OTP.'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleConsentBack = () => {
+  const handleVerifyOtp = async () => {
+    if (!otpCode || otpCode.length !== 6) {
+      setSignupError('Please enter the 6-digit OTP.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setSignupError('');
+      const response = await API.post('/api/user/otp/verify/', {
+        email: signupEmail,
+        otp_code: otpCode,
+      });
+
+      setVerificationToken(response.data?.verification_token || response.data?.token || '');
+      setSignupStep('details');
+    } catch (error) {
+      console.error('OTP verification failed:', error);
+      setSignupError(getApiErrorMessage(error, 'Incorrect OTP.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!signupEmail) {
+      setSignupError('Please enter your email again to resend OTP.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setSignupError('');
+      await API.post('/api/user/otp/send/', { email: signupEmail });
+      setOtpExpiry(Date.now() + 15 * 60 * 1000);
+      setOtpCode('');
+      setSignupError('OTP resent successfully.');
+    } catch (error) {
+      console.error('Resend OTP failed:', error);
+      setSignupError(getApiErrorMessage(error, 'Unable to resend OTP.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleOtpExpired = () => {
+    setSignupError('Your OTP has expired. Please resend a new code.');
+  };
+
+  const handleRegister = async () => {
+    if (!fullName || password.length < 8) {
+      setSignupError('Please enter your full name and a password with at least 8 characters.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setSignupError('');
+      const payload = {
+        email: signupEmail,
+        name: fullName,
+        password,
+        role: signupRole,
+      };
+
+      if (verificationToken) {
+        payload.verification_token = verificationToken;
+      }
+
+      const response = await API.post('/api/user/register/', payload);
+      const responseData = response.data;
+      if (responseData?.tokens && responseData?.user) {
+        login(responseData);
+      } else if (responseData?.user && responseData?.access) {
+        login({
+          tokens: {
+            access: responseData.access,
+            refresh: responseData.refresh,
+          },
+          user: responseData.user,
+        });
+      }
+      setSignupStep('consent');
+    } catch (error) {
+      console.error('Registration failed:', error);
+      setSignupError(getApiErrorMessage(error, 'Registration failed.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConsentComplete = () => {
+    if (signupRole === 'THERAPIST') {
+      navigate('/therapist/register', { replace: true });
+      return;
+    }
+
     setSignupStep('questionnaire');
   };
 
+  const handleConsentBack = () => {
+    setSignupStep('details');
+  };
+
   const toggleMode = () => {
-    setIsLogin(!isLogin);
-    setSignupStep('form');
-    setFormData(null);
-    setQuestionnaireData(null);
+    const nextLogin = !isLogin;
+    setIsLogin(nextLogin);
+    resetSignupState();
+    setSignupStep('email');
   };
 
   const renderSignupContent = () => {
     switch (signupStep) {
-      case 'questionnaire':
+      case 'otp':
         return (
-          <Questionnaire
-            onComplete={handleQuestionnaireComplete}
-            onBack={handleQuestionnaireBack}
+          <OtpVerificationStep
+            email={signupEmail}
+            otp={otpCode}
+            onOtpChange={setOtpCode}
+            onVerify={handleVerifyOtp}
+            onResend={handleResendOtp}
+            onBack={() => setSignupStep('email')}
+            expiresAt={otpExpiry}
+            onExpire={handleOtpExpired}
+            isSubmitting={isSubmitting}
+            error={signupError}
+          />
+        );
+      case 'details':
+        return (
+          <RegistrationDetailsStep
+            fullName={fullName}
+            password={password}
+            role={signupRole}
+            onNameChange={setFullName}
+            onPasswordChange={setPassword}
+            onRoleChange={setSignupRole}
+            onSubmit={handleRegister}
+            onBack={() => setSignupStep('otp')}
+            isSubmitting={isSubmitting}
+            error={signupError}
           />
         );
       case 'consent':
         return <ConsentForm onComplete={handleConsentComplete} onBack={handleConsentBack} />;
+      case 'questionnaire':
+        return (
+          <Questionnaire
+            onComplete={() => navigate('/dashboard', { replace: true })}
+            onBack={() => setSignupStep('consent')}
+          />
+        );
       default:
-        return <AuthForm isLogin={isLogin} onSubmit={handleFormSubmit} onToggleMode={toggleMode} />;
+        return (
+          <EmailSignupStep
+            email={signupEmail}
+            onEmailChange={setSignupEmail}
+            onSubmit={handleSendOtp}
+            isSubmitting={isSubmitting}
+            error={signupError}
+            onSwitchToLogin={toggleMode}
+          />
+        );
     }
   };
 
@@ -138,7 +279,11 @@ const Auth = () => {
           <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>
         )}
         <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center">
-          <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-6 h-6 text-primary-foreground" />
+          <img
+            src="/sootheu-logo.svg"
+            alt="SootheU logo"
+            className="w-6 h-6 text-primary-foreground"
+          />
         </div>
         {position === 'left' && (
           <span className="text-xl font-bold font-display text-primary-foreground">SootheU</span>
@@ -160,34 +305,22 @@ const Auth = () => {
               <br />
               but in rising every time we fall."
             </>
-          ) : signupStep === 'questionnaire' ? (
-            <>
-              "Knowing yourself is the beginning
-              <br />
-              of all wisdom."
-            </>
-          ) : signupStep === 'consent' ? (
-            <>
-              "Your privacy and trust
-              <br />
-              are our highest priorities."
-            </>
+          ) : signupStep === 'otp' ? (
+            <>"A verified email is your first step toward a secure, supported journey."</>
+          ) : signupStep === 'details' ? (
+            <>"Take a moment to personalize your account with your name and password."</>
           ) : (
-            <>
-              "You don't have to control your thoughts.
-              <br />
-              You just have to stop letting them control you."
-            </>
+            <>"Your privacy and trust are our highest priorities."</>
           )}
         </p>
         <p className="text-primary-foreground/60 mt-2 text-sm">
           {isLogin
             ? '— Nelson Mandela'
-            : signupStep === 'questionnaire'
-              ? '— Aristotle'
-              : signupStep === 'consent'
+            : signupStep === 'otp'
+              ? '— SootheU Team'
+              : signupStep === 'details'
                 ? '— SootheU Team'
-                : '— Dan Millman'}
+                : '— SootheU Team'}
         </p>
       </motion.div>
     </motion.div>
@@ -195,7 +328,7 @@ const Auth = () => {
 
   const FormPanel = () => (
     <motion.div
-      key={`form-${signupStep}`}
+      key={isLogin ? 'login-panel' : 'signup-panel'}
       initial={{ opacity: 0, x: isLogin ? 50 : -50 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: isLogin ? -50 : 50 }}
