@@ -47,7 +47,7 @@ export const normalizeTherapist = (item) => {
 
 export const therapistsApi = {
   getAll: async () => {
-    const response = await API.get('/api/therapist/profile/all/');
+    const response = await API.get('/therapist/profile/all/');
     const data = response.data;
 
     if (Array.isArray(data)) {

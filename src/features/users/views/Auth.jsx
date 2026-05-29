@@ -33,7 +33,7 @@ const Auth = () => {
   const handleFormSubmit = async (data) => {
     try {
       if (isLogin) {
-        const response = await API.post('/api/user/login/', {
+        const response = await API.post('/user/login/', {
           email: data.email,
           password: data.password,
         });
@@ -79,7 +79,7 @@ const Auth = () => {
     try {
       setIsSubmitting(true);
       setSignupError('');
-      await API.post('/api/user/otp/send/', { email });
+      await API.post('/user/otp/send/', { email });
       setSignupEmail(email);
       setOtpCode('');
       setOtpExpiry(Date.now() + 15 * 60 * 1000);
@@ -101,7 +101,7 @@ const Auth = () => {
     try {
       setIsSubmitting(true);
       setSignupError('');
-      const response = await API.post('/api/user/otp/verify/', {
+      const response = await API.post('/user/otp/verify/', {
         email: signupEmail,
         otp_code: otpCode,
       });
@@ -125,7 +125,7 @@ const Auth = () => {
     try {
       setIsSubmitting(true);
       setSignupError('');
-      await API.post('/api/user/otp/send/', { email: signupEmail });
+      await API.post('/user/otp/send/', { email: signupEmail });
       setOtpExpiry(Date.now() + 15 * 60 * 1000);
       setOtpCode('');
       setSignupError('OTP resent successfully.');
@@ -161,7 +161,7 @@ const Auth = () => {
         payload.verification_token = verificationToken;
       }
 
-      const response = await API.post('/api/user/register/', payload);
+      const response = await API.post('/user/register/', payload);
       const responseData = response.data;
       if (responseData?.tokens && responseData?.user) {
         login(responseData);
