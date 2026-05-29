@@ -37,11 +37,21 @@ const buttonVariants = cva(
 );
 
 const Button = React.forwardRef(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, type, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
-    return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
-    );
+    const computedProps = {
+      className: cn(buttonVariants({ variant, size, className })),
+      ref,
+      ...props,
+    };
+
+    if (Comp === 'button') {
+      computedProps.type = type ?? 'button';
+    } else if (type) {
+      computedProps.type = type;
+    }
+
+    return <Comp {...computedProps} />;
   }
 );
 Button.displayName = 'Button';

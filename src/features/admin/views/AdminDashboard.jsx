@@ -1,13 +1,24 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users, MessageSquare, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import {
+  Users,
+  MessageSquare,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AdminLayout from './AdminLayout';
-import { pendingTherapists, feedbackItems } from '../adminData';
+import { therapistsApi } from '../api/therapistsApi';
+import { feedbackApi } from '../api/feedbackApi';
+import { getApiErrorMessage } from '../../../utils/errorHandler';
 
 /* =========================
    Reusable Stat Card
 ========================= */
-const StatCard = ({ title, value, icon: Icon, delay }) => {
+const StatCard = ({ title, value, icon: Icon, delay, loading = false }) => {
   const IconTag = Icon;
   return (
     <motion.div
@@ -19,7 +30,9 @@ const StatCard = ({ title, value, icon: Icon, delay }) => {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="text-3xl font-bold text-foreground mt-1">{value}</p>
+          <p className="text-3xl font-bold text-foreground mt-1">
+            {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : value}
+          </p>
         </div>
 
         <div className="w-12 h-12 rounded-xl gradient-lavender flex items-center justify-center shadow-soft">
@@ -34,20 +47,78 @@ const StatCard = ({ title, value, icon: Icon, delay }) => {
    Admin Dashboard
 ========================= */
 export default function AdminDashboard() {
-  const unreadFeedback = feedbackItems.filter((f) => f.status === 'unread').length;
+  const [therapists, setTherapists] = useState([]);
+  const [feedbackItems, setFeedbackItems] = useState([]);
+  const [loadingTherapists, setLoadingTherapists] = useState(true);
+  const [loadingFeedback, setLoadingFeedback] = useState(true);
+  const [error, setError] = useState(null);
 
-  const pendingCount = pendingTherapists.length;
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setError(null);
+        const [therapistData, feedbackData] = await Promise.all([
+          therapistsApi.getPendingTherapists(),
+          feedbackApi.getAllFeedback(),
+        ]);
+        setTherapists(Array.isArray(therapistData) ? therapistData : therapistData.results || []);
+        setFeedbackItems(Array.isArray(feedbackData) ? feedbackData : feedbackData.results || []);
+      } catch (err) {
+        console.error('Error fetching admin data:', err);
+        setError(getApiErrorMessage(err, 'Failed to load dashboard data'));
+      } finally {
+        setLoadingTherapists(false);
+        setLoadingFeedback(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const unreadFeedback = feedbackItems.filter((f) => f.status === 'received').length;
+  const pendingCount = therapists.length;
 
   return (
     <AdminLayout title="Admin Dashboard" subtitle="Overview of platform activity">
+      {error && (
+        <div className="mb-6 flex items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          {error}
+        </div>
+      )}
+
       {/* =========================
          KPI Cards
       ========================= */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard title="Pending Therapists" value={pendingCount} icon={Clock} delay={0.1} />
-        <StatCard title="Unread Feedback" value={unreadFeedback} icon={MessageSquare} delay={0.2} />
-        <StatCard title="Total Therapists" value={12} icon={Users} delay={0.3} />
-        <StatCard title="Active Users" value={284} icon={CheckCircle} delay={0.4} />
+        <StatCard
+          title="Pending Therapists"
+          value={pendingCount}
+          icon={Clock}
+          delay={0.1}
+          loading={loadingTherapists}
+        />
+        <StatCard
+          title="Unread Feedback"
+          value={unreadFeedback}
+          icon={MessageSquare}
+          delay={0.2}
+          loading={loadingFeedback}
+        />
+        <StatCard
+          title="Total Feedback"
+          value={feedbackItems.length}
+          icon={Users}
+          delay={0.3}
+          loading={loadingFeedback}
+        />
+        <StatCard
+          title="In Progress"
+          value={feedbackItems.filter((f) => f.status === 'in_progress').length}
+          icon={CheckCircle}
+          delay={0.4}
+          loading={loadingFeedback}
+        />
       </div>
 
       {/* =========================
@@ -72,18 +143,39 @@ export default function AdminDashboard() {
           </div>
 
           <div className="space-y-3">
-            {pendingTherapists.slice(0, 3).map((therapist) => (
+            {therapists.slice(0, 3).map((therapist) => (
               <div
                 key={therapist.id}
                 className="flex items-center gap-4 p-3 rounded-xl bg-primary/10"
               >
                 <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
-                  <Users className="w-5 h-5 text-primary" />
+                  <span className="text-primary font-semibold text-sm">
+                    {(
+                      therapist.user?.name ||
+                      therapist.name ||
+                      therapist.full_name ||
+                      therapist.user_name ||
+                      '?'
+                    )
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')}
+                  </span>
                 </div>
 
                 <div className="flex-1">
-                  <p className="font-medium text-foreground">{therapist.name}</p>
-                  <p className="text-sm text-muted-foreground">{therapist.specialization}</p>
+                  <p className="font-medium text-foreground">
+                    {therapist.user?.name ||
+                      therapist.name ||
+                      therapist.full_name ||
+                      therapist.user_name}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {therapist.specializations ||
+                      therapist.specialization ||
+                      therapist.specialities?.join(', ') ||
+                      'N/A'}
+                  </p>
                 </div>
 
                 <span className="px-2 py-1 rounded-full bg-amber-100 text-amber-600 text-xs font-medium">
@@ -112,21 +204,21 @@ export default function AdminDashboard() {
             {feedbackItems.slice(0, 3).map((item) => (
               <div key={item.id} className="flex items-center gap-4 p-3 rounded-xl bg-primary/10">
                 <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
-                  {item.type === 'help' ? (
-                    <AlertTriangle className="w-5 h-5 text-destructive" />
-                  ) : (
-                    <MessageSquare className="w-5 h-5 text-primary" />
-                  )}
+                  <MessageSquare className="w-5 h-5 text-primary" />
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground truncate">{item.subject}</p>
-                  <p className="text-sm text-muted-foreground">{item.userName}</p>
+                  <p className="font-medium text-foreground truncate">
+                    {item.subject || item.title}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {item.user_name || item.userName || item.name}
+                  </p>
                 </div>
 
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    item.status === 'unread'
+                    item.status === 'received'
                       ? 'bg-blue-400 text-white'
                       : item.status === 'resolved'
                         ? 'bg-primary-light text-primary-dark'

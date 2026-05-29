@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '../components/ui/button';
-import { Leaf, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
@@ -32,7 +32,7 @@ const Navbar = () => {
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-xl gradient-lavender flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-shadow">
-              <Leaf className="w-5 h-5 text-primary-foreground" />
+              <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold font-display text-foreground">SootheU</span>
           </Link>

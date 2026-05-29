@@ -2,7 +2,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import {
-  Leaf,
   Menu,
   X,
   Home,
@@ -86,7 +85,7 @@ const AppNavbar = () => {
             className="flex items-center gap-3 group"
           >
             <div className="w-10 h-10 rounded-xl gradient-lavender flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-shadow">
-              <Leaf className="w-5 h-5 text-primary-foreground" />
+              <img src="/sootheu-logo.svg" alt="SootheU logo" className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold font-display text-foreground">SootheU</span>
           </Link>
@@ -98,11 +97,10 @@ const AppNavbar = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium font-display ${
-                    isActive(link.href)
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium font-display ${isActive(link.href)
                       ? 'bg-primary/10 text-primary'
                       : 'text-muted-foreground hover:text-primary hover:bg-primary/5'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4" />
                   {link.label}
@@ -205,11 +203,10 @@ const AppNavbar = () => {
                   <Link
                     key={link.label}
                     to={link.href}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium font-display ${
-                      isActive(link.href)
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium font-display ${isActive(link.href)
                         ? 'bg-primary/10 text-primary'
                         : 'text-muted-foreground hover:text-primary hover:bg-primary/5'
-                    }`}
+                      }`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <Icon className="w-5 h-5" />

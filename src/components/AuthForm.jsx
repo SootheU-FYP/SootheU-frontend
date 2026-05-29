@@ -194,7 +194,6 @@
 
 // export default AuthForm;
 
-
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
@@ -210,7 +209,12 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode, isSubmitting = false, error
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ email, password, name: isLogin ? undefined : name, role });
+    onSubmit({
+      email,
+      password,
+      name: isLogin ? undefined : name,
+      ...(isLogin ? {} : { role }),
+    });
   };
 
   return (
@@ -274,7 +278,11 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode, isSubmitting = false, error
           </motion.div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
           <div className="relative">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
@@ -288,7 +296,11 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode, isSubmitting = false, error
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
           <div className="relative">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
@@ -309,38 +321,49 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode, isSubmitting = false, error
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
-          <label className="block text-sm font-medium text-muted-foreground mb-2">I am a</label>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setRole('CLIENT')}
-              className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'CLIENT'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Users className="w-5 h-5" />
-              <span className="font-medium">User</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('THERAPIST')}
-              className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'THERAPIST'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <UserCog className="w-5 h-5" />
-              <span className="font-medium">Therapist</span>
-            </button>
-          </div>
-        </motion.div>
+        {!isLogin && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45 }}
+          >
+            <label className="block text-sm font-medium text-muted-foreground mb-2">I am a</label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setRole('CLIENT')}
+                className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                  role === 'CLIENT'
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Users className="w-5 h-5" />
+                <span className="font-medium">User</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole('THERAPIST')}
+                className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                  role === 'THERAPIST'
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <UserCog className="w-5 h-5" />
+                <span className="font-medium">Therapist</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
 
         {isLogin && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="text-right">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-right"
+          >
             <button
               type="button"
               className="text-sm text-primary hover:text-primary-dark transition-colors font-medium"
@@ -350,8 +373,18 @@ const AuthForm = ({ isLogin, onSubmit, onToggleMode, isSubmitting = false, error
           </motion.div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-          <Button type="submit" variant="lavender" size="lg" className="w-full group" disabled={isSubmitting}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          <Button
+            type="submit"
+            variant="lavender"
+            size="lg"
+            className="w-full group"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />

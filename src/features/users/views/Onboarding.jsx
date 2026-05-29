@@ -10,12 +10,12 @@ const Onboarding = () => {
     if (step < 2) {
       setStep(step + 1);
     } else {
-      navigate('/auth');
+      navigate('/dashboard');
     }
   };
 
   const handleSkip = () => {
-    navigate('/auth');
+    navigate('/dashboard');
   };
 
   return <OnboardingScreen step={step} onNext={handleNext} onSkip={handleSkip} />;
