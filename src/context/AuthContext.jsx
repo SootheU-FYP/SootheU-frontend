@@ -92,9 +92,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Role Checks
-  const isAdmin = user?.role === 'ADMIN';
+  const isAdmin = user?.role?.toString().toUpperCase() === 'ADMIN';
 
-  const isTherapist = user?.role === 'THERAPIST';
+  const isTherapist = user?.role?.toString().toUpperCase() === 'THERAPIST';
 
   // Authentication Check
   const isAuthenticated = !!user;
