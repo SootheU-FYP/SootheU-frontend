@@ -33,6 +33,11 @@ export const moodTrackerController = {
     };
   },
 
+  async addEntry(payload) {
+    const response = await API.post('/mood-trackers/add/', payload);
+    return response.data;
+  },
+
   async getNotes(emotion, period) {
     const response = await API.get('/mood-trackers/notes/', {
       params: { emotion, period },
