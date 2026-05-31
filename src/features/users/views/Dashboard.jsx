@@ -56,6 +56,7 @@ const moods = [
 const Dashboard = () => {
   const [selectedMood, setSelectedMood] = useState(null);
   const [note, setNote] = useState('');
+  const [intensity, setIntensity] = useState(3);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -66,14 +67,14 @@ const Dashboard = () => {
     return 'Good evening';
   };
 
-  // ✅ Save entry to backend
+  // Save entry to backend
   const handleSaveEntry = async () => {
     if (!selectedMood) return;
     try {
       await API.post('/mood-trackers/add/', {
         emotion: selectedMood, // one of Joy, Sadness, Anger, Fear, Neutral
         mood_bucket: 'okay', // you can map UI buckets if needed, defaulting to "okay"
-        intensity: 5, // could be slider input; here fixed at 5
+        intensity: intensity, // 1-5 scale
         note: note || '', // optional note
       });
       setNote('');
@@ -145,8 +146,24 @@ const Dashboard = () => {
             >
               <p className="text-muted-foreground mb-4">
                 You're feeling <span className="text-primary font-semibold">{selectedMood}</span>{' '}
-                today. Would you like to add a note?
+                today. Would you like to add a note and intensity?
               </p>
+
+              {/* Intensity slider */}
+              <div className="mb-4">
+                <label className="block text-sm text-muted-foreground mb-2">
+                  Intensity: {intensity}/5
+                </label>
+                <input
+                  type="range"
+                  min="1"
+                  max="5"
+                  value={intensity}
+                  onChange={(e) => setIntensity(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+
               <div className="flex gap-3">
                 <input
                   type="text"
