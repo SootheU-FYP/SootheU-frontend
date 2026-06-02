@@ -614,11 +614,13 @@ import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { useToast } from '../../../hooks/use-toast';
 import { profileApi } from '../api/profileApi';
+import { therapistsApi } from '../api/therapistsApi';
 import {
   Mail, Clock, Save, Camera, Plus, X,
   DollarSign, Award, Languages, BookOpen,
   Loader2, CheckCircle, AlertCircle, ClipboardList, Lock,
 } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -796,6 +798,8 @@ export default function TherapistSettingsPage() {
   const [profDetails, setProfDetails]       = useState('');
   const [sessionCharge, setSessionCharge]   = useState('');
   const [sessionDuration, setSessionDuration] = useState('45');
+  const [slots, setSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
   // tags
   const [specialities, setSpecialities] = useState([]);
@@ -818,6 +822,16 @@ export default function TherapistSettingsPage() {
       setSessionDuration(String(p.session_duration || 45));
       setSpecialities((p.specialities || []).map((s) => s.name));
       setLanguages((p.languages   || []).map((l) => l.name));
+      // load therapist slots
+      setLoadingSlots(true);
+      try {
+        const s = await therapistsApi.getMySlots();
+        setSlots(Array.isArray(s) ? s : (s.results || []));
+      } catch (slotErr) {
+        console.error('Failed to load slots', slotErr);
+      } finally {
+        setLoadingSlots(false);
+      }
     } catch (err) {
       const msg = err.response?.data?.detail || 'Failed to load profile.';
       setLoadError(msg);
@@ -1047,7 +1061,7 @@ export default function TherapistSettingsPage() {
                 {/* Session charge */}
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-                    Session Fee (USD)
+                    Session Fee (PKR)
                   </label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -1065,7 +1079,7 @@ export default function TherapistSettingsPage() {
                 </div>
 
                 {/* Session duration */}
-                <div>
+                {/* <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5">
                     Session Duration
                   </label>
@@ -1085,11 +1099,11 @@ export default function TherapistSettingsPage() {
                       <option value="90">90 minutes</option>
                     </select>
                   </div>
-                </div>
+                </div> */}
               </div>
 
               {/* Bio */}
-              <div>
+              {/* <div>
                 <label className="block text-xs font-medium text-muted-foreground mb-1.5">
                   Professional Bio
                 </label>
@@ -1104,7 +1118,7 @@ export default function TherapistSettingsPage() {
                              disabled:opacity-60"
                   placeholder="Describe your background, approach and areas of expertise…"
                 />
-              </div>
+              </div> */}
 
               {/* Read-only info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1118,14 +1132,14 @@ export default function TherapistSettingsPage() {
                   </div>
                   <Lock className="w-3.5 h-3.5 text-muted-foreground ml-auto shrink-0" />
                 </div>
-                <div className="rounded-xl bg-muted/50 px-3 py-2.5 flex items-center gap-2">
+                {/* <div className="rounded-xl bg-muted/50 px-3 py-2.5 flex items-center gap-2">
                   <div>
                     <p className="text-[10px] text-muted-foreground">Subscription</p>
                     <p className="text-sm font-medium text-foreground capitalize">
                       {profile?.subscription_type || 'basic'}
                     </p>
                   </div>
-                </div>
+                </div> */}
               </div>
 
               <Button
@@ -1193,6 +1207,46 @@ export default function TherapistSettingsPage() {
                   : <><Save className="w-3.5 h-3.5 mr-1.5" />Save Languages</>}
               </Button>
             </div>
+          </Card>
+
+          {/* Therapist-created slots */}
+          <Card>
+            <SectionTitle icon={Calendar}>My Time Slots</SectionTitle>
+            {loadingSlots ? (
+              <p className="text-sm text-muted-foreground">Loading slots…</p>
+            ) : (
+              <div className="space-y-3">
+                {slots.length === 0 && (
+                  <p className="text-sm text-muted-foreground">No slots created yet.</p>
+                )}
+                {slots.map((slot) => (
+                  <div key={slot.id} className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-2">
+                    <div>
+                      <p className="text-sm font-medium">{new Date(slot.start_time).toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">{slot.duration} minutes</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={async () => {
+                          try {
+                            await therapistsApi.deleteSlot(slot.id);
+                            setSlots((s) => s.filter((x) => x.id !== slot.id));
+                            toast({ title: 'Deleted', description: 'Slot removed.' });
+                          } catch (err) {
+                            toast({ title: 'Delete failed', description: extractMsg(err), variant: 'destructive' });
+                          }
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
 
           {/* Education summary (read-only — edit via registration) */}

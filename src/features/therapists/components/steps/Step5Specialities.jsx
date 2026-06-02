@@ -1,33 +1,26 @@
-// import React, { useState, useMemo, useEffect } from 'react';
-// import { X, ChevronDown } from 'lucide-react';
+// import React, { useState, useMemo } from 'react';
+// import { X } from 'lucide-react';
+// import AvailabilityManager from '../AvailabilityManager';
 
 // const SPECIALITIES_LIST = [
-//   'OCD','PTSD','Anxiety Disorders','Depression','Bipolar Disorder','ADHD',
-//   'Trauma','Eating Disorders','Substance Abuse','Personality Disorders',
-//   'Schizophrenia','Autism Spectrum','Learning Disabilities','Grief and Loss',
-//   'Relationship Issues','Family Therapy','Couples Therapy','Child Psychology',
-//   'Adolescent Psychology','Geriatric Psychology','Stress Management',
-//   'Anger Management','Sleep Disorders','Phobias','Panic Disorders',
+//   'OCD', 'PTSD', 'Anxiety Disorders', 'Depression', 'Bipolar Disorder', 'ADHD',
+//   'Trauma', 'Eating Disorders', 'Substance Abuse', 'Personality Disorders',
+//   'Schizophrenia', 'Autism Spectrum', 'Learning Disabilities', 'Grief and Loss',
+//   'Relationship Issues', 'Family Therapy', 'Couples Therapy', 'Child Psychology',
+//   'Adolescent Psychology', 'Geriatric Psychology', 'Stress Management',
+//   'Anger Management', 'Sleep Disorders', 'Phobias', 'Panic Disorders',
 // ];
 
 // const LANGUAGES_LIST = [
-//   'English','Urdu','Arabic','French','Spanish','German',
-//   'Chinese','Hindi','Punjabi','Pashto','Sindhi','Balochi',
-//   'Turkish','Persian','Russian','Japanese','Korean','Other',
+//   'English', 'Urdu', 'Arabic', 'French', 'Spanish', 'German',
+//   'Chinese', 'Hindi', 'Punjabi', 'Pashto', 'Sindhi', 'Balochi',
+//   'Turkish', 'Persian', 'Russian', 'Japanese', 'Korean', 'Other',
 // ];
-
-// const MONTHS = [
-//   'January','February','March','April','May','June',
-//   'July','August','September','October','November','December',
-// ];
-// const WEEK_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-// const TIME_PERIODS = ['Morning','Noon','Afternoon','Evening','Night'];
-// const SESSION_DURATIONS = ['15','30','45','60'];
 
 // // ─── Combobox tag input ──────────────────────────────────────────────────────
-// function TagCombobox({ label, value = [], onChange, suggestions, placeholder, required }) {
-//   const [input, setInput]   = useState('');
-//   const [open, setOpen]     = useState(false);
+// function TagCombobox({ label, value = [], onChange, suggestions, placeholder, required, error }) {
+//   const [input, setInput] = useState('');
+//   const [open, setOpen] = useState(false);
 
 //   const filtered = useMemo(() =>
 //     input
@@ -38,12 +31,18 @@
 
 //   const add = (item) => {
 //     if (!value.includes(item)) onChange([...value, item]);
-//     setInput(''); setOpen(false);
+//     setInput('');
+//     setOpen(false);
 //   };
+
 //   const addCustom = () => {
 //     const t = input.trim();
-//     if (t && !value.includes(t)) { onChange([...value, t]); setInput(''); }
+//     if (t && !value.includes(t)) {
+//       onChange([...value, t]);
+//       setInput('');
+//     }
 //   };
+
 //   const remove = (item) => onChange(value.filter((v) => v !== item));
 
 //   return (
@@ -52,19 +51,24 @@
 //         {label}{required && <span className="text-destructive ml-0.5">*</span>}
 //       </label>
 
-//       {/* Tags + input */}
 //       <div
-//         className="flex flex-wrap gap-2 p-2.5 border-2 border-border rounded-xl bg-background
-//                    min-h-[48px] cursor-text focus-within:border-primary transition"
-//         onClick={() => { setOpen(true); }}
+//         className={`flex flex-wrap gap-2 p-2.5 border-2 rounded-xl bg-background
+//                    min-h-[48px] cursor-text focus-within:border-primary transition
+//                    ${error ? 'border-destructive' : 'border-border'}`}
+//         onClick={() => setOpen(true)}
 //       >
 //         {value.map((v) => (
-//           <span key={v}
-//                 className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary
-//                            text-primary-foreground text-xs font-medium">
+//           <span
+//             key={v}
+//             className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary
+//                        text-primary-foreground text-xs font-medium"
+//           >
 //             {v}
-//             <button type="button" onClick={(e) => { e.stopPropagation(); remove(v); }}
-//                     className="hover:opacity-70 transition">
+//             <button
+//               type="button"
+//               onClick={(e) => { e.stopPropagation(); remove(v); }}
+//               className="hover:opacity-70 transition"
+//             >
 //               <X className="w-3 h-3" />
 //             </button>
 //           </span>
@@ -75,7 +79,14 @@
 //           onFocus={() => setOpen(true)}
 //           onBlur={() => setTimeout(() => setOpen(false), 150)}
 //           onKeyDown={(e) => {
-//             if (e.key === 'Enter') { e.preventDefault(); filtered[0] ? add(filtered[0]) : addCustom(); }
+//             if (e.key === 'Enter') {
+//               e.preventDefault();
+//               if (filtered[0]) {
+//                 add(filtered[0]);
+//               } else if (input.trim()) {
+//                 addCustom();
+//               }
+//             }
 //             if (e.key === 'Escape') setOpen(false);
 //           }}
 //           placeholder={value.length === 0 ? placeholder : ''}
@@ -83,14 +94,15 @@
 //         />
 //       </div>
 
-//       {/* Dropdown */}
 //       {open && filtered.length > 0 && (
 //         <div className="absolute z-50 mt-1 w-full max-h-52 overflow-y-auto
 //                         rounded-xl border-2 border-border bg-card shadow-lg">
 //           {filtered.map((s) => (
-//             <div key={s}
-//                  onMouseDown={(e) => { e.preventDefault(); add(s); }}
-//                  className="px-4 py-2.5 text-sm hover:bg-muted hover:text-primary cursor-pointer">
+//             <div
+//               key={s}
+//               onMouseDown={(e) => { e.preventDefault(); add(s); }}
+//               className="px-4 py-2.5 text-sm hover:bg-muted hover:text-primary cursor-pointer"
+//             >
 //               {s}
 //             </div>
 //           ))}
@@ -100,79 +112,48 @@
 //   );
 // }
 
-// // ─── Toggle chip ─────────────────────────────────────────────────────────────
-// function ToggleChip({ label, active, onClick }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className={`px-3 py-2 rounded-xl border-2 text-sm font-medium transition-all
-//         ${active
-//           ? 'bg-primary text-primary-foreground border-primary'
-//           : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:-translate-y-0.5'}`}
-//     >
-//       {label}
-//     </button>
-//   );
-// }
-
 // // ─── Step5 ───────────────────────────────────────────────────────────────────
 // export default function Step5Specialities({ register, errors, watch, setValue }) {
 //   const selectedSpecialities = watch('specialities') || [];
-//   const selectedLanguages    = watch('languages')    || [];
+//   const selectedLanguages = watch('languages') || [];
+//   const sessionCharge = watch('session_charge') || '';
 //   const availability = watch('availability') || {
-//     months: [], days: [], timePeriod: '', sessionDuration: '', timeSlots: [], selectedSlots: [],
-//   };
-
-//   // Availability helpers
-//   const toggleMonth = (m) => {
-//     const cur = availability.months || [];
-//     setValue('availability', {
-//       ...availability,
-//       months: cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m],
-//       days: [], // reset days when months change
-//     });
-//   };
-
-//   const toggleDay = (d) => {
-//     const cur = availability.days || [];
-//     setValue('availability', {
-//       ...availability,
-//       days: cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d],
-//     });
-//   };
-
-//   const generateSlots = () => {
-//     if (!availability.days?.length || !availability.timePeriod || !availability.sessionDuration) return;
-//     const dur = parseInt(availability.sessionDuration);
-//     const ranges = {
-//       Morning:   {s:8, e:12}, Noon: {s:12,e:14}, Afternoon:{s:14,e:17},
-//       Evening:{s:17,e:20}, Night:{s:20,e:22},
-//     };
-//     const range = ranges[availability.timePeriod];
-//     if (!range) return;
-//     const slots = [];
-//     availability.days.forEach((day) => {
-//       let h = range.s;
-//       while (h + dur/60 <= range.e) {
-//         const fmt = (x) => `${Math.floor(x).toString().padStart(2,'0')}:${((x%1)*60).toString().padStart(2,'0')}`;
-//         slots.push(`${day}  ${fmt(h)} – ${fmt(h+dur/60)}`);
-//         h += dur/60;
-//       }
-//     });
-//     setValue('availability', { ...availability, timeSlots: slots });
-//   };
-
-//   const toggleSlot = (slot) => {
-//     const cur = availability.selectedSlots || [];
-//     setValue('availability', {
-//       ...availability,
-//       selectedSlots: cur.includes(slot) ? cur.filter((s) => s !== slot) : [...cur, slot],
-//     });
+//     months: [],
+//     days: [],
+//     timePeriod: '',
+//     sessionDuration: '',
+//     sessionCharge: '',
+//     timeSlots: [],
+//     selectedSlots: [],
 //   };
 
 //   return (
 //     <div className="space-y-8">
+
+//       {/* Session Charge Only - Duration is inside Availability Manager */}
+//       <div className="rounded-xl border-2 border-border p-5 space-y-4">
+//         <h3 className="font-semibold text-foreground">
+//           Session Settings <span className="text-xs font-normal text-muted-foreground">(required)</span>
+//         </h3>
+        
+//         <div>
+//           <label className="block text-sm font-medium text-foreground mb-1.5">
+//             Session Charge (PKR) <span className="text-destructive">*</span>
+//           </label>
+//           <input
+//             type="number"
+//             {...register('session_charge')}
+//             className="w-full px-4 py-3 rounded-xl border-2 border-border bg-background
+//                        focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+//             placeholder="e.g., 3000"
+//             min="0"
+//             step="100"
+//           />
+//           {errors.session_charge && (
+//             <p className="text-destructive text-xs mt-1">{errors.session_charge.message}</p>
+//           )}
+//         </div>
+//       </div>
 
 //       {/* Specialities */}
 //       <TagCombobox
@@ -182,6 +163,7 @@
 //         onChange={(v) => setValue('specialities', v)}
 //         suggestions={SPECIALITIES_LIST}
 //         placeholder="Search or type a speciality…"
+//         error={errors.specialities}
 //       />
 //       {errors.specialities && (
 //         <p className="text-destructive text-xs -mt-6">{errors.specialities.message}</p>
@@ -195,92 +177,27 @@
 //         onChange={(v) => setValue('languages', v)}
 //         suggestions={LANGUAGES_LIST}
 //         placeholder="Search or type a language…"
+//         error={errors.languages}
 //       />
 //       {errors.languages && (
 //         <p className="text-destructive text-xs -mt-6">{errors.languages.message}</p>
 //       )}
 
-//       {/* Availability */}
-//       <div className="rounded-xl border-2 border-border p-5 space-y-5">
-//         <h3 className="font-semibold text-foreground">Availability <span className="text-xs font-normal text-muted-foreground">(optional)</span></h3>
-
-//         {/* Months */}
-//         <div>
-//           <p className="text-xs font-medium text-muted-foreground mb-2">Months</p>
-//           <div className="flex flex-wrap gap-2">
-//             {MONTHS.map((m) => (
-//               <ToggleChip key={m} label={m.slice(0,3)} active={availability.months?.includes(m)} onClick={() => toggleMonth(m)} />
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Days (only if months selected) */}
-//         {availability.months?.length > 0 && (
-//           <div>
-//             <p className="text-xs font-medium text-muted-foreground mb-2">Days</p>
-//             <div className="flex flex-wrap gap-2">
-//               {WEEK_DAYS.map((d) => (
-//                 <ToggleChip key={d} label={d.slice(0,3)} active={availability.days?.includes(d)} onClick={() => toggleDay(d)} />
-//               ))}
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Time period */}
-//         <div>
-//           <p className="text-xs font-medium text-muted-foreground mb-2">Time Period</p>
-//           <div className="flex flex-wrap gap-2">
-//             {TIME_PERIODS.map((p) => (
-//               <ToggleChip key={p} label={p} active={availability.timePeriod === p}
-//                 onClick={() => setValue('availability', { ...availability, timePeriod: p })} />
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Session duration */}
-//         <div>
-//           <p className="text-xs font-medium text-muted-foreground mb-2">Session Duration</p>
-//           <div className="flex flex-wrap gap-2">
-//             {SESSION_DURATIONS.map((d) => (
-//               <ToggleChip key={d} label={`${d} min`} active={availability.sessionDuration === d}
-//                 onClick={() => setValue('availability', { ...availability, sessionDuration: d })} />
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Generate slots */}
-//         {availability.days?.length > 0 && availability.timePeriod && availability.sessionDuration && (
-//           <div>
-//             <button
-//               type="button"
-//               onClick={generateSlots}
-//               className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium
-//                          hover:opacity-90 transition mb-3"
-//             >
-//               Generate Time Slots
-//             </button>
-//             {availability.timeSlots?.length > 0 && (
-//               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
-//                 {availability.timeSlots.map((slot, i) => {
-//                   const sel = availability.selectedSlots?.includes(slot);
-//                   return (
-//                     <button key={i} type="button" onClick={() => toggleSlot(slot)}
-//                             className={`text-left px-3 py-2 rounded-lg border-2 text-xs transition
-//                               ${sel ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border hover:border-primary/40'}`}>
-//                       {slot}
-//                     </button>
-//                   );
-//                 })}
-//               </div>
-//             )}
-//           </div>
-//         )}
-//       </div>
+//       {/* Availability Manager - Includes Session Duration for slot generation */}
+//       <AvailabilityManager 
+//         watch={watch} 
+//         setValue={setValue} 
+//         availability={availability}
+//       />
 
 //       {/* Consent */}
 //       <div className="flex items-start gap-3 pt-4 border-t border-border">
-//         <input id="consent" type="checkbox" {...register('consent')}
-//                className="w-5 h-5 accent-primary mt-0.5 shrink-0" />
+//         <input
+//           id="consent"
+//           type="checkbox"
+//           {...register('consent')}
+//           className="w-5 h-5 accent-primary mt-0.5 shrink-0"
+//         />
 //         <label htmlFor="consent" className="text-sm text-foreground leading-relaxed">
 //           I agree to the{' '}
 //           <a href="/terms" target="_blank" className="text-primary underline">Terms & Conditions</a>
@@ -297,9 +214,11 @@
 // }
 
 
-
-import React, { useState, useMemo } from 'react';
-import { X } from 'lucide-react';
+// components/steps/Step5Specialities.jsx
+import React, { useState, useMemo, useEffect } from 'react';
+import { X, Loader2 } from 'lucide-react';
+import AvailabilityManager from '../AvailabilityManager';
+import { therapistsApi } from '../../api/therapistsApi';
 
 const SPECIALITIES_LIST = [
   'OCD', 'PTSD', 'Anxiety Disorders', 'Depression', 'Bipolar Disorder', 'ADHD',
@@ -316,16 +235,71 @@ const LANGUAGES_LIST = [
   'Turkish', 'Persian', 'Russian', 'Japanese', 'Korean', 'Other',
 ];
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
+// Helper function to parse time string "2:30 PM" to hours and minutes
+const parseTimeString = (timeStr) => {
+  const [time, modifier] = timeStr.split(' ');
+  let [hours, minutes] = time.split(':');
+  
+  if (modifier === 'PM' && hours !== '12') {
+    hours = parseInt(hours) + 12;
+  }
+  if (modifier === 'AM' && hours === '12') {
+    hours = 0;
+  }
+  
+  return { hours: parseInt(hours), minutes: parseInt(minutes) };
+};
 
-const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const TIME_PERIODS = ['Morning', 'Noon', 'Afternoon', 'Evening', 'Night'];
-const SESSION_DURATIONS = ['15', '30', '45', '60', '90', '120'];
+// Convert frontend slots to backend datetime slots
+const convertToBackendSlots = (availability, year = 2024) => {
+  const slots = [];
+  const selectedSlotIndices = availability.selectedSlots || [];
+  const generatedSlots = availability.timeSlots || [];
+  const selectedMonths = availability.months || [];
+  
+  // Month name to number mapping
+  const months = {
+    'January': 0, 'February': 1, 'March': 2, 'April': 3,
+    'May': 4, 'June': 5, 'July': 6, 'August': 7,
+    'September': 8, 'October': 9, 'November': 10, 'December': 11
+  };
+  
+  selectedSlotIndices.forEach(index => {
+    const slot = generatedSlots[index];
+    if (!slot) return;
+    
+    // Parse start time
+    const { hours, minutes } = parseTimeString(slot.start);
+    
+    selectedMonths.forEach(monthName => {
+      const monthNum = months[monthName];
+      if (monthNum === undefined) return;
+      
+      // Get all dates in this month that match the day of week
+      const firstDayOfMonth = new Date(year, monthNum, 1);
+      const lastDayOfMonth = new Date(year, monthNum + 1, 0);
+      
+      for (let date = firstDayOfMonth.getDate(); date <= lastDayOfMonth.getDate(); date++) {
+        const currentDate = new Date(year, monthNum, date);
+        const dayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
+        
+        if (dayName === slot.day) {
+          // Create datetime for this slot
+          const startDateTime = new Date(year, monthNum, date, hours, minutes);
+          
+          slots.push({
+            start_time: startDateTime.toISOString(),
+            duration: slot.duration,
+            is_booked: false
+          });
+        }
+      }
+    });
+  });
+  
+  return slots;
+};
 
-// ─── Combobox tag input ──────────────────────────────────────────────────────
 function TagCombobox({ label, value = [], onChange, suggestions, placeholder, required, error }) {
   const [input, setInput] = useState('');
   const [open, setOpen] = useState(false);
@@ -420,113 +394,105 @@ function TagCombobox({ label, value = [], onChange, suggestions, placeholder, re
   );
 }
 
-// ─── Toggle chip ─────────────────────────────────────────────────────────────
-function ToggleChip({ label, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-3 py-2 rounded-xl border-2 text-sm font-medium transition-all
-        ${active
-          ? 'bg-primary text-primary-foreground border-primary'
-          : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:-translate-y-0.5'}`}
-    >
-      {label}
-    </button>
-  );
-}
-
-// ─── Step5 ───────────────────────────────────────────────────────────────────
-export default function Step5Specialities({ register, errors, watch, setValue }) {
+export default function Step5Specialities({ register, errors, watch, setValue, control }) {
+  const [isCreatingSlots, setIsCreatingSlots] = useState(false);
+  
   const selectedSpecialities = watch('specialities') || [];
   const selectedLanguages = watch('languages') || [];
+  const sessionCharge = watch('session_charge') || '';
   const availability = watch('availability') || {
     months: [],
     days: [],
     timePeriod: '',
     sessionDuration: '',
-    sessionCharge: '',
     timeSlots: [],
     selectedSlots: [],
   };
 
-  // Availability helpers
-  const toggleMonth = (m) => {
-    const cur = availability.months || [];
-    setValue('availability', {
-      ...availability,
-      months: cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m],
-      days: [], // reset days when months change
-      timeSlots: [], // reset slots
-      selectedSlots: [],
-    });
-  };
-
-  const toggleDay = (d) => {
-    const cur = availability.days || [];
-    setValue('availability', {
-      ...availability,
-      days: cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d],
-      timeSlots: [], // reset slots when days change
-      selectedSlots: [],
-    });
-  };
-
-  const generateSlots = () => {
-    if (!availability.days?.length || !availability.timePeriod || !availability.sessionDuration) {
-      alert('Please select days, time period, and session duration first');
-      return;
+  // UPDATED: Fixed createSlotsInBackend function with correct Authorization header
+  const createSlotsInBackend = async (therapistId) => {
+    if (!availability.selectedSlots?.length) {
+      console.log('No slots selected');
+      return [];
     }
 
-    const dur = parseInt(availability.sessionDuration);
-    const ranges = {
-      Morning: { s: 8, e: 12 },
-      Noon: { s: 12, e: 14 },
-      Afternoon: { s: 14, e: 17 },
-      Evening: { s: 17, e: 20 },
-      Night: { s: 20, e: 22 },
-    };
-    
-    const range = ranges[availability.timePeriod];
-    if (!range) return;
+    if (therapistId) {
+      console.log('Creating slots for therapist', therapistId);
+    }
 
-    const slots = [];
-    availability.days.forEach((day) => {
-      let h = range.s;
-      while (h + dur / 60 <= range.e) {
-        const formatTime = (hours) => {
-          const hour24 = Math.floor(hours);
-          const minute = Math.round((hours % 1) * 60);
-          const hour12 = hour24 % 12 || 12;
-          const ampm = hour24 < 12 ? 'AM' : 'PM';
-          return `${hour12}:${minute.toString().padStart(2, '0')} ${ampm}`;
-        };
-        
-        slots.push({
-          day,
-          start: formatTime(h),
-          end: formatTime(h + dur / 60),
-          startHour: h,
-          duration: dur
-        });
-        h += dur / 60;
+    setIsCreatingSlots(true);
+
+    try {
+      const backendSlots = convertToBackendSlots(availability, new Date().getFullYear());
+      if (backendSlots.length === 0) return [];
+
+      const created = [];
+      const failed = [];
+
+      for (let i = 0; i < backendSlots.length; i++) {
+        const slot = backendSlots[i];
+        try {
+          // Backend expects { start_time, duration }
+          const res = await therapistsApi.createSlot({ start_time: slot.start_time, duration: slot.duration });
+          created.push(res);
+        } catch (err) {
+          console.error('Slot creation failed for', slot, err);
+          failed.push({ slot, error: err });
+        }
       }
-    });
-    
-    setValue('availability', { ...availability, timeSlots: slots, selectedSlots: [] });
+
+      if (created.length) {
+        // notify user
+        alert(`Created ${created.length} time slots`);
+      }
+
+      if (failed.length) console.warn(`${failed.length} slots failed to create`);
+
+      return created;
+    } catch (err) {
+      console.error('Error creating slots:', err);
+      alert('Error creating slots. Your profile was saved but slots could not be created.');
+      return [];
+    } finally {
+      setIsCreatingSlots(false);
+    }
   };
 
-  const toggleSlot = (slotIndex) => {
-    const cur = availability.selectedSlots || [];
-    const isSelected = cur.includes(slotIndex);
-    setValue('availability', {
-      ...availability,
-      selectedSlots: isSelected ? cur.filter(i => i !== slotIndex) : [...cur, slotIndex],
-    });
-  };
+  // Expose the createSlotsInBackend function to the parent
+  useEffect(() => {
+    window.__step5CreateSlots = createSlotsInBackend;
+    
+    return () => {
+      delete window.__step5CreateSlots;
+    };
+  }, [availability]);
 
   return (
     <div className="space-y-8">
+      {/* Session Settings */}
+      <div className="rounded-xl border-2 border-border p-5 space-y-4">
+        <h3 className="font-semibold text-foreground">
+          Session Settings <span className="text-xs font-normal text-muted-foreground">(required)</span>
+        </h3>
+        
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1.5">
+            Session Charge (PKR) <span className="text-destructive">*</span>
+          </label>
+          <input
+            type="number"
+            {...register('session_charge')}
+            className="w-full px-4 py-3 rounded-xl border-2 border-border bg-background
+                       focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="e.g., 3000"
+            min="0"
+            step="100"
+          />
+          {errors.session_charge && (
+            <p className="text-destructive text-xs mt-1">{errors.session_charge.message}</p>
+          )}
+        </div>
+      </div>
 
       {/* Specialities */}
       <TagCombobox
@@ -556,137 +522,29 @@ export default function Step5Specialities({ register, errors, watch, setValue })
         <p className="text-destructive text-xs -mt-6">{errors.languages.message}</p>
       )}
 
-      {/* Availability */}
-      <div className="rounded-xl border-2 border-border p-5 space-y-5">
-        <h3 className="font-semibold text-foreground">
-          Availability <span className="text-xs font-normal text-muted-foreground">(optional)</span>
-        </h3>
+      {/* Availability Manager */}
+      <AvailabilityManager 
+        watch={watch} 
+        setValue={setValue} 
+        availability={availability}
+      />
 
-        {/* Session Charge */}
-        <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-2">
-            Session Charge (PKR)
-          </label>
-          <input
-            type="number"
-            {...register('availability.sessionCharge')}
-            className="w-full px-4 py-3 rounded-xl border-2 border-border bg-background
-                       focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-            placeholder="e.g., 3000"
-            min="0"
-            step="100"
-          />
+      {/* Slot creation indicator */}
+      {isCreatingSlots && (
+        <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 z-50">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span className="text-sm">Creating slots...</span>
         </div>
+      )}
 
-        {/* Months */}
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-2">Months</p>
-          <div className="flex flex-wrap gap-2">
-            {MONTHS.map((m) => (
-              <ToggleChip
-                key={m}
-                label={m.slice(0, 3)}
-                active={availability.months?.includes(m)}
-                onClick={() => toggleMonth(m)}
-              />
-            ))}
-          </div>
+      {/* Note about backend endpoint */}
+      {availability.selectedSlots?.length > 0 && (
+        <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
+          <p className="font-medium mb-1">ℹ️ Note:</p>
+          <p>Your backend needs a POST endpoint at <code className="bg-background px-1 rounded">/api/slots/available/therapist/{'{therapist_id}'}/</code> to create slots.</p>
+          <p className="mt-1">Until then, the availability pattern will be saved with your profile.</p>
         </div>
-
-        {/* Days (only if months selected) */}
-        {availability.months?.length > 0 && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-2">Days</p>
-            <div className="flex flex-wrap gap-2">
-              {WEEK_DAYS.map((d) => (
-                <ToggleChip
-                  key={d}
-                  label={d.slice(0, 3)}
-                  active={availability.days?.includes(d)}
-                  onClick={() => toggleDay(d)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Time period */}
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-2">Time Period</p>
-          <div className="flex flex-wrap gap-2">
-            {TIME_PERIODS.map((p) => (
-              <ToggleChip
-                key={p}
-                label={p}
-                active={availability.timePeriod === p}
-                onClick={() => setValue('availability', { ...availability, timePeriod: p, timeSlots: [], selectedSlots: [] })}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Session duration */}
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-2">Session Duration (minutes)</p>
-          <div className="flex flex-wrap gap-2">
-            {SESSION_DURATIONS.map((d) => (
-              <ToggleChip
-                key={d}
-                label={`${d} min`}
-                active={availability.sessionDuration === d}
-                onClick={() => setValue('availability', { ...availability, sessionDuration: d, timeSlots: [], selectedSlots: [] })}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Generate slots button */}
-        {availability.days?.length > 0 && availability.timePeriod && availability.sessionDuration && (
-          <div>
-            <button
-              type="button"
-              onClick={generateSlots}
-              className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium
-                         hover:opacity-90 transition mb-3"
-            >
-              Generate Time Slots
-            </button>
-            
-            {/* Display generated slots */}
-            {availability.timeSlots?.length > 0 && (
-              <div className="mt-3">
-                <p className="text-xs font-medium text-muted-foreground mb-2">
-                  Available Slots ({availability.timeSlots.length} generated)
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
-                  {availability.timeSlots.map((slot, idx) => {
-                    const isSelected = availability.selectedSlots?.includes(idx);
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => toggleSlot(idx)}
-                        className={`text-left px-3 py-2 rounded-lg border-2 text-xs transition
-                          ${isSelected
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'bg-card border-border hover:border-primary/40'}`}
-                      >
-                        <div className="font-medium">{slot.day}</div>
-                        <div className="text-muted-foreground">
-                          {slot.start} – {slot.end}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Selected: {availability.selectedSlots?.length || 0} slots
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Consent */}
       <div className="flex items-start gap-3 pt-4 border-t border-border">

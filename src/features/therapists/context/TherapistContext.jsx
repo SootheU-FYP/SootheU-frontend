@@ -1,173 +1,241 @@
 // /**
 //  * TherapistContext.jsx
 //  *
-//  * Central state manager for the therapist registration flow.
-//  * Responsibilities:
-//  *   - Load profile from API on mount (hydrates form defaults)
-//  *   - Persist draft to localStorage so data survives refresh / step navigation
-//  *   - Track which sections are "locked" (submitted to backend)
-//  *   - Expose merge helpers so step navigation never overwrites saved data
+//  * Central state for the registration form.
+//  * Key fixes vs previous version:
+//  *  - normalizeApiEdu uses correct field names (degree, institution, field_of_study, start_year, end_year)
+//  *  - Draft hydration runs BEFORE the watch() subscription starts (hydrationReady flag)
+//  *  - profile.user.email / profile.user.name read correctly from new serializer
+//  *  - session_charge & session_duration are top-level form fields (not inside availability)
 //  */
 
-// import React, {
-//   createContext,
-//   useContext,
-//   useState,
-//   useEffect,
-//   useCallback,
-// } from 'react';
+// import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 // import { profileApi } from '../api/profileApi';
 // import { useAuth } from '../../../context/AuthContext';
 
 // const TherapistCtx = createContext(null);
-// const DRAFT_KEY = 'sootheU_reg_draft';
-// const LOCK_KEY  = 'sootheU_reg_locks';
+// const DRAFT_KEY = 'sootheU_reg_draft_v2';  // v2 to bust stale cache
+// const LOCK_KEY  = 'sootheU_reg_locks_v2';
 
-// // ─── helpers ────────────────────────────────────────────────────────────────
-
-// /** Read value from localStorage, return fallback on parse error */
 // const lsGet = (key, fallback) => {
 //   try {
 //     const raw = localStorage.getItem(key);
 //     return raw ? JSON.parse(raw) : fallback;
-//   } catch {
-//     return fallback;
-//   }
+//   } catch { return fallback; }
 // };
-
 // const lsSet = (key, val) => {
-//   try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* quota */ }
+//   try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 // };
 
-// // ─── default form values ─────────────────────────────────────────────────────
-// export const buildDefaultValues = (profile = null, user = null) => ({
-//   // Step 1 — Personal Info
-//   fullName:         profile?.fullName  || user?.name  || '',
-//   email:            profile?.email     || user?.email || '',
-//   dateOfBirth:      profile?.dateOfBirth      || '',
-//   age:              profile?.age              || '',
-//   gender:           profile?.gender           || '',
-//   phone:            profile?.phone            || '',
-//   mobile:           profile?.mobile           || '',
-//   landline:         profile?.landline         || '',
-//   emergencyContact: profile?.emergencyContact || '',
-//   cnicNumber:       profile?.cnicNumber       || '',
-//   bloodGroup:       profile?.bloodGroup       || '',
-//   nationality:      profile?.nationality      || '',
-//   address: {
-//     street:  profile?.address?.street  || '',
-//     city:    profile?.address?.city    || '',
-//     country: profile?.address?.country || '',
-//   },
-//   // Step 2 — CNIC
-//   cnicFormatted: profile?.cnicFormatted || '',
-//   cnicDocument:  undefined,
-//   // Step 3 — Education (locked rows from API + new draft rows)
-//   education: [],
-//   // Step 4 — Experience / Certs / Achievements / Skills
-//   experience:           [],
-//   certificates:         [],
-//   achievements:         [],
-//   skills:               [],
-//   otherProfessionalInfo:[],
-//   // Step 5 — Specialities, Languages, Availability, Consent
-//   specialities: [],
-//   languages:    [],
-//   availability: {
-//     months: [], days: [], timePeriod: '',
-//     sessionDuration: '', timeSlots: [], selectedSlots: [],
-//   },
-//   consent: false,
-// });
+// // ─── Default form shape ──────────────────────────────────────────────────────
+// export const buildDefaultValues = (profile = null, user = null) => {
+//   // Profile read serializer now includes user: { id, email, name, role }
+//   const userName  = profile?.user?.name  || user?.name  || '';
+//   const userEmail = profile?.user?.email || user?.email || '';
 
-// // ─── Provider ────────────────────────────────────────────────────────────────
+//   // Parse prof_details JSON if it's a string
+//   let details = {};
+//   if (profile?.prof_details) {
+//     try {
+//       details = typeof profile.prof_details === 'string'
+//         ? JSON.parse(profile.prof_details)
+//         : profile.prof_details;
+//     } catch {}
+//   }
 
+//   return {
+//     // Step 1
+//     fullName:         details.fullName         || userName,
+//     email:            userEmail,                 // always from auth — never editable
+//     dateOfBirth:      details.dateOfBirth      || '',
+//     age:              details.age              || '',
+//     gender:           details.gender           || '',
+//     phone:            details.phone            || '',
+//     emergencyContact: details.emergencyContact || '',
+//     bloodGroup:       details.bloodGroup       || '',
+//     nationality:      details.nationality      || '',
+//     address: {
+//       street:  details.address?.street  || '',
+//       city:    details.address?.city    || '',
+//       country: details.address?.country || '',
+//     },
+//     // Step 2
+//     cnicFormatted: details.cnicFormatted || '',
+//     cnicDocument:  undefined,
+//     // Step 3
+//     education: [],   // populated from API + draft in provider
+//     // Step 4
+//     experience:            [],
+//     certificates:          [],
+//     achievements:          [],
+//     skills:                [],
+//     otherProfessionalInfo: [],
+//     // Step 5  ← session_charge / session_duration are TOP-LEVEL here
+//     specialities:     [],
+//     languages:        [],
+//     session_charge:   profile ? String(profile.session_charge   || '0') : '',
+//     session_duration: profile ? String(profile.session_duration || '45') : '45',
+//     availability: {
+//       months: [], days: [], timePeriod: '',
+//       sessionDuration: '', timeSlots: [], selectedSlots: [],
+//     },
+//     consent: false,
+//   };
+// };
+
+// // ─── Normalise API education record → form shape ─────────────────────────────
+// function normalizeApiEdu(edu) {
+//   return {
+//     _locked:       true,
+//     _id:           edu.id,
+//     degree:        edu.degree          || '',   // correct field name
+//     institution:   edu.institution     || '',   // correct field name
+//     field_of_study:edu.field_of_study  || '',
+//     start_year:    edu.start_year      ? String(edu.start_year) : '',
+//     end_year:      edu.end_year        ? String(edu.end_year)   : '',
+//     grade:         '',                          // not stored on backend
+//     degreeFile:    null,
+//     document_url:  edu.document        || null, // existing file URL
+//   };
+// }
+
+// // ─── Provider ─────────────────────────────────────────────────────────────────
 // export const TherapistProvider = ({ children }) => {
 //   const { user } = useAuth();
 
-//   const [profileData, setProfileData]   = useState(null);   // raw API response
-//   const [loadingProfile, setLoading]    = useState(true);
+//   const [profileData, setProfileData] = useState(null);
+//   const [loadingProfile, setLoading]  = useState(true);
 //   const [profileError, setProfileError] = useState(null);
 
-//   /**
-//    * locks — set of step names that have already been submitted
-//    * e.g. { personal: true, education: true }
-//    */
 //   const [locks, setLocks] = useState(() => lsGet(LOCK_KEY, {}));
+//   const [draft, setDraft] = useState(null);
 
-//   /**
-//    * draft — mirrors react-hook-form defaultValues, persisted to localStorage
-//    * Step components read from this to decide if a field is locked.
-//    */
-//   const [draft, setDraft] = useState(() => lsGet(DRAFT_KEY, null));
+//   // Flag: draft has been hydrated — watch() subscription must not fire before this
+//   const hydrationReady = useRef(false);
 
-//   // ── Load profile from API ─────────────────────────────────────────────────
-//   useEffect(() => {
-//     profileApi.getMyProfile()
-//       .then((p) => {
-//         setProfileData(p);
+//   // useEffect(() => {
+//   //   profileApi.getMyProfile()
+//   //     .then((p) => {
+//   //       setProfileData(p);
 
-//         // Merge API data INTO draft (never overwrite already-typed draft fields)
-//         setDraft((prev) => {
-//           const base = buildDefaultValues(
-//             extractProfileDetails(p),
-//             user,
-//           );
+//   //       const base        = buildDefaultValues(p, user);
+//   //       const saved       = lsGet(DRAFT_KEY, null);
+//   //       const apiSpecs    = (p.specialities || []).map((s) => s.name);
+//   //       const apiLangs    = (p.languages    || []).map((l) => l.name);
+//   //       const apiEdu      = (p.educations   || []).map(normalizeApiEdu);
+//   //       const draftNewEdu = (saved?.education || []).filter((e) => !e._locked);
 
-//           // Specialities & Languages: merge API names with whatever is in draft
-//           const apiSpecs  = (p.specialities || []).map((s) => s.name);
-//           const apiLangs  = (p.languages    || []).map((l) => l.name);
-//           const draftSpecs = prev?.specialities || [];
-//           const draftLangs = prev?.languages    || [];
+//   //       const merged = {
+//   //         ...base,
+//   //         ...(saved || {}),
+//   //         // These must never be overwritten by empty draft values
+//   //         email:            base.email,          // always from server
+//   //         session_charge:   saved?.session_charge   || base.session_charge,
+//   //         session_duration: saved?.session_duration || base.session_duration,
+//   //         // Merge tags
+//   //         specialities: mergeUnique(apiSpecs, saved?.specialities || []),
+//   //         languages:    mergeUnique(apiLangs, saved?.languages    || []),
+//   //         // Locked API rows + any new rows the user started typing
+//   //         education: [...apiEdu, ...draftNewEdu],
+//   //         // Preserve availability state fully
+//   //         availability: saved?.availability || base.availability,
+//   //       };
 
-//           // Build education: locked entries from API + un-locked new entries from draft
-//           const apiEdu     = (p.educations   || []);
-//           const draftNewEdu = (prev?.education || []).filter((e) => !e._locked);
+//   //       lsSet(DRAFT_KEY, merged);
+//   //       setDraft(merged);
+//   //     })
+//   //     .catch((err) => {
+//   //       setProfileError(err.message || 'Failed to load profile');
+//   //       const saved = lsGet(DRAFT_KEY, null);
+//   //       const base  = buildDefaultValues(null, user);
+//   //       const restored = saved ? { ...base, ...saved, email: user?.email || base.email } : base;
+//   //       setDraft(restored);
+//   //       lsSet(DRAFT_KEY, restored);
+//   //     })
+//   //     .finally(() => {
+//   //       setLoading(false);
+//   //       // Hydration complete — watch() can now start
+//   //       hydrationReady.current = true;
+//   //     });
+//   // // eslint-disable-next-line react-hooks/exhaustive-deps
+//   // }, []);
 
-//           const merged = {
-//             ...base,
-//             ...(prev || {}),                         // keep anything user already typed
-//             fullName:    prev?.fullName    || base.fullName,
-//             email:       prev?.email       || base.email,
-//             specialities: [...new Set([...apiSpecs, ...draftSpecs])],
-//             languages:    [...new Set([...apiLangs, ...draftLangs])],
-//             education: [
-//               ...apiEdu.map(normalizeApiEdu),
-//               ...draftNewEdu,
-//             ],
-//           };
+// // In TherapistContext.jsx, update the useEffect that loads profile
+// useEffect(() => {
+//   profileApi.getMyProfile()
+//     .then((p) => {
+//       setProfileData(p);
 
-//           lsSet(DRAFT_KEY, merged);
-//           return merged;
-//         });
-//       })
-//       .catch((err) => {
-//         setProfileError(err.message || 'Failed to load profile');
-//         // Still restore whatever was in localStorage
-//         if (!draft) {
-//           const base = buildDefaultValues(null, user);
-//           setDraft(base);
-//           lsSet(DRAFT_KEY, base);
-//         }
-//       })
-//       .finally(() => setLoading(false));
-//   // eslint-disable-next-line react-hooks/exhaustive-deps
-//   }, []);
+//       const base = buildDefaultValues(p, user);
+//       const saved = lsGet(DRAFT_KEY, null);
+//       const apiSpecs = (p.specialities || []).map((s) => s.name);
+//       const apiLangs = (p.languages || []).map((l) => l.name);
+//       const apiEdu = (p.educations || []).map(normalizeApiEdu);
+//       const draftNewEdu = (saved?.education || []).filter((e) => !e._locked);
 
-//   // ── Merge step data into draft ────────────────────────────────────────────
-//   /**
-//    * Call this on every step change (Next / Back / Skip).
-//    * Uses merge, never replaces, so skipping never clears data.
-//    */
+//       // FIX: Always preserve session_charge from API or saved draft
+//       // Priority: saved draft > API > default
+//       let sessionCharge = '0';
+//       let sessionDuration = '45';
+      
+//       if (saved?.session_charge !== undefined && saved?.session_charge !== '') {
+//         sessionCharge = saved.session_charge;
+//       } else if (p.session_charge !== undefined && p.session_charge !== null) {
+//         sessionCharge = String(p.session_charge);
+//       } else if (base.session_charge) {
+//         sessionCharge = base.session_charge;
+//       }
+      
+//       if (saved?.session_duration !== undefined && saved?.session_duration !== '') {
+//         sessionDuration = saved.session_duration;
+//       } else if (p.session_duration !== undefined && p.session_duration !== null) {
+//         sessionDuration = String(p.session_duration);
+//       } else if (base.session_duration) {
+//         sessionDuration = base.session_duration;
+//       }
+
+//       const merged = {
+//         ...base,
+//         ...(saved || {}),
+//         email: base.email,
+//         session_charge: sessionCharge,
+//         session_duration: sessionDuration,
+//         specialities: mergeUnique(apiSpecs, saved?.specialities || []),
+//         languages: mergeUnique(apiLangs, saved?.languages || []),
+//         education: [...apiEdu, ...draftNewEdu],
+//         availability: saved?.availability || base.availability,
+//       };
+
+//       lsSet(DRAFT_KEY, merged);
+//       setDraft(merged);
+//     })
+//     .catch((err) => {
+//       setProfileError(err.message || 'Failed to load profile');
+//       const saved = lsGet(DRAFT_KEY, null);
+//       const base = buildDefaultValues(null, user);
+//       const restored = saved ? { ...base, ...saved, email: user?.email || base.email } : base;
+//       setDraft(restored);
+//       lsSet(DRAFT_KEY, restored);
+//     })
+//     .finally(() => {
+//       setLoading(false);
+//       hydrationReady.current = true;
+//     });
+// }, []);
+
+
 //   const mergeDraft = useCallback((partial) => {
+//     // Never write until hydration is complete — prevents empty defaults from
+//     // overwriting the loaded draft
+//     if (!hydrationReady.current) return;
 //     setDraft((prev) => {
-//       const next = deepMerge(prev || {}, partial);
+//       if (!prev) return prev;
+//       const next = { ...prev, ...partial };
 //       lsSet(DRAFT_KEY, next);
 //       return next;
 //     });
 //   }, []);
 
-//   /** Mark a section as locked (called after successful API save) */
 //   const lockSection = useCallback((sectionKey) => {
 //     setLocks((prev) => {
 //       const next = { ...prev, [sectionKey]: true };
@@ -176,29 +244,25 @@
 //     });
 //   }, []);
 
-//   const isLocked = useCallback((sectionKey) => !!locks[sectionKey], [locks]);
+//   const isLocked = useCallback((key) => !!locks[key], [locks]);
 
-//   /** Clear draft + locks (call after final submit or to reset) */
 //   const clearDraft = useCallback(() => {
 //     localStorage.removeItem(DRAFT_KEY);
 //     localStorage.removeItem(LOCK_KEY);
+//     hydrationReady.current = false;
 //     setDraft(null);
 //     setLocks({});
 //   }, []);
 
-//   const value = {
-//     profileData,
-//     loadingProfile,
-//     profileError,
-//     draft,
-//     mergeDraft,
-//     locks,
-//     lockSection,
-//     isLocked,
-//     clearDraft,
-//   };
-
-//   return <TherapistCtx.Provider value={value}>{children}</TherapistCtx.Provider>;
+//   return (
+//     <TherapistCtx.Provider value={{
+//       profileData, loadingProfile, profileError,
+//       draft, mergeDraft, hydrationReady,
+//       locks, lockSection, isLocked, clearDraft,
+//     }}>
+//       {children}
+//     </TherapistCtx.Provider>
+//   );
 // };
 
 // export const useTherapist = () => {
@@ -207,235 +271,197 @@
 //   return ctx;
 // };
 
-// // ─── Utilities ───────────────────────────────────────────────────────────────
-
-// /** Map backend profile fields to Step 1 defaults */
-// function extractProfileDetails(p) {
-//   let details = {};
-//   if (p?.prof_details) {
-//     try {
-//       const parsed = typeof p.prof_details === 'string'
-//         ? JSON.parse(p.prof_details)
-//         : p.prof_details;
-//       details = parsed || {};
-//     } catch { /* plain string */ }
-//   }
-//   return {
-//     ...details,
-//     email: p?.user?.email || p?.email || details.email || '',
-//     fullName: p?.user?.name || p?.name || details.fullName || '',
-//   };
-// }
-
-// /** Convert a backend education object to form shape and mark locked */
-// function normalizeApiEdu(edu) {
-//   return {
-//     _locked: true,          // this entry came from the backend — read-only in the form
-//     _id: edu.id,
-//     degreeTitle:   edu.degree        || '',
-//     instituteName: edu.institution   || '',
-//     startDate:     edu.start_year    ? String(edu.start_year) : '',
-//     endDate:       edu.end_year      ? String(edu.end_year)   : '',
-//     grade:         edu.grade         || '',
-//     degreeFile:    null,
-//   };
-// }
-
-// /** Deep-merge two plain objects (no arrays replaced, only merged by key) */
-// function deepMerge(target, source) {
-//   const result = { ...target };
-//   for (const key of Object.keys(source)) {
-//     const sv = source[key];
-//     const tv = target[key];
-//     if (sv === null || sv === undefined) continue;
-//     // Arrays: concat unique items (for specialities/languages), or just use source if target is empty
-//     if (Array.isArray(sv)) {
-//       if (Array.isArray(tv) && tv.length > 0) {
-//         // Only replace if source actually has content
-//         result[key] = sv.length > 0 ? sv : tv;
-//       } else {
-//         result[key] = sv;
-//       }
-//     } else if (typeof sv === 'object') {
-//       result[key] = deepMerge(tv || {}, sv);
-//     } else {
-//       // Scalar: keep target if already filled, take source otherwise
-//       result[key] = tv !== '' && tv !== undefined && tv !== null ? tv : sv;
-//     }
-//   }
-//   return result;
+// function mergeUnique(a, b) {
+//   return [...new Set([...a, ...b])];
 // }
 
 /**
  * TherapistContext.jsx
  *
- * Central state manager for the therapist registration flow.
- * Responsibilities:
- *   - Load profile from API on mount (hydrates form defaults)
- *   - Persist draft to localStorage so data survives refresh / step navigation
- *   - Track which sections are "locked" (submitted to backend)
- *   - Expose merge helpers so step navigation never overwrites saved data
+ * Central state for the registration form.
+ * Key fixes:
+ *  - Preserves session_charge and session_duration values
+ *  - Properly hydrates from API and localStorage
+ *  - Maintains availability slots
  */
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { profileApi } from '../api/profileApi';
 import { useAuth } from '../../../context/AuthContext';
 
 const TherapistCtx = createContext(null);
-const DRAFT_KEY = 'sootheU_reg_draft';
-const LOCK_KEY  = 'sootheU_reg_locks';
+const DRAFT_KEY = 'sootheU_reg_draft_v2';
+const LOCK_KEY  = 'sootheU_reg_locks_v2';
 
-// ─── helpers ────────────────────────────────────────────────────────────────
-
-/** Read value from localStorage, return fallback on parse error */
 const lsGet = (key, fallback) => {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+  } catch { return fallback; }
 };
 
 const lsSet = (key, val) => {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* quota */ }
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 };
 
-// ─── default form values ─────────────────────────────────────────────────────
-export const buildDefaultValues = (profile = null, user = null) => ({
-  // Step 1 — Personal Info
-  fullName:         profile?.fullName  || user?.name  || '',
-  email:            profile?.email     || user?.email || '',
-  dateOfBirth:      profile?.dateOfBirth      || '',
-  age:              profile?.age              || '',
-  gender:           profile?.gender           || '',
-  phone:            profile?.phone            || '',
-  mobile:           profile?.mobile           || '',
-  landline:         profile?.landline         || '',
-  emergencyContact: profile?.emergencyContact || '',
-  cnicNumber:       profile?.cnicNumber       || '',
-  bloodGroup:       profile?.bloodGroup       || '',
-  nationality:      profile?.nationality      || '',
-  address: {
-    street:  profile?.address?.street  || '',
-    city:    profile?.address?.city    || '',
-    country: profile?.address?.country || '',
-  },
-  // Step 2 — CNIC
-  cnicFormatted: profile?.cnicFormatted || '',
-  cnicDocument:  undefined,
-  // Step 3 — Education (locked rows from API + new draft rows)
-  education: [],
-  // Step 4 — Experience / Certs / Achievements / Skills
-  experience:           [],
-  certificates:         [],
-  achievements:         [],
-  skills:               [],
-  otherProfessionalInfo:[],
-  // Step 5 — Specialities, Languages, Availability, Consent
-  specialities: [],
-  languages:    [],
-  availability: {
-    months: [], days: [], timePeriod: '',
-    sessionDuration: '', timeSlots: [], selectedSlots: [],
-  },
-  consent: false,
-});
+// ─── Default form shape ──────────────────────────────────────────────────────
+export const buildDefaultValues = (profile = null, user = null) => {
+  const userName  = profile?.user?.name  || user?.name  || '';
+  const userEmail = profile?.user?.email || user?.email || '';
 
-// ─── Provider ────────────────────────────────────────────────────────────────
+  let details = {};
+  if (profile?.prof_details) {
+    try {
+      details = typeof profile.prof_details === 'string'
+        ? JSON.parse(profile.prof_details)
+        : profile.prof_details;
+    } catch {}
+  }
 
+  return {
+    // Step 1
+    fullName:         details.fullName         || userName,
+    email:            userEmail,
+    dateOfBirth:      details.dateOfBirth      || '',
+    age:              details.age              || '',
+    gender:           details.gender           || '',
+    phone:            details.phone            || '',
+    emergencyContact: details.emergencyContact || '',
+    bloodGroup:       details.bloodGroup       || '',
+    nationality:      details.nationality      || '',
+    address: {
+      street:  details.address?.street  || '',
+      city:    details.address?.city    || '',
+      country: details.address?.country || '',
+    },
+    // Step 2
+    cnicFormatted: details.cnicFormatted || '',
+    cnicDocument:  undefined,
+    // Step 3
+    education: [],
+    // Step 4
+    experience:            [],
+    certificates:          [],
+    achievements:          [],
+    skills:                [],
+    otherProfessionalInfo: [],
+    // Step 5 - session fields at top level
+    session_charge:   profile?.session_charge ? String(profile.session_charge) : '',
+    session_duration: profile?.session_duration ? String(profile.session_duration) : '45',
+    specialities:     [],
+    languages:        [],
+    availability: {
+      months: [],
+      days: [],
+      timePeriod: '',
+      sessionDuration: '',
+      sessionCharge: '',
+      timeSlots: [],
+      selectedSlots: [],
+    },
+    consent: false,
+  };
+};
+
+// ─── Normalise API education record ─────────────────────────────────────────
+function normalizeApiEdu(edu) {
+  return {
+    _locked:       true,
+    _id:           edu.id,
+    degree:        edu.degree || '',
+    institution:   edu.institution || '',
+    field_of_study: edu.field_of_study || '',
+    start_year:    edu.start_year ? String(edu.start_year) : '',
+    end_year:      edu.end_year ? String(edu.end_year) : '',
+    grade:         '',
+    degreeFile:    null,
+    document_url:  edu.document || null,
+  };
+}
+
+// ─── Provider ─────────────────────────────────────────────────────────────────
 export const TherapistProvider = ({ children }) => {
   const { user } = useAuth();
 
-  const [profileData, setProfileData]   = useState(null);   // raw API response
-  const [loadingProfile, setLoading]    = useState(true);
+  const [profileData, setProfileData] = useState(null);
+  const [loadingProfile, setLoading]  = useState(true);
   const [profileError, setProfileError] = useState(null);
 
-  /**
-   * locks — set of step names that have already been submitted
-   * e.g. { personal: true, education: true }
-   */
   const [locks, setLocks] = useState(() => lsGet(LOCK_KEY, {}));
+  const [draft, setDraft] = useState(null);
+  const hydrationReady = useRef(false);
 
-  /**
-   * draft — mirrors react-hook-form defaultValues, persisted to localStorage
-   * Step components read from this to decide if a field is locked.
-   */
-  const [draft, setDraft] = useState(() => lsGet(DRAFT_KEY, null));
-
-  // ── Load profile from API ─────────────────────────────────────────────────
   useEffect(() => {
     profileApi.getMyProfile()
       .then((p) => {
         setProfileData(p);
 
-        // Merge API data INTO draft (never overwrite already-typed draft fields)
-        setDraft((prev) => {
-          const base = buildDefaultValues(
-            extractProfileDetails(p),
-            user,
-          );
+        const base = buildDefaultValues(p, user);
+        const saved = lsGet(DRAFT_KEY, null);
+        const apiSpecs = (p.specialities || []).map((s) => s.name);
+        const apiLangs = (p.languages || []).map((l) => l.name);
+        const apiEdu = (p.educations || []).map(normalizeApiEdu);
+        const draftNewEdu = (saved?.education || []).filter((e) => !e._locked);
 
-          // Specialities & Languages: merge API names with whatever is in draft
-          const apiSpecs  = (p.specialities || []).map((s) => s.name);
-          const apiLangs  = (p.languages    || []).map((l) => l.name);
-          const draftSpecs = prev?.specialities || [];
-          const draftLangs = prev?.languages    || [];
+        // Preserve session_charge and session_duration
+        let sessionCharge = '0';
+        let sessionDuration = '45';
+        
+        if (saved?.session_charge !== undefined && saved?.session_charge !== '') {
+          sessionCharge = saved.session_charge;
+        } else if (p.session_charge !== undefined && p.session_charge !== null) {
+          sessionCharge = String(p.session_charge);
+        } else if (base.session_charge) {
+          sessionCharge = base.session_charge;
+        }
+        
+        if (saved?.session_duration !== undefined && saved?.session_duration !== '') {
+          sessionDuration = saved.session_duration;
+        } else if (p.session_duration !== undefined && p.session_duration !== null) {
+          sessionDuration = String(p.session_duration);
+        } else if (base.session_duration) {
+          sessionDuration = base.session_duration;
+        }
 
-          // Build education: locked entries from API + un-locked new entries from draft
-          const apiEdu     = (p.educations   || []);
-          const draftNewEdu = (prev?.education || []).filter((e) => !e._locked);
+        const merged = {
+          ...base,
+          ...(saved || {}),
+          email: base.email,
+          session_charge: sessionCharge,
+          session_duration: sessionDuration,
+          specialities: [...new Set([...apiSpecs, ...(saved?.specialities || [])])],
+          languages: [...new Set([...apiLangs, ...(saved?.languages || [])])],
+          education: [...apiEdu, ...draftNewEdu],
+          availability: saved?.availability || base.availability,
+        };
 
-          const merged = {
-            ...base,
-            ...(prev || {}),                         // keep anything user already typed
-            fullName:    prev?.fullName    || base.fullName,
-            email:       prev?.email       || base.email,
-            specialities: [...new Set([...apiSpecs, ...draftSpecs])],
-            languages:    [...new Set([...apiLangs, ...draftLangs])],
-            education: [
-              ...apiEdu.map(normalizeApiEdu),
-              ...draftNewEdu,
-            ],
-          };
-
-          lsSet(DRAFT_KEY, merged);
-          return merged;
-        });
+        lsSet(DRAFT_KEY, merged);
+        setDraft(merged);
       })
       .catch((err) => {
         setProfileError(err.message || 'Failed to load profile');
-        // Still restore whatever was in localStorage
-        if (!draft) {
-          const base = buildDefaultValues(null, user);
-          setDraft(base);
-          lsSet(DRAFT_KEY, base);
-        }
+        const saved = lsGet(DRAFT_KEY, null);
+        const base = buildDefaultValues(null, user);
+        const restored = saved ? { ...base, ...saved, email: user?.email || base.email } : base;
+        setDraft(restored);
+        lsSet(DRAFT_KEY, restored);
       })
-      .finally(() => setLoading(false));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      .finally(() => {
+        setLoading(false);
+        hydrationReady.current = true;
+      });
+  }, [user]);
 
-  // ── Merge step data into draft ────────────────────────────────────────────
-  /**
-   * Call this on every step change (Next / Back / Skip).
-   * Uses merge, never replaces, so skipping never clears data.
-   */
   const mergeDraft = useCallback((partial) => {
+    if (!hydrationReady.current) return;
     setDraft((prev) => {
-      const next = deepMerge(prev || {}, partial);
+      if (!prev) return prev;
+      const next = { ...prev, ...partial };
       lsSet(DRAFT_KEY, next);
       return next;
     });
   }, []);
 
-  /** Mark a section as locked (called after successful API save) */
   const lockSection = useCallback((sectionKey) => {
     setLocks((prev) => {
       const next = { ...prev, [sectionKey]: true };
@@ -444,29 +470,25 @@ export const TherapistProvider = ({ children }) => {
     });
   }, []);
 
-  const isLocked = useCallback((sectionKey) => !!locks[sectionKey], [locks]);
+  const isLocked = useCallback((key) => !!locks[key], [locks]);
 
-  /** Clear draft + locks (call after final submit or to reset) */
   const clearDraft = useCallback(() => {
     localStorage.removeItem(DRAFT_KEY);
     localStorage.removeItem(LOCK_KEY);
+    hydrationReady.current = false;
     setDraft(null);
     setLocks({});
   }, []);
 
-  const value = {
-    profileData,
-    loadingProfile,
-    profileError,
-    draft,
-    mergeDraft,
-    locks,
-    lockSection,
-    isLocked,
-    clearDraft,
-  };
-
-  return <TherapistCtx.Provider value={value}>{children}</TherapistCtx.Provider>;
+  return (
+    <TherapistCtx.Provider value={{
+      profileData, loadingProfile, profileError,
+      draft, mergeDraft, hydrationReady,
+      locks, lockSection, isLocked, clearDraft,
+    }}>
+      {children}
+    </TherapistCtx.Provider>
+  );
 };
 
 export const useTherapist = () => {
@@ -474,62 +496,3 @@ export const useTherapist = () => {
   if (!ctx) throw new Error('useTherapist must be used within TherapistProvider');
   return ctx;
 };
-
-// ─── Utilities ───────────────────────────────────────────────────────────────
-
-/** Map backend profile fields to Step 1 defaults */
-function extractProfileDetails(p) {
-  let details = {};
-  if (p?.prof_details) {
-    try {
-      const parsed = typeof p.prof_details === 'string'
-        ? JSON.parse(p.prof_details)
-        : p.prof_details;
-      details = parsed || {};
-    } catch { /* plain string */ }
-  }
-  return {
-    ...details,
-    email: p?.user?.email || p?.email || details.email || '',
-    fullName: p?.user?.name || p?.name || details.fullName || '',
-  };
-}
-
-/** Convert a backend education object to form shape and mark locked */
-function normalizeApiEdu(edu) {
-  return {
-    _locked: true,          // this entry came from the backend — read-only in the form
-    _id: edu.id,
-    degreeTitle:   edu.degree        || '',
-    instituteName: edu.institution   || '',
-    startDate:     edu.start_year    ? String(edu.start_year) : '',
-    endDate:       edu.end_year      ? String(edu.end_year)   : '',
-    grade:         edu.grade         || '',
-    degreeFile:    null,
-  };
-}
-
-/** Deep-merge two plain objects (no arrays replaced, only merged by key) */
-function deepMerge(target, source) {
-  const result = { ...target };
-  for (const key of Object.keys(source)) {
-    const sv = source[key];
-    const tv = target[key];
-    if (sv === null || sv === undefined) continue;
-    // Arrays: concat unique items (for specialities/languages), or just use source if target is empty
-    if (Array.isArray(sv)) {
-      if (Array.isArray(tv) && tv.length > 0) {
-        // Only replace if source actually has content
-        result[key] = sv.length > 0 ? sv : tv;
-      } else {
-        result[key] = sv;
-      }
-    } else if (typeof sv === 'object') {
-      result[key] = deepMerge(tv || {}, sv);
-    } else {
-      // Scalar: keep target if already filled, take source otherwise
-      result[key] = tv !== '' && tv !== undefined && tv !== null ? tv : sv;
-    }
-  }
-  return result;
-}
