@@ -19,15 +19,7 @@ import DailyJokeCard from '../../../components/DailyJokeCard';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import PageLayout from '../../../components/PageLayout';
-
-const moods = [
-  { emoji: '😊', label: 'Happy', color: 'bg-mood-happy' },
-  { emoji: '😌', label: 'Calm', color: 'bg-mood-calm' },
-  { emoji: '😢', label: 'Sad', color: 'bg-mood-sad' },
-  { emoji: '😰', label: 'Anxious', color: 'bg-mood-anxious' },
-  { emoji: '😤', label: 'Angry', color: 'bg-mood-angry' },
-  { emoji: '😐', label: 'Neutral', color: 'bg-mood-neutral' },
-];
+import API from '../../../utils/API'; //
 
 const copingTechniques = [
   {
@@ -53,8 +45,18 @@ const copingTechniques = [
   },
 ];
 
+const moods = [
+  { emoji: '😊', label: 'Joy', color: 'bg-mood-happy' },
+  { emoji: '😢', label: 'Sadness', color: 'bg-mood-sad' },
+  { emoji: '😤', label: 'Anger', color: 'bg-mood-angry' },
+  { emoji: '😰', label: 'Fear', color: 'bg-mood-anxious' },
+  { emoji: '😐', label: 'Neutral', color: 'bg-mood-neutral' },
+];
+
 const Dashboard = () => {
   const [selectedMood, setSelectedMood] = useState(null);
+  const [note, setNote] = useState('');
+  const [intensity, setIntensity] = useState(3);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -65,6 +67,25 @@ const Dashboard = () => {
     return 'Good evening';
   };
 
+  // Save entry to backend
+  const handleSaveEntry = async () => {
+    if (!selectedMood) return;
+    try {
+      await API.post('/mood-trackers/add/', {
+        emotion: selectedMood, // one of Joy, Sadness, Anger, Fear, Neutral
+        mood_bucket: 'okay', // you can map UI buckets if needed, defaulting to "okay"
+        intensity: intensity, // 1-5 scale
+        note: note || '', // optional note
+      });
+      setNote('');
+      setSelectedMood(null);
+      alert('Mood entry saved successfully!');
+    } catch (err) {
+      console.error('Error saving mood entry:', err);
+      alert('Failed to save mood entry.');
+    }
+  };
+
   return (
     <PageLayout>
       <motion.section
@@ -73,7 +94,8 @@ const Dashboard = () => {
         className="mb-10"
       >
         <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-2">
-          {getGreeting()}, <span className="text-primary font-bold">{user?.name || 'there'}</span> 👋
+          {getGreeting()}, <span className="text-primary font-bold">{user?.name || 'there'}</span>{' '}
+          👋
         </h1>
         <p className="text-muted-foreground text-lg">
           How are you feeling today? Take a moment to check in with yourself.
@@ -96,9 +118,7 @@ const Dashboard = () => {
                 <h2 className="text-lg font-bold font-display text-foreground">
                   Daily Mood Check-in
                 </h2>
-                <p className="text-sm text-muted-foreground">
-                  Select how you're feeling right now
-                </p>
+                <p className="text-sm text-muted-foreground">Select how you're feeling right now</p>
               </div>
             </div>
             <Button variant="soft" size="sm" onClick={() => navigate('/mood-tracker')}>
@@ -107,7 +127,7 @@ const Dashboard = () => {
             </Button>
           </div>
 
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
             {moods.map((mood) => (
               <MoodCard
                 key={mood.label}
@@ -126,15 +146,35 @@ const Dashboard = () => {
             >
               <p className="text-muted-foreground mb-4">
                 You're feeling <span className="text-primary font-semibold">{selectedMood}</span>{' '}
-                today. Would you like to add a note?
+                today. Would you like to add a note and intensity?
               </p>
+
+              {/* Intensity slider */}
+              <div className="mb-4">
+                <label className="block text-sm text-muted-foreground mb-2">
+                  Intensity: {intensity}/5
+                </label>
+                <input
+                  type="range"
+                  min="1"
+                  max="5"
+                  value={intensity}
+                  onChange={(e) => setIntensity(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+
               <div className="flex gap-3">
                 <input
                   type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
                   placeholder="What's on your mind? (optional)"
                   className="flex-1 h-11 rounded-xl border-2 border-input bg-card/50 px-4 text-sm focus:outline-none focus:border-primary transition-colors"
                 />
-                <Button variant="lavender">Save Entry</Button>
+                <Button variant="lavender" onClick={handleSaveEntry}>
+                  Save Entry
+                </Button>
               </div>
             </motion.div>
           )}
@@ -156,9 +196,7 @@ const Dashboard = () => {
         transition={{ delay: 0.2 }}
         className="mb-10"
       >
-        <h2 className="text-xl font-bold font-display text-foreground mb-5">
-          Your Wellness Tools
-        </h2>
+        <h2 className="text-xl font-bold font-display text-foreground mb-5">Your Wellness Tools</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <DashboardCard
             title="Mood Tracker"
@@ -204,7 +242,12 @@ const Dashboard = () => {
           <h2 className="text-xl font-bold font-display text-foreground">
             Quick Relief Techniques
           </h2>
-          <Button variant="ghost" size="sm" className="text-primary" onClick={() => navigate('/coping-mechanisms')}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-primary"
+            onClick={() => navigate('/coping-mechanisms')}
+          >
             See all
             <ChevronRight className="w-4 h-4 ml-1" />
           </Button>

@@ -1,6 +1,6 @@
 import StatusBadge from './StatusBadge';
 import { Button } from '../../../components/ui/button';
-
+import { MessageSquare } from 'lucide-react';
 /* ---------- Helper ---------- */
 function initials(name = '') {
   return name
@@ -77,22 +77,32 @@ export default function AppointmentCard({
                 size="default"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onCancel();
-                }}
-                className="rounded-full"
-              >
-                Cancel Appointment
-              </Button>
-              <Button
-                variant="lavender"
-                size="default"
-                onClick={(e) => {
-                  e.stopPropagation();
                   onReschedule();
                 }}
                 className="rounded-full"
               >
                 Reschedule
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
+                onClick={() => {
+                  /* Add message functionality link */
+                }}
+                className="rounded-full"
+              >
+                <MessageSquare className="h-4 w-4" /> Message
+              </Button>
+              <Button
+                variant="destructive"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancel();
+                }}
+                className="rounded-full"
+              >
+                Cancel Appointment
               </Button>
             </>
           )}
@@ -145,22 +155,32 @@ export default function AppointmentCard({
                 size="default"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onCancel();
-                }}
-                className="rounded-full"
-              >
-                Cancel Appointment
-              </Button>
-              <Button
-                variant="lavender"
-                size="default"
-                onClick={(e) => {
-                  e.stopPropagation();
                   onView();
                 }}
                 className="rounded-full"
               >
                 View Details
+              </Button>
+              <Button
+                variant="lavender"
+                size="default"
+                onClick={() => {
+                  /* Add message functionality link */
+                }}
+                className="rounded-full"
+              >
+                <MessageSquare className="h-4 w-4" /> Message
+              </Button>
+              <Button
+                variant="destructive"
+                size="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancel();
+                }}
+                className="rounded-full"
+              >
+                Cancel Appointment
               </Button>
             </>
           )}
