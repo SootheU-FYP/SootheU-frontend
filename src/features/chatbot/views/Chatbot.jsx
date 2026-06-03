@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, Send, Plus, User, Sparkles } from 'lucide-react';
+import { MessageCircle, Send, Plus, User, Sparkles, Menu, X } from 'lucide-react';
 import AppNavbar from '../../../components/AppNavbar';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -25,6 +25,7 @@ export default function Chatbot() {
   const [loading, setLoading] = useState(false);
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Load all sessions when the page opens
   useEffect(() => {
@@ -122,6 +123,8 @@ export default function Chatbot() {
         };
         return updated;
       });
+      // On mobile, close sidebar after sending
+      setSidebarOpen(false);
     } catch (error) {
       console.error('Failed to send message:', error);
 
@@ -140,18 +143,61 @@ export default function Chatbot() {
   };
 
   const startNewChat = () => {
-    // Reset to a fresh local chat state
     setActiveChatId(null);
     setSessionId(null);
-    setMessages([{ sender: 'bot', text: 'Hi! I am SootheU. How are you feeling today?' }]);
+
+    setMessages([
+      {
+        sender: 'bot',
+        text: 'Hi! I am SootheU. How are you feeling today?',
+      },
+    ]);
+    // Important for mobile: close the drawer
+    setSidebarOpen(false);
   };
 
   return (
     <div className="max-h-screen gradient-soft relative">
       <AppNavbar />
+      {/* Main layout */}
+      <div className="relative flex h-[calc(100vh-80px)] mt-[72px] overflow-hidden lg:flex-row">
+        {/* Mobile open button */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="lg:hidden fixed top-[75px] left-4 z-50 rounded-full p-3 gradient-lavender shadow-glow"
+        >
+          <Menu className="w-5 h-5 text-white" />
+        </button>
+        {/* Mobile overlay */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+        {/* Desktop sidebar */}
+        <aside
+          className={`
+            fixed lg:static z-50 top-[72px] left-0 h-[calc(100vh-72px)]  md:w-72
+            bg-background/95 backdrop-blur-sm border-r border-border/50
+            transform transition-transform duration-300
+            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+            lg:flex lg:flex-col lg:translate-x-0
 
-      <div className="flex h-[calc(100vh-80px)] mt-[72px]">
-        <aside className="hidden lg:flex w-72 flex-col border-r border-border/50 bg-background/50 backdrop-blur-sm mt-5">
+          `}
+        >
+          <div className="flex items-center justify-between px-4 py-2 lg:hidden">
+            <p className="text-sm font-medium text-foreground">Conversations</p>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="rounded-full p-2 hover:bg-muted"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
           <div className="p-4">
             <Button variant="lavender" className="w-full" onClick={startNewChat}>
               <Plus className="w-4 h-4 mr-2" />
@@ -164,7 +210,7 @@ export default function Chatbot() {
               Conversations
             </p>
           </div>
-
+          {/* Chat history items */}
           <ScrollArea className="flex-1 px-2">
             <nav className="space-y-1">
               {loadingSessions ? (
@@ -175,7 +221,11 @@ export default function Chatbot() {
                 chatHistory.map((chat) => (
                   <button
                     key={chat.id}
-                    onClick={() => setActiveChatId(chat.id)}
+                    onClick={() => {
+                      setActiveChatId(chat.id);
+                      setSessionId(chat.id);
+                      setSidebarOpen(false); // close drawer on mobile
+                    }}
                     className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition-all flex items-center gap-3 ${
                       activeChatId === chat.id
                         ? 'bg-primary/10 text-primary'
@@ -183,7 +233,7 @@ export default function Chatbot() {
                     }`}
                   >
                     <MessageCircle className="w-4 h-4" />
-                    {chat.title || 'New Conversation'}
+                    <span className="truncate">{chat.title || 'New Conversation'}</span>
                   </button>
                 ))
               )}
@@ -191,9 +241,10 @@ export default function Chatbot() {
           </ScrollArea>
         </aside>
 
-        <div className="flex flex-1 flex-col">
-          <ScrollArea className="flex-1 px-4 py-8">
-            <div className="mx-auto max-w-2xl space-y-6">
+        {/* Chat area */}
+        <div className="flex flex-1  min-w-0 flex-col">
+          <ScrollArea className="flex-1 px-4 lg:pt-8 pt-1 overflow-x-hidden">
+            <div className="mx-auto max-w-2xl space-y-6  min-w-0">
               {loadingMessages ? (
                 <div className="text-sm text-muted-foreground">Loading messages...</div>
               ) : (
@@ -220,7 +271,7 @@ export default function Chatbot() {
                     <div
                       className={`rounded-2xl px-4 py-3 text-sm shadow-soft max-w-[80%] ${
                         msg.sender === 'user'
-                          ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                          ? 'bg-primary/90 text-primary-foreground rounded-tr-sm'
                           : 'bg-card text-foreground rounded-tl-sm border border-border/50'
                       }`}
                     >
@@ -234,6 +285,7 @@ export default function Chatbot() {
             </div>
           </ScrollArea>
 
+          {/* Input area */}
           <footer className="border-t border-border/50 bg-background/50 backdrop-blur-sm px-6 py-4">
             <div className="mx-auto flex max-w-2xl items-center gap-3">
               <Input
