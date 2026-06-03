@@ -59,48 +59,7 @@ function TherapistProfileView() {
   }
 
   const hasAvailability = therapist.availability?.days?.length > 0;
-const formatBio = (bio) => {
-  if (!bio) return 'No additional profile details have been provided yet.';
-  
-  // If bio is a string, try to parse it
-  let bioData = bio;
-  if (typeof bio === 'string') {
-    try {
-      bioData = JSON.parse(bio);
-    } catch {
-      // If not valid JSON, return as is
-      return bio;
-    }
-  }
-  
-  // If it's an object, format it nicely
-  if (typeof bioData === 'object' && bioData !== null) {
-    const fields = [];
-    
-    if (bioData.fullName) fields.push(`<strong>Name:</strong> ${bioData.fullName}`);
-    if (bioData.dateOfBirth) fields.push(`<strong>Date of Birth:</strong> ${bioData.dateOfBirth}`);
-    if (bioData.age) fields.push(`<strong>Age:</strong> ${bioData.age}`);
-    if (bioData.gender) fields.push(`<strong>Gender:</strong> ${bioData.gender}`);
-    if (bioData.bloodGroup) fields.push(`<strong>Blood Group:</strong> ${bioData.bloodGroup}`);
-    if (bioData.nationality) fields.push(`<strong>Nationality:</strong> ${bioData.nationality}`);
-    if (bioData.cnicFormatted) fields.push(`<strong>CNIC:</strong> ${bioData.cnicFormatted}`);
-    if (bioData.phone) fields.push(`<strong>Phone:</strong> ${bioData.phone}`);
-    if (bioData.emergencyContact) fields.push(`<strong>Emergency Contact:</strong> ${bioData.emergencyContact}`);
-    
-    if (bioData.address && (bioData.address.street || bioData.address.city || bioData.address.country)) {
-      const addressParts = [bioData.address.street, bioData.address.city, bioData.address.country].filter(Boolean);
-      if (addressParts.length) {
-        fields.push(`<strong>Address:</strong> ${addressParts.join(', ')}`);
-      }
-    }
-    
-    if (fields.length === 0) return 'No additional profile details have been provided yet.';
-    
-    return `<div class="space-y-2">${fields.map(f => `<div>${f}</div>`).join('')}</div>`;
-  }
-  
-  return bioData;
-};
+
   /* -------------------- Page -------------------- */
   return (
     <PageLayout>
@@ -176,11 +135,11 @@ const formatBio = (bio) => {
                       {therapist.status}
                     </span>
                   )}
-                  {/* {therapist.subscriptionType && (
+                  {therapist.subscriptionType && (
                     <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-foreground/80">
                       {therapist.subscriptionType}
                     </span>
-                  )} */}
+                  )}
                   {therapist.languages?.length > 0 && (
                     <span>🗣️ {therapist.languages.join(', ')}</span>
                   )}
@@ -215,13 +174,9 @@ const formatBio = (bio) => {
             {/* Left Column */}
             <div className="lg:col-span-2 space-y-6">
               <Section title="About">
-                {/* <p className="leading-relaxed text-muted-foreground">
+                <p className="leading-relaxed text-muted-foreground">
                   {therapist.bio || 'No additional profile details have been provided yet.'}
-                </p> */}
-                <div 
-                  className="leading-relaxed text-muted-foreground prose prose-sm max-w-none"
-                  dangerouslySetInnerHTML={{ __html: formatBio(therapist.bio) }}
-                />
+                </p>
               </Section>
 
               {therapist.specialities?.length > 0 && (
