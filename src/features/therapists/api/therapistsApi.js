@@ -7,6 +7,7 @@ export const normalizeTherapist = (item) => {
     fullName,
     name: fullName,
     email: item.user?.email || item.user_email || item.email || '',
+    phone: item.phone || item.user?.phone || '',
     status: item.status || 'active',
     sessionFee: parseFloat(item.session_charge) || item.sessionFee || 0,
     sessionDuration: item.session_duration ?? item.sessionDuration ?? 45,
@@ -23,13 +24,16 @@ export const normalizeTherapist = (item) => {
     educations: item.educations || [],
     bio: item.prof_details || item.bio || '',
     title: item.title || 'Licensed Therapist',
-    currency: item.currency || 'USD',
+    currency: item.currency || 'PKR',
     availability: item.availability || {
       days: [],
       timeSlots: [],
       sessionDuration: item.session_duration ?? 45,
     },
     address: item.address || null,
+    gender: item.gender || '',
+    dateOfBirth: item.dateOfBirth || '',
+    cnicFormatted: item.cnicFormatted || '',
     rating: parseFloat(item.average_rating) || item.rating || 0,
     totalReviews: item.total_reviews ?? item.totalReviews ?? null,
     subscriptionType: item.subscription_type || item.subscriptionType || 'basic',
@@ -61,6 +65,12 @@ export const therapistsApi = {
     return [];
   },
   normalize: normalizeTherapist,
+
+  // Fetch available slots for a specific therapist (for patients to book)
+  getAvailableSlots: async (therapistId) => {
+    const response = await API.get(`/slots/available/therapist/${therapistId}/`);
+    return response.data || [];
+  },
 
   // Slots (therapist-owned)
   getMySlots: () => API.get('/slots/therapist/').then((r) => r.data),

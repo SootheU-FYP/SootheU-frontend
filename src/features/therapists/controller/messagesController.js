@@ -3,7 +3,7 @@ import { messagesApi } from '../api/messagesApi';
 export class MessagesController {
   static async getConversations() {
     const response = await messagesApi.getConversations();
-    return response.data || [];
+    return response.data?.data || [];
   }
 
   static async getMessageHistory(conversationId, limit = 50, offset = 0) {
