@@ -6,7 +6,44 @@
 			"Soothe_Avatar.4096/texture_00.png"
 		],
 		"Physics": "Soothe_Avatar.physics3.json",
-		"DisplayInfo": "Soothe_Avatar.cdi3.json"
+		"DisplayInfo": "Soothe_Avatar.cdi3.json",
+		"Motions": {
+		"Joy": [
+			{
+			"File": "Joy.motion3.json"
+			}
+		],
+
+		"Anger": [
+			{
+			"File": "Anger.motion3.json"
+			}
+		],
+
+		"Sadness": [
+			{
+			"File": "Left_body_tilting.motion3.json"
+			}
+		],
+
+		"Fear": [
+			{
+			"File": "right_body_tilting.motion3.json"
+			}
+		],
+
+		"Surprise": [
+			{
+			"File": "Waving_hands.motion3.json"
+			}
+		],
+
+		"Idle": [
+			{
+			"File": "Lips_movement.motion3.json"
+			}
+		]
+		}
 	},
 	"Groups": [
 		{
