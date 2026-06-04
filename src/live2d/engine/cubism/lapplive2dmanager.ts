@@ -167,6 +167,21 @@ export class LAppLive2DManager {
     this.changeScene(this._sceneIndex);
   }
 
+  public startMotionGroup(group: string): void {
+    const model: LAppModel = this._models[0];
+
+    if (!model || !group) {
+      return;
+    }
+
+    model.startRandomMotion(
+      group,
+      LAppDefine.PriorityForce,
+      this.finishedMotion,
+      this.beganMotion
+    );
+  }
+
   /**
    * コンストラクタ
    */

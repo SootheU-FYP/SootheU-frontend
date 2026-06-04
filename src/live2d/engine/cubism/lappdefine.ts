@@ -33,16 +33,16 @@ export const ViewLogicalMaxBottom = -2.0;
 export const ViewLogicalMaxTop = 2.0;
 
 // 相対パス
-export const ResourcesPath = '../../Resources/';
+export const ResourcesPath = '/live2d/';
 
 // シェーダー相対パス
-export const ShaderPath = '../../Framework/Shaders/WebGL/';
+export const ShaderPath = '/Framework/Shaders/WebGL/';
 
 // モデルの後ろにある背景の画像ファイル
-export const BackImageName = 'back_class_normal.png';
+export const BackImageName = '';
 
 // 歯車
-export const GearImageName = 'icon_gear.png';
+export const GearImageName = '';
 
 // 終了ボタン
 export const PowerImageName = 'CloseNormal.png';
@@ -50,21 +50,12 @@ export const PowerImageName = 'CloseNormal.png';
 // モデル定義---------------------------------------------
 // モデルを配置したディレクトリ名の配列
 // ディレクトリ名とmodel3.jsonの名前を一致させておくこと
-export const ModelDir: string[] = [
-  'Haru',
-  'Hiyori',
-  'Mark',
-  'Natori',
-  'Rice',
-  'Mao',
-  'Wanko',
-  'Ren'
-];
+export const ModelDir: string[] = ['Soothe_Avatar'];
 export const ModelDirSize: number = ModelDir.length;
 
 // 外部定義ファイル（json）と合わせる
 export const MotionGroupIdle = 'Idle'; // アイドリング
-export const MotionGroupTapBody = 'TapBody'; // 体をタップしたとき
+export const MotionGroupTapBody = 'Joy'; // 体をタップしたとき
 
 // 外部定義ファイル（json）と合わせる
 export const HitAreaNameHead = 'Head';
