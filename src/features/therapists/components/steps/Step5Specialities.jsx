@@ -1,636 +1,570 @@
-// import React, { useState, useMemo } from 'react'
-// import { format, eachDayOfInterval, startOfMonth, endOfMonth } from 'date-fns'
-
-// const LANGUAGES_LIST = [
-//   'English', 'Urdu', 'Arabic', 'French', 'Spanish', 'German', 
-//   'Chinese', 'Hindi', 'Punjabi', 'Pashto', 'Sindhi', 'Balochi',
-//   'Turkish', 'Persian', 'Russian', 'Japanese', 'Korean', 'Other'
-// ]
-
-// const [languageInput, setLanguageInput] = useState('')
-// const [showLanguageDropdown, setShowLanguageDropdown] = useState(false)
-
-// const filteredLanguages = useMemo(() => {
-//   if (!languageInput) return LANGUAGES_LIST
-//   return LANGUAGES_LIST.filter(lang =>
-//     lang.toLowerCase().includes(languageInput.toLowerCase())
-//   )
-// }, [languageInput])
-
+// import React, { useState, useMemo } from 'react';
+// import { X } from 'lucide-react';
+// import AvailabilityManager from '../AvailabilityManager';
 
 // const SPECIALITIES_LIST = [
-//   'OCD','PTSD','Anxiety Disorders','Depression','Bipolar Disorder','ADHD',
-//   'Trauma','Eating Disorders','Substance Abuse','Personality Disorders','Schizophrenia',
-//   'Autism Spectrum','Learning Disabilities','Grief and Loss','Relationship Issues',
-//   'Family Therapy','Couples Therapy','Child Psychology','Adolescent Psychology',
-//   'Geriatric Psychology','Stress Management','Anger Management','Sleep Disorders',
-//   'Phobias','Panic Disorders'
-// ]
+//   'OCD', 'PTSD', 'Anxiety Disorders', 'Depression', 'Bipolar Disorder', 'ADHD',
+//   'Trauma', 'Eating Disorders', 'Substance Abuse', 'Personality Disorders',
+//   'Schizophrenia', 'Autism Spectrum', 'Learning Disabilities', 'Grief and Loss',
+//   'Relationship Issues', 'Family Therapy', 'Couples Therapy', 'Child Psychology',
+//   'Adolescent Psychology', 'Geriatric Psychology', 'Stress Management',
+//   'Anger Management', 'Sleep Disorders', 'Phobias', 'Panic Disorders',
+// ];
 
-// const MONTHS = [
-//   'January','February','March','April','May','June','July','August','September',
-//   'October','November','December'
-// ]
+// const LANGUAGES_LIST = [
+//   'English', 'Urdu', 'Arabic', 'French', 'Spanish', 'German',
+//   'Chinese', 'Hindi', 'Punjabi', 'Pashto', 'Sindhi', 'Balochi',
+//   'Turkish', 'Persian', 'Russian', 'Japanese', 'Korean', 'Other',
+// ];
 
-// const WEEK_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+// // ─── Combobox tag input ──────────────────────────────────────────────────────
+// function TagCombobox({ label, value = [], onChange, suggestions, placeholder, required, error }) {
+//   const [input, setInput] = useState('');
+//   const [open, setOpen] = useState(false);
 
-// const TIME_PERIODS = ['Morning','Noon','Afternoon','Evening','Night']
-// const SESSION_DURATIONS = ['15','30','45','60']
+//   const filtered = useMemo(() =>
+//     input
+//       ? suggestions.filter((s) => s.toLowerCase().includes(input.toLowerCase()) && !value.includes(s))
+//       : suggestions.filter((s) => !value.includes(s)),
+//     [input, suggestions, value]
+//   );
 
-// function Step5Specialities({ register, errors, watch, setValue }) {
-//   const [specialityInput, setSpecialityInput] = useState('')
-//   const [showSpecialityDropdown, setShowSpecialityDropdown] = useState(false)
-//   const selectedSpecialities = watch('specialities') || []
+//   const add = (item) => {
+//     if (!value.includes(item)) onChange([...value, item]);
+//     setInput('');
+//     setOpen(false);
+//   };
+
+//   const addCustom = () => {
+//     const t = input.trim();
+//     if (t && !value.includes(t)) {
+//       onChange([...value, t]);
+//       setInput('');
+//     }
+//   };
+
+//   const remove = (item) => onChange(value.filter((v) => v !== item));
+
+//   return (
+//     <div className="relative">
+//       <label className="block text-sm font-medium text-foreground mb-1.5">
+//         {label}{required && <span className="text-destructive ml-0.5">*</span>}
+//       </label>
+
+//       <div
+//         className={`flex flex-wrap gap-2 p-2.5 border-2 rounded-xl bg-background
+//                    min-h-[48px] cursor-text focus-within:border-primary transition
+//                    ${error ? 'border-destructive' : 'border-border'}`}
+//         onClick={() => setOpen(true)}
+//       >
+//         {value.map((v) => (
+//           <span
+//             key={v}
+//             className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary
+//                        text-primary-foreground text-xs font-medium"
+//           >
+//             {v}
+//             <button
+//               type="button"
+//               onClick={(e) => { e.stopPropagation(); remove(v); }}
+//               className="hover:opacity-70 transition"
+//             >
+//               <X className="w-3 h-3" />
+//             </button>
+//           </span>
+//         ))}
+//         <input
+//           value={input}
+//           onChange={(e) => { setInput(e.target.value); setOpen(true); }}
+//           onFocus={() => setOpen(true)}
+//           onBlur={() => setTimeout(() => setOpen(false), 150)}
+//           onKeyDown={(e) => {
+//             if (e.key === 'Enter') {
+//               e.preventDefault();
+//               if (filtered[0]) {
+//                 add(filtered[0]);
+//               } else if (input.trim()) {
+//                 addCustom();
+//               }
+//             }
+//             if (e.key === 'Escape') setOpen(false);
+//           }}
+//           placeholder={value.length === 0 ? placeholder : ''}
+//           className="flex-1 min-w-[140px] text-sm bg-transparent outline-none"
+//         />
+//       </div>
+
+//       {open && filtered.length > 0 && (
+//         <div className="absolute z-50 mt-1 w-full max-h-52 overflow-y-auto
+//                         rounded-xl border-2 border-border bg-card shadow-lg">
+//           {filtered.map((s) => (
+//             <div
+//               key={s}
+//               onMouseDown={(e) => { e.preventDefault(); add(s); }}
+//               className="px-4 py-2.5 text-sm hover:bg-muted hover:text-primary cursor-pointer"
+//             >
+//               {s}
+//             </div>
+//           ))}
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+// // ─── Step5 ───────────────────────────────────────────────────────────────────
+// export default function Step5Specialities({ register, errors, watch, setValue }) {
+//   const selectedSpecialities = watch('specialities') || [];
+//   const selectedLanguages = watch('languages') || [];
+//   const sessionCharge = watch('session_charge') || '';
 //   const availability = watch('availability') || {
-//     months: [], days: [], timePeriod: '', sessionDuration: '', timeSlots: []
-//   }
-
-//   const filteredSpecialities = useMemo(() => {
-//     if (!specialityInput) return SPECIALITIES_LIST
-//     return SPECIALITIES_LIST.filter(s =>
-//       s.toLowerCase().includes(specialityInput.toLowerCase())
-//     )
-//   }, [specialityInput])
-
-//   const addSpeciality = (speciality) => {
-//     if (!selectedSpecialities.includes(speciality)) {
-//       setValue('specialities', [...selectedSpecialities, speciality])
-//     }
-//     setSpecialityInput('')
-//     setShowSpecialityDropdown(false)
-//   }
-
-//   const removeSpeciality = (speciality) => {
-//     setValue(
-//       'specialities',
-//       selectedSpecialities.filter((s) => s !== speciality)
-//     )
-//   }
-
-//   const toggleMonth = (month) => {
-//     const currentMonths = availability.months || []
-//     if (currentMonths.includes(month)) {
-//       setValue('availability', { ...availability, months: currentMonths.filter(m => m !== month), days: [] })
-//     } else {
-//       setValue('availability', { ...availability, months: [...currentMonths, month] })
-//     }
-//   }
-
-//   const getDaysForSelectedMonths = () => {
-//     if (!availability.months || availability.months.length === 0) return []
-//     const currentYear = new Date().getFullYear()
-//     const days = []
-
-//     availability.months.forEach((monthName) => {
-//       const monthIndex = MONTHS.indexOf(monthName)
-//       if (monthIndex === -1) return
-//       const monthStart = startOfMonth(new Date(currentYear, monthIndex, 1))
-//       const monthEnd = endOfMonth(monthStart)
-//       const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd })
-
-//       monthDays.forEach((day) => {
-//         const dayKey = format(day, 'yyyy-MM-dd')
-//         const dayName = format(day, 'EEEE')
-//         const dayDate = format(day, 'd')
-//         days.push({ key: dayKey, label: `${dayName}, ${dayDate}`, date: day })
-//       })
-//     })
-//     return days
-//   }
-
-//   const toggleDay = (dayKey) => {
-//     const currentDays = availability.days || []
-//     if (currentDays.includes(dayKey)) {
-//       setValue('availability', { ...availability, days: currentDays.filter(d => d !== dayKey) })
-//     } else {
-//       setValue('availability', { ...availability, days: [...currentDays, dayKey] })
-//     }
-//   }
-
-//   const generateTimeSlots = () => {
-//     if (!availability.days || availability.days.length === 0 || !availability.timePeriod || !availability.sessionDuration) return []
-//     const slots = []
-//     const duration = parseInt(availability.sessionDuration)
-//     const periodRanges = {
-//       Morning: { start: 8, end: 12 },
-//       Noon: { start: 12, end: 14 },
-//       Afternoon: { start: 14, end: 17 },
-//       Evening: { start: 17, end: 20 },
-//       Night: { start: 20, end: 22 }
-//     }
-//     const range = periodRanges[availability.timePeriod]
-//     if (!range) return []
-
-//     availability.days.forEach((dayKey) => {
-//       let currentHour = range.start
-//       while (currentHour + duration/60 <= range.end) {
-//         const startTime = `${Math.floor(currentHour).toString().padStart(2,'0')}:${((currentHour%1)*60).toString().padStart(2,'0')}`
-//         const endHour = currentHour + duration/60
-//         const endTime = `${Math.floor(endHour).toString().padStart(2,'0')}:${((endHour%1)*60).toString().padStart(2,'0')}`
-//         slots.push(`${dayKey} - ${startTime} to ${endTime}`)
-//         currentHour += duration/60
-//       }
-//     })
-//     setValue('availability', { ...availability, timeSlots: slots })
-//     return slots
-//   }
-
-//   const availableDays = getDaysForSelectedMonths()
+//     months: [],
+//     days: [],
+//     timePeriod: '',
+//     sessionDuration: '',
+//     sessionCharge: '',
+//     timeSlots: [],
+//     selectedSlots: [],
+//   };
 
 //   return (
 //     <div className="space-y-8">
-//       <h2 className="text-2xl font-semibold text-foreground">Specialities, Availability & Consent</h2>
-//       <p className="text-muted-foreground text-sm">Select your specialities and set your availability</p>
+
+//       {/* Session Charge Only - Duration is inside Availability Manager */}
+//       <div className="rounded-xl border-2 border-border p-5 space-y-4">
+//         <h3 className="font-semibold text-foreground">
+//           Session Settings <span className="text-xs font-normal text-muted-foreground">(required)</span>
+//         </h3>
+        
+//         <div>
+//           <label className="block text-sm font-medium text-foreground mb-1.5">
+//             Session Charge (PKR) <span className="text-destructive">*</span>
+//           </label>
+//           <input
+//             type="number"
+//             {...register('session_charge')}
+//             className="w-full px-4 py-3 rounded-xl border-2 border-border bg-background
+//                        focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+//             placeholder="e.g., 3000"
+//             min="0"
+//             step="100"
+//           />
+//           {errors.session_charge && (
+//             <p className="text-destructive text-xs mt-1">{errors.session_charge.message}</p>
+//           )}
+//         </div>
+//       </div>
 
 //       {/* Specialities */}
-//       <div>
-//         <label className="block text-sm font-semibold text-foreground mb-2">Specialities <span className="text-destructive">*</span></label>
-//         <div className="flex flex-wrap gap-2 p-2 border-2 border-border rounded-xl min-h-[50px] bg-card">
-//           {selectedSpecialities.map(spec => (
-//             <span key={spec} className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-full text-sm font-medium animate-scale-in">
-//               {spec}
-//               <button type="button" onClick={() => removeSpeciality(spec)} className="bg-white/30 hover:bg-white/50 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">×</button>
-//             </span>
-//           ))}
-//           <input
-//             type="text"
-//             value={specialityInput}
-//             onChange={e => { setSpecialityInput(e.target.value); setShowSpecialityDropdown(true) }}
-//             onFocus={() => setShowSpecialityDropdown(true)}
-//             onBlur={() => setTimeout(() => setShowSpecialityDropdown(false), 200)}
-//             className="flex-1 min-w-[200px] text-sm bg-transparent outline-none"
-//             placeholder="Type to search specialities..."
-//           />
-//         </div>
-//         {showSpecialityDropdown && filteredSpecialities.length > 0 && (
-//           <div className="absolute z-50 mt-2 w-full max-h-48 overflow-y-auto border-2 border-border rounded-xl bg-card shadow-lg">
-//             {filteredSpecialities.filter(s => !selectedSpecialities.includes(s)).map(spec => (
-//               <div key={spec} onMouseDown={(e)=>{e.preventDefault(); addSpeciality(spec)}}
-//                 className="px-4 py-3 hover:bg-muted hover:text-primary cursor-pointer">{spec}</div>
-//             ))}
-//           </div>
-//         )}
-//         {errors.specialities && <span className="text-destructive text-xs mt-1 block">{errors.specialities.message}</span>}
-//       </div>
+//       <TagCombobox
+//         label="Specialities"
+//         required
+//         value={selectedSpecialities}
+//         onChange={(v) => setValue('specialities', v)}
+//         suggestions={SPECIALITIES_LIST}
+//         placeholder="Search or type a speciality…"
+//         error={errors.specialities}
+//       />
+//       {errors.specialities && (
+//         <p className="text-destructive text-xs -mt-6">{errors.specialities.message}</p>
+//       )}
 
-//       {/* Availability Section */}
-//       <div className="space-y-6">
-//         <h3 className="text-lg font-semibold text-foreground">Availability</h3>
+//       {/* Languages */}
+//       <TagCombobox
+//         label="Languages Spoken"
+//         required
+//         value={selectedLanguages}
+//         onChange={(v) => setValue('languages', v)}
+//         suggestions={LANGUAGES_LIST}
+//         placeholder="Search or type a language…"
+//         error={errors.languages}
+//       />
+//       {errors.languages && (
+//         <p className="text-destructive text-xs -mt-6">{errors.languages.message}</p>
+//       )}
 
-//         {/* Months */}
-//         <div className="space-y-2">
-//           <label className="block text-sm font-semibold text-foreground">Select Months <span className="text-destructive">*</span></label>
-//           <div className="flex flex-wrap gap-2">
-//             {MONTHS.map(month => (
-//               <button
-//                 key={month}
-//                 type="button"
-//                 onClick={() => toggleMonth(month)}
-//                 className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.months?.includes(month) ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-//               >
-//                 {month}
-//               </button>
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Days */}
-//         {availableDays.length > 0 && (
-//           <div className="space-y-2">
-//             <label className="block text-sm font-semibold text-foreground">Select Days <span className="text-destructive">*</span></label>
-//             <div className="flex flex-wrap gap-2 max-h-72 overflow-y-auto p-2 border-2 border-border rounded-xl bg-muted">
-//               {WEEK_DAYS.map(day => (
-//                 <button
-//                   key={day}
-//                   type="button"
-//                   onClick={() => toggleDay(day)}
-//                   className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.days?.includes(day) ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-//                 >
-//                   {day}
-//                 </button>
-//               ))}
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Time Periods */}
-//         <div className="space-y-2">
-//           <label className="block text-sm font-semibold text-foreground">Time Period <span className="text-destructive">*</span></label>
-//           <div className="flex flex-wrap gap-2">
-//             {TIME_PERIODS.map(period => (
-//               <button
-//                 key={period}
-//                 type="button"
-//                 onClick={() => setValue('availability', {...availability, timePeriod: period})}
-//                 className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.timePeriod === period ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-//               >
-//                 {period}
-//               </button>
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Session Duration */}
-//         <div className="space-y-2">
-//           <label className="block text-sm font-semibold text-foreground">Session Duration (minutes) <span className="text-destructive">*</span></label>
-//           <div className="flex flex-wrap gap-2">
-//             {SESSION_DURATIONS.map(duration => (
-//               <button
-//                 key={duration}
-//                 type="button"
-//                 onClick={() => setValue('availability', {...availability, sessionDuration: duration})}
-//                 className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.sessionDuration === duration ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-//               >
-//                 {duration} min
-//               </button>
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* Generate Time Slots */}
-//         {availability.days?.length > 0 && availability.timePeriod && availability.sessionDuration && (
-//           <div className="space-y-2">
-//             <button onClick={generateTimeSlots} className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark hover:-translate-y-1 transition-all">Generate Time Slots</button>
-//             {availability.timeSlots?.length > 0 && (
-//               <div className="p-4 bg-muted rounded-xl space-y-2 max-h-60 overflow-y-auto">
-//                 {availability.timeSlots.map((slot, idx) => (
-//                   <button key={idx} type="button"
-//                     className={`w-full text-left px-3 py-2 rounded-lg border border-border text-sm ${availability.selectedSlots?.includes(slot) ? 'bg-primary text-white border-primary-dark' : 'bg-card text-foreground hover:bg-primary-light'}`}
-//                     onClick={() => {
-//                       const selected = availability.selectedSlots || []
-//                       setValue('availability', {
-//                         ...availability,
-//                         selectedSlots: selected.includes(slot) ? selected.filter(s => s!==slot) : [...selected, slot]
-//                       })
-//                     }}
-//                   >
-//                     {slot}
-//                   </button>
-//                 ))}
-//               </div>
-//             )}
-//           </div>
-//         )}
-//       </div>
+//       {/* Availability Manager - Includes Session Duration for slot generation */}
+//       <AvailabilityManager 
+//         watch={watch} 
+//         setValue={setValue} 
+//         availability={availability}
+//       />
 
 //       {/* Consent */}
-//       <div className="pt-6 border-t-2 border-border">
-//         <div className="flex items-start gap-3">
-//           <input type="checkbox" id="consent" {...register('consent')} className="w-5 h-5 accent-primary mt-1"/>
-//           <label htmlFor="consent" className="text-sm text-foreground">
-//             I agree to <a href="/terms" target="_blank" className="underline text-primary">Terms & Conditions</a> and <a href="/privacy" target="_blank" className="underline text-primary">Privacy Policy</a>
-//           </label>
-//         </div>
-//         {errors.consent && <span className="text-destructive text-xs mt-1 block">{errors.consent.message}</span>}
+//       <div className="flex items-start gap-3 pt-4 border-t border-border">
+//         <input
+//           id="consent"
+//           type="checkbox"
+//           {...register('consent')}
+//           className="w-5 h-5 accent-primary mt-0.5 shrink-0"
+//         />
+//         <label htmlFor="consent" className="text-sm text-foreground leading-relaxed">
+//           I agree to the{' '}
+//           <a href="/terms" target="_blank" className="text-primary underline">Terms & Conditions</a>
+//           {' '}and{' '}
+//           <a href="/privacy" target="_blank" className="text-primary underline">Privacy Policy</a>.
+//           I confirm the information provided is accurate.
+//         </label>
 //       </div>
+//       {errors.consent && (
+//         <p className="text-destructive text-xs">{errors.consent.message}</p>
+//       )}
 //     </div>
-//   )
+//   );
 // }
 
-// export default Step5Specialities
 
-
-import React, { useState, useMemo } from 'react'
-import { format, eachDayOfInterval, startOfMonth, endOfMonth } from 'date-fns'
+// components/steps/Step5Specialities.jsx
+import React, { useState, useMemo, useEffect } from 'react';
+import { X, Loader2 } from 'lucide-react';
+import AvailabilityManager from '../AvailabilityManager';
+import { therapistsApi } from '../../api/therapistsApi';
 
 const SPECIALITIES_LIST = [
-  'OCD','PTSD','Anxiety Disorders','Depression','Bipolar Disorder','ADHD',
-  'Trauma','Eating Disorders','Substance Abuse','Personality Disorders','Schizophrenia',
-  'Autism Spectrum','Learning Disabilities','Grief and Loss','Relationship Issues',
-  'Family Therapy','Couples Therapy','Child Psychology','Adolescent Psychology',
-  'Geriatric Psychology','Stress Management','Anger Management','Sleep Disorders',
-  'Phobias','Panic Disorders'
-]
+  'OCD', 'PTSD', 'Anxiety Disorders', 'Depression', 'Bipolar Disorder', 'ADHD',
+  'Trauma', 'Eating Disorders', 'Substance Abuse', 'Personality Disorders',
+  'Schizophrenia', 'Autism Spectrum', 'Learning Disabilities', 'Grief and Loss',
+  'Relationship Issues', 'Family Therapy', 'Couples Therapy', 'Child Psychology',
+  'Adolescent Psychology', 'Geriatric Psychology', 'Stress Management',
+  'Anger Management', 'Sleep Disorders', 'Phobias', 'Panic Disorders',
+];
 
 const LANGUAGES_LIST = [
-  'English','Urdu','Arabic','French','Spanish','German',
-  'Chinese','Hindi','Punjabi','Pashto','Sindhi','Balochi',
-  'Turkish','Persian','Russian','Japanese','Korean','Other'
-]
+  'English', 'Urdu', 'Arabic', 'French', 'Spanish', 'German',
+  'Chinese', 'Hindi', 'Punjabi', 'Pashto', 'Sindhi', 'Balochi',
+  'Turkish', 'Persian', 'Russian', 'Japanese', 'Korean', 'Other',
+];
 
-const MONTHS = [
-  'January','February','March','April','May','June','July','August','September',
-  'October','November','December'
-]
-
-const WEEK_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
-
-const TIME_PERIODS = ['Morning','Noon','Afternoon','Evening','Night']
-const SESSION_DURATIONS = ['15','30','45','60']
-
-function Step5Specialities({ register, errors, watch, setValue }) {
-  // All hooks MUST be called at the top level of the component
-  const [specialityInput, setSpecialityInput] = useState('')
-  const [showSpecialityDropdown, setShowSpecialityDropdown] = useState(false)
-  const [languageInput, setLanguageInput] = useState('')
-  const [showLanguageDropdown, setShowLanguageDropdown] = useState(false)
+// Helper function to parse time string "2:30 PM" to hours and minutes
+const parseTimeString = (timeStr) => {
+  const [time, modifier] = timeStr.split(' ');
+  let [hours, minutes] = time.split(':');
   
-  const selectedSpecialities = watch('specialities') || []
-  const selectedLanguages = watch('languages') || []
-  const availability = watch('availability') || {
-    months: [], 
-    days: [], 
-    timePeriod: '', 
-    sessionDuration: '', 
-    timeSlots: [],
-    selectedSlots: []
+  if (modifier === 'PM' && hours !== '12') {
+    hours = parseInt(hours) + 12;
   }
-
-  const filteredSpecialities = useMemo(() => {
-    if (!specialityInput) return SPECIALITIES_LIST
-    return SPECIALITIES_LIST.filter(s =>
-      s.toLowerCase().includes(specialityInput.toLowerCase())
-    )
-  }, [specialityInput])
-
-  const filteredLanguages = useMemo(() => {
-    if (!languageInput) return LANGUAGES_LIST
-    return LANGUAGES_LIST.filter(lang =>
-      lang.toLowerCase().includes(languageInput.toLowerCase())
-    )
-  }, [languageInput])
-
-  const addSpeciality = (speciality) => {
-    if (!selectedSpecialities.includes(speciality)) {
-      setValue('specialities', [...selectedSpecialities, speciality])
-    }
-    setSpecialityInput('')
-    setShowSpecialityDropdown(false)
+  if (modifier === 'AM' && hours === '12') {
+    hours = 0;
   }
+  
+  return { hours: parseInt(hours), minutes: parseInt(minutes) };
+};
 
-  const removeSpeciality = (speciality) => {
-    setValue(
-      'specialities',
-      selectedSpecialities.filter((s) => s !== speciality)
-    )
-  }
-
-  const addLanguage = (language) => {
-    if (!selectedLanguages.includes(language)) {
-      setValue('languages', [...selectedLanguages, language])
-    }
-    setLanguageInput('')
-    setShowLanguageDropdown(false)
-  }
-
-  const removeLanguage = (language) => {
-    setValue(
-      'languages',
-      selectedLanguages.filter((l) => l !== language)
-    )
-  }
-
-  const toggleMonth = (month) => {
-    const currentMonths = availability.months || []
-    if (currentMonths.includes(month)) {
-      setValue('availability', { ...availability, months: currentMonths.filter(m => m !== month), days: [] })
-    } else {
-      setValue('availability', { ...availability, months: [...currentMonths, month] })
-    }
-  }
-
-  const getDaysForSelectedMonths = () => {
-    if (!availability.months || availability.months.length === 0) return []
-    const currentYear = new Date().getFullYear()
-    const days = []
-
-    availability.months.forEach((monthName) => {
-      const monthIndex = MONTHS.indexOf(monthName)
-      if (monthIndex === -1) return
-      const monthStart = startOfMonth(new Date(currentYear, monthIndex, 1))
-      const monthEnd = endOfMonth(monthStart)
-      const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd })
-
-      monthDays.forEach((day) => {
-        const dayKey = format(day, 'yyyy-MM-dd')
-        const dayName = format(day, 'EEEE')
-        const dayDate = format(day, 'd')
-        days.push({ key: dayKey, label: `${dayName}, ${dayDate}`, date: day })
-      })
-    })
-    return days
-  }
-
-  const toggleDay = (dayKey) => {
-    const currentDays = availability.days || []
-    if (currentDays.includes(dayKey)) {
-      setValue('availability', { ...availability, days: currentDays.filter(d => d !== dayKey) })
-    } else {
-      setValue('availability', { ...availability, days: [...currentDays, dayKey] })
-    }
-  }
-
-  const generateTimeSlots = () => {
-    if (!availability.days || availability.days.length === 0 || !availability.timePeriod || !availability.sessionDuration) return []
-    const slots = []
-    const duration = parseInt(availability.sessionDuration)
-    const periodRanges = {
-      Morning: { start: 8, end: 12 },
-      Noon: { start: 12, end: 14 },
-      Afternoon: { start: 14, end: 17 },
-      Evening: { start: 17, end: 20 },
-      Night: { start: 20, end: 22 }
-    }
-    const range = periodRanges[availability.timePeriod]
-    if (!range) return []
-
-    availability.days.forEach((dayKey) => {
-      let currentHour = range.start
-      while (currentHour + duration/60 <= range.end) {
-        const startTime = `${Math.floor(currentHour).toString().padStart(2,'0')}:${((currentHour%1)*60).toString().padStart(2,'0')}`
-        const endHour = currentHour + duration/60
-        const endTime = `${Math.floor(endHour).toString().padStart(2,'0')}:${((endHour%1)*60).toString().padStart(2,'0')}`
-        slots.push(`${dayKey} - ${startTime} to ${endTime}`)
-        currentHour += duration/60
+// Convert frontend slots to backend datetime slots
+const convertToBackendSlots = (availability, year = 2024) => {
+  const slots = [];
+  const selectedSlotIndices = availability.selectedSlots || [];
+  const generatedSlots = availability.timeSlots || [];
+  const selectedMonths = availability.months || [];
+  
+  // Month name to number mapping
+  const months = {
+    'January': 0, 'February': 1, 'March': 2, 'April': 3,
+    'May': 4, 'June': 5, 'July': 6, 'August': 7,
+    'September': 8, 'October': 9, 'November': 10, 'December': 11
+  };
+  
+  selectedSlotIndices.forEach(index => {
+    const slot = generatedSlots[index];
+    if (!slot) return;
+    
+    // Parse start time
+    const { hours, minutes } = parseTimeString(slot.start);
+    
+    selectedMonths.forEach(monthName => {
+      const monthNum = months[monthName];
+      if (monthNum === undefined) return;
+      
+      // Get all dates in this month that match the day of week
+      const firstDayOfMonth = new Date(year, monthNum, 1);
+      const lastDayOfMonth = new Date(year, monthNum + 1, 0);
+      
+      for (let date = firstDayOfMonth.getDate(); date <= lastDayOfMonth.getDate(); date++) {
+        const currentDate = new Date(year, monthNum, date);
+        const dayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
+        
+        if (dayName === slot.day) {
+          // Create datetime for this slot
+          const startDateTime = new Date(year, monthNum, date, hours, minutes);
+          
+          slots.push({
+            start_time: startDateTime.toISOString(),
+            duration: slot.duration,
+            is_booked: false
+          });
+        }
       }
-    })
-    setValue('availability', { ...availability, timeSlots: slots })
-    return slots
-  }
+    });
+  });
+  
+  return slots;
+};
 
-  const availableDays = getDaysForSelectedMonths()
+function TagCombobox({ label, value = [], onChange, suggestions, placeholder, required, error }) {
+  const [input, setInput] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const filtered = useMemo(() =>
+    input
+      ? suggestions.filter((s) => s.toLowerCase().includes(input.toLowerCase()) && !value.includes(s))
+      : suggestions.filter((s) => !value.includes(s)),
+    [input, suggestions, value]
+  );
+
+  const add = (item) => {
+    if (!value.includes(item)) onChange([...value, item]);
+    setInput('');
+    setOpen(false);
+  };
+
+  const addCustom = () => {
+    const t = input.trim();
+    if (t && !value.includes(t)) {
+      onChange([...value, t]);
+      setInput('');
+    }
+  };
+
+  const remove = (item) => onChange(value.filter((v) => v !== item));
+
+  return (
+    <div className="relative">
+      <label className="block text-sm font-medium text-foreground mb-1.5">
+        {label}{required && <span className="text-destructive ml-0.5">*</span>}
+      </label>
+
+      <div
+        className={`flex flex-wrap gap-2 p-2.5 border-2 rounded-xl bg-background
+                   min-h-[48px] cursor-text focus-within:border-primary transition
+                   ${error ? 'border-destructive' : 'border-border'}`}
+        onClick={() => setOpen(true)}
+      >
+        {value.map((v) => (
+          <span
+            key={v}
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary
+                       text-primary-foreground text-xs font-medium"
+          >
+            {v}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); remove(v); }}
+              className="hover:opacity-70 transition"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </span>
+        ))}
+        <input
+          value={input}
+          onChange={(e) => { setInput(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (filtered[0]) {
+                add(filtered[0]);
+              } else if (input.trim()) {
+                addCustom();
+              }
+            }
+            if (e.key === 'Escape') setOpen(false);
+          }}
+          placeholder={value.length === 0 ? placeholder : ''}
+          className="flex-1 min-w-[140px] text-sm bg-transparent outline-none"
+        />
+      </div>
+
+      {open && filtered.length > 0 && (
+        <div className="absolute z-50 mt-1 w-full max-h-52 overflow-y-auto
+                        rounded-xl border-2 border-border bg-card shadow-lg">
+          {filtered.map((s) => (
+            <div
+              key={s}
+              onMouseDown={(e) => { e.preventDefault(); add(s); }}
+              className="px-4 py-2.5 text-sm hover:bg-muted hover:text-primary cursor-pointer"
+            >
+              {s}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Step5Specialities({ register, errors, watch, setValue, control }) {
+  const [isCreatingSlots, setIsCreatingSlots] = useState(false);
+  
+  const selectedSpecialities = watch('specialities') || [];
+  const selectedLanguages = watch('languages') || [];
+  const sessionCharge = watch('session_charge') || '';
+  const availability = watch('availability') || {
+    months: [],
+    days: [],
+    timePeriod: '',
+    sessionDuration: '',
+    timeSlots: [],
+    selectedSlots: [],
+  };
+
+  // UPDATED: Fixed createSlotsInBackend function with correct Authorization header
+  const createSlotsInBackend = async (therapistId) => {
+    if (!availability.selectedSlots?.length) {
+      console.log('No slots selected');
+      return [];
+    }
+
+    if (therapistId) {
+      console.log('Creating slots for therapist', therapistId);
+    }
+
+    setIsCreatingSlots(true);
+
+    try {
+      const backendSlots = convertToBackendSlots(availability, new Date().getFullYear());
+      if (backendSlots.length === 0) return [];
+
+      const created = [];
+      const failed = [];
+
+      for (let i = 0; i < backendSlots.length; i++) {
+        const slot = backendSlots[i];
+        try {
+          // Backend expects { start_time, duration }
+          const res = await therapistsApi.createSlot({ start_time: slot.start_time, duration: slot.duration });
+          created.push(res);
+        } catch (err) {
+          console.error('Slot creation failed for', slot, err);
+          failed.push({ slot, error: err });
+        }
+      }
+
+      if (created.length) {
+        // notify user
+        alert(`Created ${created.length} time slots`);
+      }
+
+      if (failed.length) console.warn(`${failed.length} slots failed to create`);
+
+      return created;
+    } catch (err) {
+      console.error('Error creating slots:', err);
+      alert('Error creating slots. Your profile was saved but slots could not be created.');
+      return [];
+    } finally {
+      setIsCreatingSlots(false);
+    }
+  };
+
+  // Expose the createSlotsInBackend function to the parent
+  useEffect(() => {
+    window.__step5CreateSlots = createSlotsInBackend;
+    
+    return () => {
+      delete window.__step5CreateSlots;
+    };
+  }, [availability]);
 
   return (
     <div className="space-y-8">
-      <h2 className="text-2xl font-semibold text-foreground">Specialities, Languages & Availability</h2>
-      <p className="text-muted-foreground text-sm">Select your specialities, languages, and set your availability</p>
+      {/* Session Settings */}
+      <div className="rounded-xl border-2 border-border p-5 space-y-4">
+        <h3 className="font-semibold text-foreground">
+          Session Settings <span className="text-xs font-normal text-muted-foreground">(required)</span>
+        </h3>
+        
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1.5">
+            Session Charge (PKR) <span className="text-destructive">*</span>
+          </label>
+          <input
+            type="number"
+            {...register('session_charge')}
+            className="w-full px-4 py-3 rounded-xl border-2 border-border bg-background
+                       focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="e.g., 3000"
+            min="0"
+            step="100"
+          />
+          {errors.session_charge && (
+            <p className="text-destructive text-xs mt-1">{errors.session_charge.message}</p>
+          )}
+        </div>
+      </div>
 
       {/* Specialities */}
-      <div className="relative">
-        <label className="block text-sm font-semibold text-foreground mb-2">Specialities <span className="text-destructive">*</span></label>
-        <div className="flex flex-wrap gap-2 p-2 border-2 border-border rounded-xl min-h-[50px] bg-card">
-          {selectedSpecialities.map(spec => (
-            <span key={spec} className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-full text-sm font-medium animate-scale-in">
-              {spec}
-              <button type="button" onClick={() => removeSpeciality(spec)} className="bg-white/30 hover:bg-white/50 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">×</button>
-            </span>
-          ))}
-          <input
-            type="text"
-            value={specialityInput}
-            onChange={e => { setSpecialityInput(e.target.value); setShowSpecialityDropdown(true) }}
-            onFocus={() => setShowSpecialityDropdown(true)}
-            onBlur={() => setTimeout(() => setShowSpecialityDropdown(false), 200)}
-            className="flex-1 min-w-[200px] text-sm bg-transparent outline-none"
-            placeholder="Type to search specialities..."
-          />
-        </div>
-        {showSpecialityDropdown && filteredSpecialities.length > 0 && (
-          <div className="absolute z-50 mt-2 w-full max-h-48 overflow-y-auto border-2 border-border rounded-xl bg-card shadow-lg">
-            {filteredSpecialities.filter(s => !selectedSpecialities.includes(s)).map(spec => (
-              <div key={spec} onMouseDown={(e)=>{e.preventDefault(); addSpeciality(spec)}}
-                className="px-4 py-3 hover:bg-muted hover:text-primary cursor-pointer">{spec}</div>
-            ))}
-          </div>
-        )}
-        {errors.specialities && <span className="text-destructive text-xs mt-1 block">{errors.specialities.message}</span>}
-      </div>
+      <TagCombobox
+        label="Specialities"
+        required
+        value={selectedSpecialities}
+        onChange={(v) => setValue('specialities', v)}
+        suggestions={SPECIALITIES_LIST}
+        placeholder="Search or type a speciality…"
+        error={errors.specialities}
+      />
+      {errors.specialities && (
+        <p className="text-destructive text-xs -mt-6">{errors.specialities.message}</p>
+      )}
 
       {/* Languages */}
-      <div className="relative">
-        <label className="block text-sm font-semibold text-foreground mb-2">Languages Spoken <span className="text-destructive">*</span></label>
-        <div className="flex flex-wrap gap-2 p-2 border-2 border-border rounded-xl min-h-[50px] bg-card">
-          {selectedLanguages.map(lang => (
-            <span key={lang} className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-full text-sm font-medium">
-              {lang}
-              <button type="button" onClick={() => removeLanguage(lang)} className="bg-white/30 hover:bg-white/50 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">×</button>
-            </span>
-          ))}
-          <input
-            type="text"
-            value={languageInput}
-            onChange={e => { setLanguageInput(e.target.value); setShowLanguageDropdown(true) }}
-            onFocus={() => setShowLanguageDropdown(true)}
-            onBlur={() => setTimeout(() => setShowLanguageDropdown(false), 200)}
-            className="flex-1 min-w-[200px] text-sm bg-transparent outline-none"
-            placeholder="Type to search languages..."
-          />
+      <TagCombobox
+        label="Languages Spoken"
+        required
+        value={selectedLanguages}
+        onChange={(v) => setValue('languages', v)}
+        suggestions={LANGUAGES_LIST}
+        placeholder="Search or type a language…"
+        error={errors.languages}
+      />
+      {errors.languages && (
+        <p className="text-destructive text-xs -mt-6">{errors.languages.message}</p>
+      )}
+
+      {/* Availability Manager */}
+      <AvailabilityManager 
+        watch={watch} 
+        setValue={setValue} 
+        availability={availability}
+      />
+
+      {/* Slot creation indicator */}
+      {isCreatingSlots && (
+        <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 z-50">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span className="text-sm">Creating slots...</span>
         </div>
-        {showLanguageDropdown && filteredLanguages.length > 0 && (
-          <div className="absolute z-50 mt-2 w-full max-h-48 overflow-y-auto border-2 border-border rounded-xl bg-card shadow-lg">
-            {filteredLanguages.filter(l => !selectedLanguages.includes(l)).map(lang => (
-              <div key={lang} onMouseDown={(e)=>{e.preventDefault(); addLanguage(lang)}}
-                className="px-4 py-3 hover:bg-muted hover:text-primary cursor-pointer">{lang}</div>
-            ))}
-          </div>
-        )}
-        {errors.languages && <span className="text-destructive text-xs mt-1 block">{errors.languages.message}</span>}
-      </div>
+      )}
 
-      {/* Availability Section */}
-      <div className="space-y-6">
-        <h3 className="text-lg font-semibold text-foreground">Availability</h3>
-
-        {/* Months */}
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-foreground">Select Months <span className="text-destructive">*</span></label>
-          <div className="flex flex-wrap gap-2">
-            {MONTHS.map(month => (
-              <button
-                key={month}
-                type="button"
-                onClick={() => toggleMonth(month)}
-                className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.months?.includes(month) ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-              >
-                {month}
-              </button>
-            ))}
-          </div>
+      {/* Note about backend endpoint */}
+      {availability.selectedSlots?.length > 0 && (
+        <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
+          <p className="font-medium mb-1">ℹ️ Note:</p>
+          <p>Your backend needs a POST endpoint at <code className="bg-background px-1 rounded">/api/slots/available/therapist/{'{therapist_id}'}/</code> to create slots.</p>
+          <p className="mt-1">Until then, the availability pattern will be saved with your profile.</p>
         </div>
-
-        {/* Days */}
-        {availableDays.length > 0 && (
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-foreground">Select Days <span className="text-destructive">*</span></label>
-            <div className="flex flex-wrap gap-2 max-h-72 overflow-y-auto p-2 border-2 border-border rounded-xl bg-muted">
-              {WEEK_DAYS.map(day => (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => toggleDay(day)}
-                  className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.days?.includes(day) ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Time Periods */}
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-foreground">Time Period <span className="text-destructive">*</span></label>
-          <div className="flex flex-wrap gap-2">
-            {TIME_PERIODS.map(period => (
-              <button
-                key={period}
-                type="button"
-                onClick={() => setValue('availability', {...availability, timePeriod: period})}
-                className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.timePeriod === period ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-              >
-                {period}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Session Duration */}
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-foreground">Session Duration (minutes) <span className="text-destructive">*</span></label>
-          <div className="flex flex-wrap gap-2">
-            {SESSION_DURATIONS.map(duration => (
-              <button
-                key={duration}
-                type="button"
-                onClick={() => setValue('availability', {...availability, sessionDuration: duration})}
-                className={`px-4 py-2 rounded-2xl border-2 font-medium text-sm transition-all ${availability.sessionDuration === duration ? 'bg-primary text-white border-primary-dark' : 'bg-card border-border text-muted-foreground hover:border-primary-light hover:-translate-y-1'}`}
-              >
-                {duration} min
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Generate Time Slots */}
-        {availability.days?.length > 0 && availability.timePeriod && availability.sessionDuration && (
-          <div className="space-y-2">
-            <button type="button" onClick={generateTimeSlots} className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark hover:-translate-y-1 transition-all">
-              Generate Time Slots
-            </button>
-            {availability.timeSlots?.length > 0 && (
-              <div className="p-4 bg-muted rounded-xl space-y-2 max-h-60 overflow-y-auto">
-                {availability.timeSlots.map((slot, idx) => (
-                  <button key={idx} type="button"
-                    className={`w-full text-left px-3 py-2 rounded-lg border border-border text-sm ${availability.selectedSlots?.includes(slot) ? 'bg-primary text-white border-primary-dark' : 'bg-card text-foreground hover:bg-primary-light'}`}
-                    onClick={() => {
-                      const selected = availability.selectedSlots || []
-                      setValue('availability', {
-                        ...availability,
-                        selectedSlots: selected.includes(slot) ? selected.filter(s => s!==slot) : [...selected, slot]
-                      })
-                    }}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Consent */}
-      <div className="pt-6 border-t-2 border-border">
-        <div className="flex items-start gap-3">
-          <input type="checkbox" id="consent" {...register('consent')} className="w-5 h-5 accent-primary mt-1"/>
-          <label htmlFor="consent" className="text-sm text-foreground">
-            I agree to <a href="/terms" target="_blank" className="underline text-primary">Terms & Conditions</a> and <a href="/privacy" target="_blank" className="underline text-primary">Privacy Policy</a>
-          </label>
-        </div>
-        {errors.consent && <span className="text-destructive text-xs mt-1 block">{errors.consent.message}</span>}
+      <div className="flex items-start gap-3 pt-4 border-t border-border">
+        <input
+          id="consent"
+          type="checkbox"
+          {...register('consent')}
+          className="w-5 h-5 accent-primary mt-0.5 shrink-0"
+        />
+        <label htmlFor="consent" className="text-sm text-foreground leading-relaxed">
+          I agree to the{' '}
+          <a href="/terms" target="_blank" className="text-primary underline">Terms & Conditions</a>
+          {' '}and{' '}
+          <a href="/privacy" target="_blank" className="text-primary underline">Privacy Policy</a>.
+          I confirm the information provided is accurate.
+        </label>
       </div>
+      {errors.consent && (
+        <p className="text-destructive text-xs">{errors.consent.message}</p>
+      )}
     </div>
-  )
+  );
 }
-
-export default Step5Specialities

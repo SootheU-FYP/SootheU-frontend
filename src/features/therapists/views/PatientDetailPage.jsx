@@ -348,10 +348,18 @@ function PatientDetailPage() {
             </div>
 
             <div className="mt-6 space-y-2">
-              <Button variant="lavender" className="w-full">
+              {/* <Button variant="lavender" className="w-full">
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Send Message
-              </Button>
+              </Button> */}
+              <Button
+  variant="lavender"
+  className="w-full"
+  onClick={() => navigate('/message')}
+>
+  <MessageCircle className="w-4 h-4 mr-2" />
+  Send Message
+</Button>
               <Button variant="outline" className="w-full">
                 <Calendar className="w-4 h-4 mr-2" />
                 Schedule Appointment

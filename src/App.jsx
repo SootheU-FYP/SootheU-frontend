@@ -627,11 +627,11 @@ const App = () => (
               <Route
                 path="/message"
                 element={
-                  <TherapistRoute>
+                  <ProtectedRoute>
                     <MessagesProvider>
                       <ChatPage />
                     </MessagesProvider>
-                  </TherapistRoute>
+                  </ProtectedRoute>
                 }
               />
               <Route

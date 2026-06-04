@@ -154,11 +154,11 @@ export default function ReportsPage() {
             value={kpis?.total_appointments ?? '—'}
             color="bg-green-500"
           />
-          <KpiCard
+          {/* <KpiCard
             icon={TrendingUp}
             label="Completion Rate"
             value={kpis?.completion_rate != null
-              ? `${(kpis.completion_rate * 100).toFixed(1)}%`
+              ? `${(kpis.completion_rate).toFixed(1)}%`
               : '—'}
             color="bg-blue-500"
           />
@@ -169,7 +169,7 @@ export default function ReportsPage() {
               ? `${kpis.patient_growth_pct >= 0 ? '+' : ''}${kpis.patient_growth_pct.toFixed(1)}%`
               : '—'}
             color="bg-violet-500"
-          />
+          /> */}
         </motion.div>
       )}
 

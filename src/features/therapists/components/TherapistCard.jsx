@@ -1,16 +1,59 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { therapistsApi } from '../api/therapistsApi';
+
 function TherapistCard({ therapist, onClick }) {
   const navigate = useNavigate();
-  const timeSlots = therapist.availability?.timeSlots || [];
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
+  // Fetch available slots on mount
+  useEffect(() => {
+    const loadSlots = async () => {
+      setLoadingSlots(true);
+      try {
+        const slots = await therapistsApi.getAvailableSlots(therapist.id);
+        // Extract time from slots if they have start_time or similar
+        const timeSlots = Array.isArray(slots)
+          ? slots.map((slot) => slot.start_time || slot.time || slot.slot_time || '')
+              .filter(Boolean)
+          : [];
+        setAvailableSlots(timeSlots);
+      } catch (error) {
+        console.error('Failed to load slots for therapist', therapist.id, error);
+        setAvailableSlots([]);
+      } finally {
+        setLoadingSlots(false);
+      }
+    };
+
+    if (therapist?.id) {
+      loadSlots();
+    }
+  }, [therapist?.id]);
+
+  const timeSlots = availableSlots.length > 0 ? availableSlots : (therapist.availability?.timeSlots || []);
   const visibleSlots = timeSlots.slice(0, 3);
 
   const availabilityStatus =
-    therapist.availability?.days?.length > 0 ? 'Available' : 'Not Available';
+    timeSlots.length > 0 ? 'Available' : (therapist.availability?.days?.length > 0 ? 'Available' : 'Not Available');
 
   const sessionDuration = therapist.availability?.sessionDuration || 'N/A';
   const daysOfWeek = therapist.availability?.days?.join(', ') || 'Not specified';
+
+  // Currency symbol mapping
+  const getCurrencySymbol = (currency) => {
+    const symbols = {
+      'PKR': '₨',
+      'USD': '$',
+      'EUR': '€',
+      'GBP': '£',
+    };
+    return symbols[currency] || currency;
+  };
+
+  const currencySymbol = getCurrencySymbol(therapist.currency || 'PKR');
 
   return (
     <motion.div
@@ -185,10 +228,10 @@ function TherapistCard({ therapist, onClick }) {
       <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4 sm:flex-row flex-col">
         <div>
           <div className="text-2xl font-bold text-foreground">
-            ${therapist.sessionFee || therapist.price?.replace('/session', '') || 'N/A'}
+            {currencySymbol}{therapist.sessionFee || therapist.price?.replace('/session', '') || 'N/A'}
           </div>
           <div className="text-xs text-muted-foreground">
-            {therapist.currency || 'USD'} / session
+            {therapist.currency || 'PKR'} / session
           </div>
         </div>
 

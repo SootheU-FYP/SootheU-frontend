@@ -1,6 +1,8 @@
 import StatusBadge from './StatusBadge';
 import { Button } from '../../../components/ui/button';
 import { MessageSquare } from 'lucide-react';
+import { useNavigate } from "react-router-dom";
+
 /* ---------- Helper ---------- */
 function initials(name = '') {
   return name
@@ -23,6 +25,8 @@ export default function AppointmentCard({
   onFillIntake,
   onPayment,
 }) {
+  const navigate = useNavigate();
+
   return (
     <div
       onClick={onView}
@@ -86,9 +90,9 @@ export default function AppointmentCard({
               <Button
                 variant="lavender"
                 size="default"
-                onClick={() => {
-                  /* Add message functionality link */
-                }}
+                 onClick={(e) => {    
+                  e.stopPropagation();
+                  navigate(`/message/`)}}
                 className="rounded-full"
               >
                 <MessageSquare className="h-4 w-4" /> Message

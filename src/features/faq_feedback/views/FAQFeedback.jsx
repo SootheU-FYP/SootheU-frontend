@@ -5,6 +5,8 @@ import PageLayout from '../../../components/PageLayout';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Textarea } from '../../../components/ui/textarea';
+import API from '../../../utils/API.jsx';
+import { getApiErrorMessage } from '../../../utils/errorHandler';
 import { FAQ_ITEMS, FAQ_CATEGORIES } from '../faqData';
 
 function FAQItem({ item, isOpen, onToggle }) {
@@ -19,10 +21,7 @@ function FAQItem({ item, isOpen, onToggle }) {
         className="w-full flex items-center justify-between p-5 text-left hover:bg-muted/50 transition-colors"
       >
         <span className="font-medium text-foreground pr-4">{item.question}</span>
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="w-5 h-5 text-muted-foreground flex-shrink-0" />
         </motion.div>
       </button>
@@ -34,9 +33,7 @@ function FAQItem({ item, isOpen, onToggle }) {
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="px-5 pb-5 text-muted-foreground">
-              {item.answer}
-            </div>
+            <div className="px-5 pb-5 text-muted-foreground">{item.answer}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -55,19 +52,46 @@ export default function FAQFeedback() {
     type: 'feedback',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const filteredFAQs = activeCategory === 'all'
-    ? FAQ_ITEMS
-    : FAQ_ITEMS.filter((item) => item.category === activeCategory);
+  const feedbackTypeButtons = [
+    { key: 'feedback', label: 'Feedback' },
+    { key: 'bug_report', label: 'Bug Report' },
+    { key: 'feature_request', label: 'Feature Request' },
+    { key: 'help_request', label: 'Help Request' },
+  ];
 
-  const handleSubmit = (e) => {
+  const filteredFAQs =
+    activeCategory === 'all'
+      ? FAQ_ITEMS
+      : FAQ_ITEMS.filter((item) => item.category === activeCategory);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submitting feedback:', feedbackForm);
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setIsSubmitted(false);
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      await API.post('/support/feedback/', {
+        name: feedbackForm.name,
+        email: feedbackForm.email,
+        subject: feedbackForm.subject,
+        message: feedbackForm.message,
+        feedback_type: feedbackForm.type,
+      });
+
+      setIsSubmitted(true);
       setFeedbackForm({ name: '', email: '', subject: '', message: '', type: 'feedback' });
-    }, 3000);
+      setTimeout(() => {
+        setIsSubmitted(false);
+      }, 3000);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to submit feedback.'));
+      console.error('Feedback submit error:', err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -76,10 +100,7 @@ export default function FAQFeedback() {
       subtitle="Find answers to common questions or send us your feedback"
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
+        <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <HelpCircle className="w-5 h-5 text-primary" />
@@ -123,9 +144,7 @@ export default function FAQFeedback() {
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <MessageSquare className="w-5 h-5 text-primary" />
             </div>
-            <h2 className="text-xl font-bold font-display text-foreground">
-              Send Us Feedback
-            </h2>
+            <h2 className="text-xl font-bold font-display text-foreground">Send Us Feedback</h2>
           </div>
 
           <div className="glass-card rounded-3xl p-6">
@@ -145,23 +164,18 @@ export default function FAQFeedback() {
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="flex gap-2 mb-4">
-                  <Button
-                    type="button"
-                    variant={feedbackForm.type === 'feedback' ? 'lavender' : 'outline'}
-                    size="sm"
-                    onClick={() => setFeedbackForm({ ...feedbackForm, type: 'feedback' })}
-                  >
-                    Feedback
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={feedbackForm.type === 'help' ? 'lavender' : 'outline'}
-                    size="sm"
-                    onClick={() => setFeedbackForm({ ...feedbackForm, type: 'help' })}
-                  >
-                    Help Request
-                  </Button>
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {feedbackTypeButtons.map((button) => (
+                    <Button
+                      key={button.key}
+                      type="button"
+                      variant={feedbackForm.type === button.key ? 'lavender' : 'outline'}
+                      size="sm"
+                      onClick={() => setFeedbackForm({ ...feedbackForm, type: button.key })}
+                    >
+                      {button.label}
+                    </Button>
+                  ))}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -207,9 +221,13 @@ export default function FAQFeedback() {
                   />
                 </div>
 
-                <Button type="submit" variant="lavender" className="w-full">
+                {error && <div className="text-sm text-destructive">{error}</div>}
+
+                <Button type="submit" variant="lavender" className="w-full" disabled={isLoading}>
                   <Send className="w-4 h-4 mr-2" />
-                  Submit {feedbackForm.type === 'help' ? 'Request' : 'Feedback'}
+                  {isLoading
+                    ? 'Sending...'
+                    : `Submit ${feedbackForm.type === 'help_request' ? 'Request' : 'Feedback'}`}
                 </Button>
               </form>
             )}

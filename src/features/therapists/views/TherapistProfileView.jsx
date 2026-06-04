@@ -5,13 +5,94 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { therapistsApi } from '../api/therapistsApi';
 import PageLayout from '../../../components/PageLayout';
+
+// Helper function to get currency symbol
+function getCurrencySymbol(currency) {
+  const symbols = {
+    'PKR': '₨',
+    'USD': '$',
+    'EUR': '€',
+    'GBP': '£',
+  };
+  return symbols[currency] || currency;
+}
+
 function TherapistProfileView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [therapist, setTherapist] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const isMobile = window.innerWidth <= 640;
+
+  const slotsByDuration = availableSlots.reduce((acc, slot) => {
+  const duration =
+    slot.duration ||
+    slot.session_duration ||
+    therapist.availability?.sessionDuration ||
+    45;
+
+    if (!acc[duration]) {
+      acc[duration] = [];
+    }
+
+    acc[duration].push(slot);
+
+    return acc;
+  }, {});
+
+
+  const formatTime = (timeString) => {
+  if (!timeString) return '';
+
+  try {
+    const date = new Date(timeString);
+
+    return date.toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+  } catch {
+    return timeString;
+  }
+};
+useEffect(() => {
+  const loadSlots = async () => {
+    if (!therapist?.id) return;
+
+    setLoadingSlots(true);
+
+    try {
+      const slots = await therapistsApi.getAvailableSlots(therapist.id);
+
+      const formattedSlots = Array.isArray(slots)
+        ? slots
+            .map(
+              (slot) =>
+                slot.start_time ||
+                slot.time ||
+                slot.slot_time ||
+                ''
+            )
+            .filter(Boolean)
+        : [];
+
+      // setAvailableSlots(formattedSlots);
+      setAvailableSlots(Array.isArray(slots) ? slots : []);
+    } catch (error) {
+      console.error('Failed to load slots', error);
+      setAvailableSlots([]);
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
+
+  loadSlots();
+}, [therapist?.id]);
+
 
   useEffect(() => {
     const loadTherapist = async () => {
@@ -58,7 +139,10 @@ function TherapistProfileView() {
     );
   }
 
-  const hasAvailability = therapist.availability?.days?.length > 0;
+  // const hasAvailability = therapist.availability?.days?.length > 0;
+  const hasAvailability =
+  availableSlots.length > 0 ||
+  therapist.availability?.days?.length > 0;
 
   /* -------------------- Page -------------------- */
   return (
@@ -174,9 +258,34 @@ function TherapistProfileView() {
             {/* Left Column */}
             <div className="lg:col-span-2 space-y-6">
               <Section title="About">
-                <p className="leading-relaxed text-muted-foreground">
-                  {therapist.bio || 'No additional profile details have been provided yet.'}
-                </p>
+                <div className="space-y-3">
+                  <p className="leading-relaxed text-muted-foreground mb-4">
+                    { 'No additional professional details have been provided yet.'|| therapist.bio}
+                  </p>
+                  
+                  {/* Personal Details Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border">
+                    {therapist.phone && (
+                      <DetailItem label="Phone" value={therapist.phone} icon="📱" />
+                    )}
+                    {therapist.gender && (
+                      <DetailItem label="Gender" value={therapist.gender.charAt(0).toUpperCase() + therapist.gender.slice(1)} icon="👤" />
+                    )}
+                    {therapist.address && typeof therapist.address === 'object' && (
+                      <>
+                        {therapist.address.street && (
+                          <DetailItem label="Street" value={therapist.address.street} icon="🏠" />
+                        )}
+                        {therapist.address.city && (
+                          <DetailItem label="City" value={therapist.address.city} icon="🏙️" />
+                        )}
+                        {therapist.address.country && (
+                          <DetailItem label="Country" value={therapist.address.country} icon="🌍" />
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
               </Section>
 
               {therapist.specialities?.length > 0 && (
@@ -290,7 +399,7 @@ function TherapistProfileView() {
               <BookingCard title="Session Fees">
                 <div>
                   <div className="text-2xl font-bold text-primary">
-                    {therapist.currency || 'USD'} ${therapist.sessionFee || 'N/A'}
+                    {getCurrencySymbol(therapist.currency || 'PKR')} {therapist.sessionFee || 'N/A'}
                   </div>
                   <div className="text-sm text-muted-foreground">per session</div>
                 </div>
@@ -309,27 +418,40 @@ function TherapistProfileView() {
                         value={`${therapist.availability.sessionDuration} minutes`}
                       />
                     )}
-                    {therapist.availability.timeSlots?.length > 0 && (
-                      <div>
-                        <div className="mb-2 font-medium text-muted-foreground">
-                          Available Slots
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {therapist.availability.timeSlots.slice(0, 5).map((slot, i) => (
-                            <span
-                              key={i}
-                              className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-primary"
-                            >
-                              {slot}
-                            </span>
-                          ))}
-                          {therapist.availability.timeSlots.length > 5 && (
-                            <span className="rounded-lg bg-muted px-3 py-1 text-xs text-muted-foreground">
-                              +{therapist.availability.timeSlots.length - 5} more
-                            </span>
-                          )}
-                        </div>
+
+                    {loadingSlots ? (
+                      <p className="text-sm text-muted-foreground">
+                        Loading slots...
+                      </p>
+                    ) : Object.keys(slotsByDuration).length > 0 ? (
+                      <div className="space-y-4">
+                        {Object.entries(slotsByDuration).map(([duration, slots]) => (
+                          <div key={duration}>
+                            <h4 className="mb-2 font-semibold text-primary">
+                              {duration} Minute Sessions
+                            </h4>
+
+                            <div className="flex flex-wrap gap-2">
+                              {slots.map((slot) => (
+                                <span
+                                  key={slot.id}
+                                  className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-primary"
+                                >
+                                  {formatTime(
+                                    slot.start_time ||
+                                    slot.time ||
+                                    slot.slot_time
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
                       </div>
+                    ) : (
+                      <p className="italic text-muted-foreground">
+                        No slots available
+                      </p>
                     )}
                   </div>
                 ) : (
@@ -425,6 +547,18 @@ function InfoRow({ label, value }) {
     <div className="flex items-start justify-between gap-4">
       <span className="font-medium text-muted-foreground">{label}</span>
       <span className="text-right font-medium text-primary">{value}</span>
+    </div>
+  );
+}
+
+function DetailItem({ label, value, icon = '•' }) {
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-muted p-3">
+      <span className="text-xl">{icon}</span>
+      <div className="flex-1">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="font-semibold text-foreground">{value}</p>
+      </div>
     </div>
   );
 }
