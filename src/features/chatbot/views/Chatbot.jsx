@@ -8,7 +8,6 @@ import { ScrollArea } from '../../../components/ui/scroll-area';
 import ChatbotController from '../controller/Chatbot.controller';
 import AvatarLive2D from '../components/AvatarLive2D';
 
-
 export default function Chatbot() {
   const bottomRef = useRef(null);
 
@@ -77,9 +76,7 @@ export default function Chatbot() {
         }));
 
         // Set live emotion based on the most recent user message with analysis
-        const lastUserMessage = formattedMessages
-          .filter((m) => m.sender === 'user')
-          .at(-1);
+        const lastUserMessage = formattedMessages.filter((m) => m.sender === 'user').at(-1);
 
         if (lastUserMessage?.emotionAnalysis?.detected_emotion) {
           setLiveEmotion(lastUserMessage.emotionAnalysis.detected_emotion);
@@ -322,7 +319,7 @@ export default function Chatbot() {
         </div>
       </div>
 
-      <div className="absolute left-0 bottom-0 md:left-20 md:bottom-0 w-[320px] h-[420px] md:w-[520px] md:h-[720px]">
+      <div className="absolute right-28 bottom-[72px] md:left-72 md:bottom-20 md:w-[370px] md:h-[420px] ">
         <AvatarLive2D emotion={liveEmotion} />
       </div>
     </div>
