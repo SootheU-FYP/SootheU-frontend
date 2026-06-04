@@ -5,9 +5,9 @@
 		"Fps": 30.0,
 		"Loop": true,
 		"AreBeziersRestricted": false,
-		"CurveCount": 9,
-		"TotalSegmentCount": 67,
-		"TotalPointCount": 186,
+		"CurveCount": 10,
+		"TotalSegmentCount": 68,
+		"TotalPointCount": 188,
 		"UserDataCount": 0,
 		"TotalUserDataSize": 0
 	},
@@ -48,6 +48,17 @@
 				0,
 				0,
 				12.933,
+				0,
+				0,
+				12.967,
+				0
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Id": "Param16",
+			"Segments": [
+				0,
 				0,
 				0,
 				12.967,
