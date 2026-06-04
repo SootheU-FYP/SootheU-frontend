@@ -632,6 +632,10 @@ export class LAppModel extends CubismUserModel {
    * @param onFinishedMotionHandler モーション再生終了時に呼び出されるコールバック関数
    * @return 開始したモーションの識別番号を返す。個別のモーションが終了したか否かを判定するisFinished()の引数で使用する。開始できない時は[-1]
    */
+  public isReady(): boolean {
+    return this._state == LoadStep.CompleteSetup && this._modelSetting != null;
+  }
+
   public startMotion(
     group: string,
     no: number,

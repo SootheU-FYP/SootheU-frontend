@@ -8,6 +8,7 @@ export class Live2DEngine {
   private container: HTMLElement | null = null;
   private frameId = 0;
   private initialized = false;
+  private pendingMotionGroup: string | null = null;
   private subdelegate: LAppSubdelegate | null = null;
 
   public init(container: HTMLElement): void {
@@ -37,11 +38,12 @@ export class Live2DEngine {
   }
 
   public setEmotionMotion(group: string | null): void {
-    if (!group || !this.subdelegate) {
+    if (!group) {
       return;
     }
 
-    this.subdelegate.getLive2DManager().startMotionGroup(group);
+    this.pendingMotionGroup = group;
+    this.flushPendingMotion();
   }
 
   public destroy(): void {
@@ -58,7 +60,22 @@ export class Live2DEngine {
     this.canvas?.remove();
     this.canvas = null;
     this.container = null;
+    this.pendingMotionGroup = null;
     this.initialized = false;
+  }
+
+  private flushPendingMotion(): void {
+    if (!this.pendingMotionGroup || !this.subdelegate) {
+      return;
+    }
+
+    const didStart = this.subdelegate
+      .getLive2DManager()
+      .startMotionGroup(this.pendingMotionGroup);
+
+    if (didStart) {
+      this.pendingMotionGroup = null;
+    }
   }
 
   private run(): void {
@@ -69,6 +86,7 @@ export class Live2DEngine {
 
       LAppPal.updateTime();
       this.subdelegate.update();
+      this.flushPendingMotion();
       this.frameId = requestAnimationFrame(tick);
     };
 

@@ -167,11 +167,11 @@ export class LAppLive2DManager {
     this.changeScene(this._sceneIndex);
   }
 
-  public startMotionGroup(group: string): void {
+  public startMotionGroup(group: string): boolean {
     const model: LAppModel = this._models[0];
 
-    if (!model || !group) {
-      return;
+    if (!model || !group || !model.isReady()) {
+      return false;
     }
 
     model.startRandomMotion(
@@ -180,6 +180,8 @@ export class LAppLive2DManager {
       this.finishedMotion,
       this.beganMotion
     );
+
+    return true;
   }
 
   /**
