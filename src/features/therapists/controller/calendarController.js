@@ -9,7 +9,7 @@ export class CalendarController {
 
   static async getAppointmentsForDate(date) {
     const response = await calendarApi.getCalendarDate(date);
-    const appointments = response.data || [];
+    const appointments = response.data?.data || response.data || [];
     return appointments.map((apt) => new CalendarDayModel(apt));
   }
 }
