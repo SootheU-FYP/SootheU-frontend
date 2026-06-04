@@ -1,0 +1,28 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "Soothe_Avatar.moc3",
+		"Textures": [
+			"Soothe_Avatar.4096/texture_00.png"
+		],
+		"Physics": "Soothe_Avatar.physics3.json",
+		"DisplayInfo": "Soothe_Avatar.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": [
+				"ParamMouthOpenY"
+			]
+		}
+	]
+}
