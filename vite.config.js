@@ -14,6 +14,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@assets": path.resolve(__dirname, "./attached_assets"),
+      "@framework": path.resolve(__dirname, "./vendor/cubism/Framework/src"),
     },
   },
 });

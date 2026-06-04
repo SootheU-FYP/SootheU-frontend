@@ -323,7 +323,7 @@ export default function Chatbot() {
       </div>
 
       <div className="absolute left-0 bottom-0 md:left-20 md:bottom-0 w-[320px] h-[420px] md:w-[520px] md:h-[720px]">
-        <Live2DAvatar emotion={liveEmotion} />
+        <AvatarLive2D emotion={liveEmotion} />
       </div>
     </div>
   );

@@ -1,0 +1,1 @@
+import { LAppLive2DManager } from "./cubism/LAppLive2DManager";
