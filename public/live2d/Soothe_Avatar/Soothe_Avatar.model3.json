@@ -1,0 +1,74 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "Soothe_Avatar.moc3",
+		"Textures": [
+			"Soothe_Avatar.4096/texture_00.png"
+		],
+		"Physics": "Soothe_Avatar.physics3.json",
+		"DisplayInfo": "Soothe_Avatar.cdi3.json",
+		"Motions": {
+			"Joy": [
+				{
+				"File": "Joy.motion3.json"
+				}
+			],
+
+			"Anger": [
+				{
+				"File": "Anger.motion3.json"
+				}
+			],
+
+			"Sadness": [
+				{
+				"File": "Left_body_tilting.motion3.json"
+				}
+			],
+
+			"Fear": [
+				{
+				"File": "right_body_tilting.motion3.json"
+				}
+			],
+
+			"Surprise": [
+				{
+				"File": "Waving_hands.motion3.json"
+				}
+			],
+			"Idle": [
+				{
+				"File": "Idle_Sway.motion3.json"
+				}
+			],
+			"LipSync": [
+				{
+				"File": "Lips_movement.motion3.json"
+				}
+			],
+			"HandWaving": [
+				{
+				"File": "Waving_hands.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": [
+				"ParamMouthOpenY"
+			]
+		}
+	]
+}

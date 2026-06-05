@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { ScrollArea } from '../../../components/ui/scroll-area';
 import ChatbotController from '../controller/Chatbot.controller';
+import AvatarLive2D from '../components/AvatarLive2D';
 
 export default function Chatbot() {
   const bottomRef = useRef(null);
@@ -14,6 +15,9 @@ export default function Chatbot() {
   const [chatHistory, setChatHistory] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [sessionId, setSessionId] = useState(null);
+
+  //avatar state
+  const [liveEmotion, setLiveEmotion] = useState('Neutral');
 
   // Message state
   const [messages, setMessages] = useState([
@@ -71,6 +75,14 @@ export default function Chatbot() {
           emotionAnalysis: msg.emotion_analysis,
         }));
 
+        // Set live emotion based on the most recent user message with analysis
+        const lastUserMessage = formattedMessages.filter((m) => m.sender === 'user').at(-1);
+
+        if (lastUserMessage?.emotionAnalysis?.detected_emotion) {
+          setLiveEmotion(lastUserMessage.emotionAnalysis.detected_emotion);
+        }
+
+        // Update state with loaded messages and session ID
         setMessages(formattedMessages);
         setSessionId(data.session_id);
       } catch (error) {
@@ -105,6 +117,9 @@ export default function Chatbot() {
     try {
       // Single backend call that does analysis + CBT response
       const data = await ChatbotController.sendMessage(userMessage, sessionId);
+
+      //set live emotion for avatar
+      setLiveEmotion(data.analysis.detected_emotion);
 
       // Update session state if backend created a new session
       setSessionId(data.session_id);
@@ -304,11 +319,9 @@ export default function Chatbot() {
         </div>
       </div>
 
-      <img
-        src="avatar4.png"
-        alt="avatar"
-        className="absolute w-[45%] h-[50%] left-5 bottom-14 md:left-44 md:bottom-14 md:w-[30%] md:h-[80%]"
-      />
+      <div className="absolute right-28 bottom-[72px] md:left-72 md:bottom-20 md:w-[370px] md:h-[420px] ">
+        <AvatarLive2D emotion={liveEmotion} />
+      </div>
     </div>
   );
 }
