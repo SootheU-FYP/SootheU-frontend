@@ -5,7 +5,7 @@ import { emotionToMotion } from '../utils/emotionMapper';
 const INTRO_MOTION = 'HandWaving';
 const INTRO_MOTION_MS = 3500;
 
-export default function AvatarLive2D({ emotion = 'Neutral' }) {
+export default function AvatarLive2D({ emotion = 'Idle' }) {
   const containerRef = useRef(null);
   const engineRef = useRef(null);
   const introLockedRef = useRef(true);
@@ -22,9 +22,9 @@ export default function AvatarLive2D({ emotion = 'Neutral' }) {
     const introTimer = window.setTimeout(() => {
       introLockedRef.current = false;
 
-      const motion = emotionToMotion[latestEmotionRef.current] ?? emotionToMotion.Neutral;
+      const motion = emotionToMotion[latestEmotionRef.current] ?? emotionToMotion.Idle;
 
-      if (motion !== emotionToMotion.Neutral) {
+      if (motion !== emotionToMotion.Idle) {
         engine.setEmotionMotion(motion);
       }
     }, INTRO_MOTION_MS);
@@ -49,7 +49,7 @@ export default function AvatarLive2D({ emotion = 'Neutral' }) {
       return;
     }
 
-    const motion = emotionToMotion[emotion] ?? emotionToMotion.Neutral;
+    const motion = emotionToMotion[emotion] ?? emotionToMotion.Idle;
 
     engine.setEmotionMotion(motion);
   }, [emotion]);

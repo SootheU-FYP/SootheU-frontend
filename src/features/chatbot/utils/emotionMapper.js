@@ -7,9 +7,9 @@
  */
 
 export const emotionToMotion = {
-  // Joy Family
+  // Positive emotions
   Joy: 'Joy',
-  Excitement: 'Joy',
+  Excitement: 'Excitement',
   Amusement: 'Joy',
   Gratitude: 'Joy',
   Optimism: 'Joy',
@@ -17,35 +17,40 @@ export const emotionToMotion = {
   Admiration: 'Joy',
   Approval: 'Joy',
   Love: 'Joy',
-  Relief: 'Joy',
-  Caring: 'Joy',
 
-  // Anger Family
+  // Care & comfort
+  Caring: 'Caring',
+  Relief: 'Relief',
+
+  // Anger family
   Anger: 'Anger',
-  Annoyance: 'Anger',
-  Disapproval: 'Anger',
-  Disgust: 'Anger',
+  Annoyance: 'Annoyance',
+  Disapproval: 'Annoyance',
+  Disgust: 'Annoyance',
 
-  // Fear Family
-  Fear: 'Fear',
-  Nervousness: 'Fear',
+  // Fear family
+  Fear: 'Nervousness',
+  Nervousness: 'Nervousness',
 
-  // Sad Family
+  // Sad family
   Sadness: 'Sadness',
-  Grief: 'Sadness',
-  Remorse: 'Sadness',
+  Grief: 'Grief',
+  Remorse: 'Grief',
   Disappointment: 'Sadness',
-  Embarrassment: 'Sadness',
+  Embarrassment: 'Embarrassment',
 
-  // Thinking / Curious Family
-  Curiosity: 'Sadness',
-  Confusion: 'Sadness',
-  Realization: 'Sadness',
+  // Thinking family
+  Curiosity: 'Curiosity',
+  Confusion: 'Confusion',
+  Realization: 'Confusion',
 
-  // Surprise Family
+  // Surprise family
   Surprise: 'Surprise',
-  Desire: 'Surprise',
 
-  // Default
-  Neutral: 'Idle',
+  // Desire can feel like excitement
+  Desire: 'Excitement',
+
+  // Fallback
+  Neutral: 'Neutral',
+  Idle: 'Idle',
 };

@@ -19,24 +19,6 @@
 				"File": "Anger.motion3.json"
 				}
 			],
-
-			"Sadness": [
-				{
-				"File": "Left_body_tilting.motion3.json"
-				}
-			],
-
-			"Fear": [
-				{
-				"File": "right_body_tilting.motion3.json"
-				}
-			],
-
-			"Surprise": [
-				{
-				"File": "Waving_hands.motion3.json"
-				}
-			],
 			"Idle": [
 				{
 				"File": "Idle_Sway.motion3.json"
@@ -51,8 +33,90 @@
 				{
 				"File": "Waving_hands.motion3.json"
 				}
+			],
+			"Excitement": [
+				{
+				"File": "Excitement.motion3.json"
+				}
+			],
+			"Annoyance": [
+				{
+				"File": "Annoyance.motion3.json"
+				}
+			],
+
+			"Caring": [
+				{
+				"File": "Caring.motion3.json"
+				}
+			],
+
+			"Confusion": [
+				{
+				"File": "Confusion.motion3.json"
+				}
+			],
+
+			"Curiosity": [
+				{
+				"File": "Curiosity.motion3.json"
+				}
+			],
+
+			"Embarrassment": [
+				{
+				"File": "Embarrassment.motion3.json"
+				}
+			],
+
+			"Grief": [
+				{
+				"File": "Grief.motion3.json"
+				}
+			],
+
+			"Nervousness": [
+				{
+				"File": "Nervousness.motion3.json"
+				}
+			],
+
+			"Relief": [
+				{
+				"File": "Relief.motion3.json"
+				}
+			],
+
+			"Sadness": [
+				{
+				"File": "Sadness.motion3.json"
+				}
+			],
+
+			"Surprise": [
+				{
+				"File": "Surpise.motion3.json"
+				}
+			],
+
+			"Neutral": [
+				{
+				"File": "Neutral.motion3.json"
+				}
+			],
+			 "BodyTiltLeft": [
+				{
+				"File": "Left_body_tilting.motion3.json"
+				}
+			],
+
+			"BodyTiltRight": [
+				{
+				"File": "right_body_tilting.motion3.json"
+				}
 			]
 		}
+		
 	},
 	"Groups": [
 		{
