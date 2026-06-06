@@ -1,33 +1,31 @@
-import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import PageLayout from '../../../components/PageLayout'
-import { useAuth } from '../../../context/AuthContext'
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import PageLayout from '../../../components/PageLayout';
+import { useAuth } from '../../../context/AuthContext';
 
 function SettingsPage() {
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   // Local editable profile state (derived from auth user)
   const [profile, setProfile] = useState({
     name: '',
     avatar: '',
-  })
+  });
 
-  const [emailNotifications, setEmailNotifications] = useState(true)
-  const [smsNotifications, setSmsNotifications] = useState(false)
-  const [profileVisibility, setProfileVisibility] = useState('Public')
-
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [profileVisibility, setProfileVisibility] = useState('Public');
 
   function getInitials(name = '') {
-  if (!name) return 'U'
+    if (!name) return 'U';
 
-  const parts = name.trim().split(/\s+/)
+    const parts = name.trim().split(/\s+/);
 
-  if (parts.length === 1) {
-    return parts[0][0].toUpperCase()
+    if (parts.length === 1) {
+      return parts[0][0].toUpperCase();
+    }
+
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
-
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-}
 
   /* Sync profile with logged-in user */
   useEffect(() => {
@@ -35,23 +33,23 @@ function SettingsPage() {
       setProfile({
         name: user.name || 'User',
         avatar: getInitials(user.name),
-      })
+      });
     }
-  }, [user])
+  }, [user]);
 
   const handleAvatarEdit = () => {
-    const newAvatar = prompt('Enter new avatar emoji:', profile.avatar)
+    const newAvatar = prompt('Enter new avatar emoji:', profile.avatar);
     if (newAvatar) {
-      setProfile((prev) => ({ ...prev, avatar: newAvatar }))
+      setProfile((prev) => ({ ...prev, avatar: newAvatar }));
     }
-  }
+  };
 
   const handleProfileEdit = () => {
-    const newName = prompt('Enter new name:', profile.name)
+    const newName = prompt('Enter new name:', profile.name);
     if (newName) {
-      setProfile((prev) => ({ ...prev, name: newName }))
+      setProfile((prev) => ({ ...prev, name: newName }));
     }
-  }
+  };
 
   return (
     <PageLayout title="Settings">
@@ -62,14 +60,12 @@ function SettingsPage() {
         transition={{ delay: 0.1 }}
       >
         <div className="flex flex-col gap-6">
-
           {/* ================= Account Settings ================= */}
           <motion.section initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
             <h3 className="mb-4 text-xl font-semibold">Account Settings</h3>
 
             <div className="rounded-2xl bg-card p-6 shadow-soft">
               <div className="flex flex-col items-center gap-6 md:flex-row md:text-left text-center">
-
                 {/* Avatar */}
                 <div
                   onClick={handleAvatarEdit}
@@ -87,9 +83,7 @@ function SettingsPage() {
 
                 {/* Profile Info */}
                 <div className="flex-1">
-                  <div className="mb-3 text-2xl font-semibold">
-                    {profile.name}
-                  </div>
+                  <div className="mb-3 text-2xl font-semibold">{profile.name}</div>
 
                   <motion.button
                     whileHover={{ scale: 1.05 }}
@@ -100,7 +94,6 @@ function SettingsPage() {
                     Edit Profile
                   </motion.button>
                 </div>
-
               </div>
             </div>
           </motion.section>
@@ -115,12 +108,6 @@ function SettingsPage() {
                 desc="Receive email updates about appointments"
                 checked={emailNotifications}
                 onChange={() => setEmailNotifications(!emailNotifications)}
-              />
-              <SettingToggle
-                label="SMS Notifications"
-                desc="Receive SMS for urgent updates"
-                checked={smsNotifications}
-                onChange={() => setSmsNotifications(!smsNotifications)}
               />
             </div>
           </motion.section>
@@ -149,11 +136,10 @@ function SettingsPage() {
               </div>
             </div>
           </motion.section>
-
         </div>
       </motion.div>
     </PageLayout>
-  )
+  );
 }
 
 /* ================= Toggle ================= */
@@ -171,7 +157,7 @@ function SettingToggle({ label, desc, checked, onChange }) {
         <div className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white peer-checked:translate-x-6 transition" />
       </label>
     </div>
-  )
+  );
 }
 
-export default SettingsPage
+export default SettingsPage;
