@@ -2,12 +2,18 @@
 FROM node:25-alpine AS build
 WORKDIR /app
 
+ARG VITE_API_BASE_URL
+ARG VITE_STRIPE_PUBLIC_KEY
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_STRIPE_PUBLIC_KEY=$VITE_STRIPE_PUBLIC_KEY
+
 #Install dependencies
 COPY package*.json ./
 RUN npm ci
 
 #Copy the rest of the application code and build it
 COPY . .
+RUN test -n "$VITE_API_BASE_URL" || (echo "VITE_API_BASE_URL is required at build time" && exit 1)
 RUN npm run build
 
 
