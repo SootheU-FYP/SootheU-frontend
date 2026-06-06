@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, Send, Plus, User, Sparkles, Menu, X } from 'lucide-react';
+import { MessageCircle, Send, Plus, User, Sparkles, Menu, X, AlertTriangle, Phone, Stethoscope } from 'lucide-react';
 import AppNavbar from '../../../components/AppNavbar';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -8,7 +8,23 @@ import { ScrollArea } from '../../../components/ui/scroll-area';
 import ChatbotController from '../controller/Chatbot.controller';
 import AvatarLive2D from '../components/AvatarLive2D';
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../../../components/ui/alert-dialog';
+
+import { useNavigate } from 'react-router-dom';
+
 export default function Chatbot() {
+
+  const navigate = useNavigate();
+
   const bottomRef = useRef(null);
 
   // Session state
@@ -30,6 +46,9 @@ export default function Chatbot() {
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Crisis Alert State
+  const [showCrisisAlert, setShowCrisisAlert] = useState(false);
 
   // Load all sessions when the page opens
   useEffect(() => {
@@ -100,6 +119,15 @@ export default function Chatbot() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Check for crisis in the latest message and show alert if needed
+  const checkCrisisAndShowAlert = (analysis) => {
+    if (analysis?.crisis_detected === true) {
+      setShowCrisisAlert(true);
+      return true;
+    }
+    return false;
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
 
@@ -121,6 +149,12 @@ export default function Chatbot() {
       //set live emotion for avatar
       setLiveEmotion(data.analysis.detected_emotion);
 
+      // Check for crisis
+      const isCrisis = data.analysis?.crisis_detected === true;
+      if (isCrisis) {
+        setShowCrisisAlert(true);
+      }
+
       // Update session state if backend created a new session
       setSessionId(data.session_id);
       setActiveChatId(data.session_id);
@@ -138,6 +172,25 @@ export default function Chatbot() {
         };
         return updated;
       });
+
+      if (isCrisis) {
+      setTimeout(() => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            sender: 'bot',
+            text: "💙 I can see you're going through a really difficult time. Your safety is the most important thing. How would you like to proceed?",
+            showButtons: true,
+            buttons: [
+              { label: "🚨 Emergency Support", action: "emergency", variant: "destructive" },
+              { label: "👨‍⚕️ View Therapists", action: "therapists", variant: "primary" },
+              { label: "💬 Continue Chatting", action: "continue", variant: "outline" }
+            ]
+          },
+        ]);
+      }, 500);
+    }
+
       // On mobile, close sidebar after sending
       setSidebarOpen(false);
     } catch (error) {
@@ -170,6 +223,61 @@ export default function Chatbot() {
     // Important for mobile: close the drawer
     setSidebarOpen(false);
   };
+
+  const handleEmergencyContact = () => {
+  setMessages((prev) => [
+    ...prev,
+    {
+      sender: 'bot',
+      text: "📞 **Emergency Support Resources (Pakistan):**\n\n• **Umang Pakistan** (Mental Health Helpline): **0311 778-6264** (24/7)\n• **Rozan Helpline**: **0345 222-1111** (2pm - 8pm, Mon-Fri)\n• **Taskeen Health Initiative**: **0341 195-5955**\n• **Mental Health Collective**: **0333 244-3123**\n• **Edhi Foundation** (Emergency): **115** or **042-111-111-111**\n• **Emergency Services**: **15** (Police), **1122** (Rescue/Ambulance)\n\nYou're not alone. These resources have trained professionals who care and want to help.",    },
+  ]);
+  setShowCrisisAlert(false);
+};
+
+const handleViewTherapists = () => {
+  setMessages((prev) => [
+    ...prev,
+    {
+      sender: 'bot',
+      text: "👨‍⚕️ I can help you connect with a licensed therapist. Would you like me to show you available therapists or help you book an appointment?",
+    },
+  ]);
+  setShowCrisisAlert(false);
+  // Optional: navigate to therapists page
+  navigate('/therapists');
+};
+
+// Add handlers for therapist action buttons
+const handleTherapistAction = (action) => {
+  if (action === "view_therapists") {
+    setMessages((prev) => [
+      ...prev,
+      {
+        sender: 'bot',
+        text: "Here are our available therapists. Would you like me to show you their profiles and availability?",
+        showButtons: true,
+        buttons: [
+          { label: "Yes, show me", action: "show_therapists" },
+          { label: "Later", action: "dismiss" }
+        ]
+      },
+    ]);
+  } else if (action === "book_appointment") {
+    setMessages((prev) => [
+      ...prev,
+      {
+        sender: 'bot',
+        text: "I'll help you book an appointment. What type of therapist are you looking for?",
+        showButtons: true,
+        buttons: [
+          { label: "Anxiety/Depression", action: "anxiety_depression" },
+          { label: "Trauma/PTSD", action: "trauma" },
+          { label: "General Counseling", action: "general" }
+        ]
+      },
+    ]);
+  }
+};
 
   return (
     <div className="max-h-screen gradient-soft relative">
@@ -292,6 +400,37 @@ export default function Chatbot() {
                     >
                       {msg.text}
                     </div>
+                    {msg.showButtons && msg.buttons && (
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {msg.buttons.map((button, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            if (button.action === "emergency") {
+                              handleEmergencyContact();
+                            } else if (button.action === "therapists") {
+                              handleViewTherapists();
+                            } else if (button.action === "continue") {
+                              setShowCrisisAlert(false);
+                            } else {
+                              handleTherapistAction(button.action);
+                            }
+                          }}
+                          className={`
+                            px-3 py-1.5 text-sm rounded-lg transition-all cursor-pointer
+                            ${button.variant === "destructive" 
+                              ? 'bg-red-600 text-white hover:bg-red-700' 
+                              : button.variant === "primary"
+                              ? 'bg-purple-600 text-white hover:bg-purple-700'
+                              : 'border border-gray-300 hover:bg-gray-100'
+                            }
+                          `}
+                        >
+                          {button.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   </motion.div>
                 ))
               )}
