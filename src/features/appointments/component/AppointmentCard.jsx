@@ -1,7 +1,7 @@
 import StatusBadge from './StatusBadge';
 import { Button } from '../../../components/ui/button';
 import { MessageSquare } from 'lucide-react';
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 /* ---------- Helper ---------- */
 function initials(name = '') {
@@ -26,7 +26,12 @@ export default function AppointmentCard({
   onPayment,
 }) {
   const navigate = useNavigate();
+  const start = new Date(`${appt.scheduled_date}T${appt.start_time}`);
+  start.setHours(start.getHours() + 5);
 
+  const end = new Date(`${appt.scheduled_date}T${appt.end_time}`);
+  end.setHours(end.getHours() + 5);
+  const formatTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return (
     <div
       onClick={onView}
@@ -65,7 +70,7 @@ export default function AppointmentCard({
             </div>
 
             <p className="text-xs text-primary mt-2">
-              {appt.scheduled_date} · {appt.start_time} - {appt.end_time}
+              {appt.scheduled_date} · {formatTime(start)} - {formatTime(end)}
             </p>
           </div>
         </div>
@@ -90,9 +95,10 @@ export default function AppointmentCard({
               <Button
                 variant="lavender"
                 size="default"
-                 onClick={(e) => {    
+                onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/message/`)}}
+                  navigate(`/message/`);
+                }}
                 className="rounded-full"
               >
                 <MessageSquare className="h-4 w-4" /> Message
